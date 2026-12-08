@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Warframe Coach</title>
+<link rel="icon" type="image/png" sizes="256x256" href="/icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/icon-64.png">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body class="booting">
+<canvas id="motes" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div id="shell">
+  <nav id="nav" aria-label="Main">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" class="logo" aria-hidden="true"><path d="M32 4 58 20v24L32 60 6 44V20z"/><path class="core" d="M32 16 46 24v16l-14 8-14-8V24z"/></svg>
+      <div><b>Warframe</b><span>Coach</span></div>
+    </div>
+    <div id="navlinks"></div>
+    <div class="nav-foot">
+      <button class="ghost" data-act="toggle-hud" title="Show or hide the in-game HUD (F8)"><span data-icon="hud"></span><span class="lbl">HUD</span></button>
+      <button class="ghost" data-act="pin-window" title="Keep this window on top"><span data-icon="pin"></span><span class="lbl">On top</span></button>
+    </div>
+  </nav>
+
+  <main>
+    <header id="top">
+      <button class="search" data-act="palette" title="Search everything (Ctrl+K)">
+        <span data-icon="search"></span><span>Find an item, guide or action…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div id="chips"></div>
+    </header>
+    <div id="banner" hidden></div>
+    <section id="view" tabindex="-1"></section>
+  </main>
+</div>
+
+<div id="hud" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="overlay" hidden></div>
+<noscript>The coach needs JavaScript.</noscript>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

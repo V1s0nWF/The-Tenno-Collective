@@ -1,0 +1,25 @@
+{
+ "_about": "Star-chart crafting resources, which the official drop tables don't list. From the community wiki (checked 2026-12-09): the resource pages for Argon Crystal, Oxium, Nitain Extract, Tellurium, Hexenon and Cryotic were read directly; the other 'spots' come from the wiki's Resources page, which marks them as player opinion.",
+ "resources": {
+  "Orokin Cell": {"planets": ["Deimos", "Ceres", "Saturn"], "spots": ["Terrorem (Deimos), Survival", "Draco (Ceres), Interception", "Piscinas (Saturn), Dark Sector Survival"], "note": "The Saturn boss, General Sargas Ruk (Tethys), drops them too.", "verified": false},
+  "Argon Crystal": {"planets": ["Void"], "spots": ["Any Void mission except Defense: usually 2 Argon Pegmatite deposits per map", "Isolation Vaults (Deimos) containers"], "note": "Decays: at 00:00 GMT half your crystals vanish. Farm right before you build.", "verified": true},
+  "Neural Sensors": {"planets": ["Jupiter", "Kuva Fortress"], "spots": ["Cameria (Jupiter), Dark Sector Survival", "Themisto (Jupiter), Alad V assassination", "Raptors (Naamah, Europa)"], "verified": false},
+  "Neurodes": {"planets": ["Earth", "Lua", "Deimos", "Eris"], "spots": ["Tycho (Lua), Survival", "Terrorem or Hyf (Deimos)", "Lephantis (Magnacidium, Deimos)", "Tikal (Earth), Dark Sector Excavation"], "verified": false},
+  "Nitain Extract": {"planets": [], "spots": ["Nightwave Offerings: 5 for 15 Cred (always in stock)", "Sabotage caches on Lua, Jupiter and the Kuva Fortress (1-2%)"], "note": "Nightwave is by far the easiest source.", "verified": true},
+  "Tellurium": {"planets": ["Uranus", "Kuva Fortress"], "spots": ["Ophelia or Caelus (Uranus)", "Salacia (Neptune), Archwing Mobile Defense", "Tamu (Kuva Fortress), Disruption", "Lu-yan (Veil Proxima), Railjack Survival"], "note": "Grineer Sealab and Archwing missions; Steel Path doubles the drop chance.", "verified": true},
+  "Oxium": {"planets": ["Jupiter", "Europa", "Pluto", "Lua", "Phobos"], "spots": ["Io or Elara (Jupiter), Defense/Survival", "Outer Terminus (Pluto), Defense", "Paimon (Europa), Defense", "Gulliver (Phobos), Defense"], "note": "Only from Oxium Ospreys you kill yourself (they don't drop it if they self-destruct).", "verified": true},
+  "Gallium": {"planets": ["Mars", "Uranus"], "spots": ["Assur (Uranus), Survival", "Lieutenant Lech Kril (War, Mars)"], "verified": false},
+  "Morphics": {"planets": ["Mercury", "Mars", "Phobos", "Europa", "Pluto"], "spots": ["Wahiba (Mars), Survival", "Apollodorus (Mercury), Survival", "Captain Vor (Tolstoj, Mercury)"], "verified": false},
+  "Control Module": {"planets": ["Europa", "Neptune", "Void"], "spots": ["Any Void Survival or Defense", "Hyena Pack (Psamathe, Neptune)", "Raptors (Naamah, Europa)"], "verified": false},
+  "Plastids": {"planets": ["Phobos", "Saturn", "Uranus", "Pluto", "Eris"], "spots": ["Zeugma (Phobos), Survival", "Ophelia (Uranus), Survival", "Zabala (Eris), Survival"], "verified": false},
+  "Rubedo": {"planets": ["Earth", "Lua", "Phobos", "Sedna", "Void"], "spots": ["Any Void Survival or Defense", "Zeugma (Phobos), Survival"], "verified": false},
+  "Polymer Bundle": {"planets": ["Mercury", "Venus", "Uranus"], "spots": ["Assur or Ophelia (Uranus), Survival", "Apollodorus (Mercury), Survival"], "verified": false},
+  "Circuits": {"planets": ["Venus", "Ceres", "Kuva Fortress"], "spots": ["Draco (Ceres), Interception", "Malva (Venus), Survival"], "verified": false},
+  "Hexenon": {"planets": ["Jupiter"], "spots": ["Io (Jupiter), Defense", "Elara (Jupiter), Survival", "Ganymede (Jupiter), Disruption", "Cameria or Sinai (Jupiter), Dark Sector"], "verified": true},
+  "Cryotic": {"planets": ["Venus", "Earth", "Mars", "Europa", "Neptune", "Pluto"], "spots": ["Any Excavation: Everest (Earth), Kiliken (Venus), Valefor (Europa), Despina (Neptune), Hieracon (Pluto)"], "note": "Only from Excavation: about 100 per excavator.", "verified": true},
+  "Ferrite": {"planets": ["Mercury", "Earth", "Lua", "Neptune", "Void"], "spots": ["Any early Survival; containers"], "verified": false},
+  "Alloy Plate": {"planets": ["Venus", "Phobos", "Ceres", "Jupiter", "Pluto", "Sedna"], "spots": ["Any Grineer or Corpus mission on those planets"], "verified": false},
+  "Salvage": {"planets": ["Mars", "Jupiter", "Sedna", "Kuva Fortress"], "spots": ["Any mission on those planets"], "verified": false},
+  "Nano Spores": {"planets": ["Deimos", "Saturn", "Neptune", "Eris"], "spots": ["Any Infested mission (Deimos, Eris)"], "verified": false}
+ }
+}

@@ -1,0 +1,353 @@
+"""Game data: items, drop locations, relics, star chart nodes and market names.
+
+Downloaded from community mirrors of DE's own data (WFCD warframe-items, the parsed official
+drop tables, warframe.market's item list), cached for days, indexed in memory.
+"""
+import json
+import re
+import threading
+import time
+import urllib.error
+from pathlib import Path
+
+from . import net, store
+
+WFCD = "https://raw.githubusercontent.com/WFCD/warframe-items/master/data/json/{}.json"
+DROPS = "https://drops.warframestat.us/data/all.slim.json"
+SOLNODES = "https://raw.githubusercontent.com/WFCD/warframe-worldstate-data/master/data/solNodes.json"
+WFM_ITEMS = "https://api.warframe.market/v2/items"
+IMG = "https://cdn.warframestat.us/img/"
+WFM_IMG = "https://warframe.market/static/assets/"
+MASTERABLE = ["Warframes", "Primary", "Secondary", "Melee", "Sentinels", "SentinelWeapons", "Pets",
+              "Archwing", "Arch-Gun", "Arch-Melee"]
+DAY = 86400
+PART_WORDS = {"Blueprint", "Chassis", "Neuroptics", "Systems", "Barrel", "Receiver", "Stock", "Blade", "Blades",
+              "Handle", "Hilt", "Guard", "Grip", "String", "Upper Limb", "Lower Limb", "Link", "Ornament", "Pouch",
+              "Stars", "Head", "Gauntlet", "Disc", "Boot", "Carapace", "Cerebrum", "Harness", "Wings", "Band",
+              "Buckle", "Chain", "Motor", "Casing", "Engine", "Capsule", "Weapon Pod", "Heatsink", "Core"}
+PLACE_RE = re.compile(r"^(?P<planet>[^/]+)/(?P<node>[^(]+?) \((?:<b>)?(?P<type>[^<)]+)(?:</b>)?\)(?:, Rotation (?P<rot>[A-Z]))?$")
+RELIC_RE = re.compile(r"^(Lith|Meso|Neo|Axi|Requiem|Vanguard) \w+ Relic(?: \((\w+)\))?$")
+REFINE = {None: "Intact", "Exceptional": "Exceptional", "Flawless": "Flawless", "Radiant": "Radiant"}
+
+# Vendor sources the drop tables don't list (checked on the wiki, 2026-12-09).
+VENDORS = [
+    ("Galvanized ", "Arbitration Honors (any Relay): 20 Vitus Essence. Vitus comes from Arbitrations."),
+    ("Primed ", "Baro Ki'Teer (every other weekend, Ducats + Credits) or trade for Platinum."),
+    ("Archon ", "Chipper in Kahl's Garrison (Drifter's Camp, Earth): Stock from Kahl's weekly missions."),
+]
+
+
+def _clean(s):
+    return re.sub(r"\s+", " ", s or "").strip()
+
+
+def parse_place(place):
+    """Split a drop-table place into a dict the UI can show and the coach can route to."""
+    place = _clean(place)
+    if "Bounty" in place:
+        return {"kind": "bounty", "label": place.replace("<b>", "").replace("</b>", "")}
+    m = PLACE_RE.match(place)
+    if m:
+        return {"kind": "mission", "planet": m["planet"], "node": m["node"].strip(), "type": m["type"],
+                "rotation": m["rot"] or "", "label": f'{m["node"].strip()} ({m["planet"]})'}
+    m = RELIC_RE.match(place)
+    if m:
+        return {"kind": "relic", "relic": place.split(" Relic")[0], "refine": REFINE.get(m.group(2), m.group(2)),
+                "label": place}
+    if "Bounty" in place or place.startswith(("Earth/Cetus", "Venus/Orb Vallis", "Deimos/Cambion")):
+        return {"kind": "bounty", "label": place.replace("<b>", "").replace("</b>", "")}
+    return {"kind": "other", "label": place.replace("<b>", "").replace("</b>", "")}
+
+
+CURATED = Path(__file__).resolve().parent.parent / "db" / "resources.json"
+
+
+class GameData:
+    def __init__(self):
+        try:
+            self.curated = {k.lower(): v for k, v in json.loads(CURATED.read_text("utf-8"))["resources"].items()}
+        except (OSError, ValueError, KeyError):
+            self.curated = {}
+        self.lock = threading.RLock()
+        self.ready = False
+        self.error = None
+        self.updated = None
+        self.items = {}        # lower name -> item record
+        self.drops = {}        # lower item name -> [source dicts]
+        self.relics = {}       # "Axi A17" -> {"vaulted": bool, "rewards": [{"item","rarity"}]}
+        self.part_relics = {}  # lower prime part -> [relic names]
+        self.nodes = {}        # "node|planet" lower -> node record
+        self.nodes_by_id = {}  # SolNode123 -> node record
+        self.market = {}       # slug -> market record
+        self.market_by_name = {}
+        self.search_list = []  # (lower, name, kind)
+        self.node_drops = {}   # "node|planet" lower -> [{"item", "rotation", "chance"}] (star chart hover)
+
+    # ---------- loading ----------
+    def load(self, force=False):
+        try:
+            self._load(force)
+            self.error = None
+        except (OSError, urllib.error.URLError) as e:  # offline: one line in the log, no traceback
+            self.error = ("Couldn't download game data (no internet?). Find, Market and item goals fill in "
+                          "once it loads; the coach keeps trying.")
+            store.log_error(f"game data download failed: {e}")
+        except Exception as e:  # keep the coach running on stale or no data
+            self.error = f"Couldn't load game data: {e}"
+            store.log_error("game data load failed", e)
+
+    def _load(self, force):
+        age = 0 if force else 3 * DAY
+        raw = {}
+        for cat in MASTERABLE + ["Mods", "Arcanes", "Relics", "Resources", "Node"]:
+            raw[cat], _ = net.cached_json(WFCD.format(cat), f"wfcd_{cat}.json", age)
+        slim, _ = net.cached_json(DROPS, "drops_slim.json", age)
+        sol, _ = net.cached_json(SOLNODES, "solnodes.json", 7 * DAY if not force else 0)
+        wfm, _ = net.cached_json(WFM_ITEMS, "wfm_items.json", DAY if not force else 0, {"Language": "en"})
+        built = self._build(raw, slim, sol, wfm)
+        with self.lock:
+            for k, v in built.items():
+                setattr(self, k, v)
+            self.updated = time.time()
+            self.ready = True
+
+    def _build(self, raw, slim, sol, wfm):
+        items, drops, relics, part_relics, nodes, nodes_by_id = {}, {}, {}, {}, {}, {}
+        market, market_by_name = {}, {}
+
+        for x in (wfm.get("data") or []):
+            name = ((x.get("i18n") or {}).get("en") or {}).get("name")
+            if not name:
+                continue
+            en = x["i18n"]["en"]
+            market[x["slug"]] = {"slug": x["slug"], "name": name, "ducats": x.get("ducats"), "maxRank": x.get("maxRank"),
+                                 "vaulted": x.get("vaulted"), "tags": x.get("tags", []),
+                                 "thumb": WFM_IMG + en["thumb"] if en.get("thumb") else None,
+                                 "set": x.get("setRoot", False)}
+            market_by_name[name.lower()] = x["slug"]
+
+        def add_item(x, kind, **extra):
+            name = _clean(x.get("name"))
+            if not name:
+                return
+            rec = {"name": name, "kind": kind, "mr": x.get("masteryReq", 0), "prime": bool(x.get("isPrime")),
+                   "tradable": bool(x.get("tradable")), "wiki": x.get("wikiaUrl"),
+                   "image": IMG + x["imageName"] if x.get("imageName") else None,
+                   "masterable": bool(x.get("masterable")), "unique": x.get("uniqueName")}
+            rec.update(extra)
+            slug = market_by_name.get(name.lower()) or market_by_name.get((name + " Set").lower())
+            if slug:
+                rec["slug"] = slug
+            items.setdefault(name.lower(), rec)
+            for d in x.get("drops") or []:
+                src = parse_place(d.get("location", ""))
+                if src["kind"] == "other":
+                    src["kind"] = "enemy" if d.get("type") == name or not d.get("type") else "other"
+                src.update(chance=_pct(d.get("chance")), rarity=d.get("rarity"))
+                drops.setdefault(name.lower(), []).append(src)
+
+        for cat in MASTERABLE:
+            for x in raw[cat]:
+                if x.get("masterable"):
+                    add_item(x, cat.rstrip("s") if cat not in ("Arch-Gun", "Arch-Melee", "SentinelWeapons") else cat)
+        for x in raw["Mods"]:
+            add_item(x, "Mod", rarity=x.get("rarity"), modtype=x.get("type"), maxRank=x.get("fusionLimit"))
+        for x in raw["Arcanes"]:
+            add_item(x, "Arcane", rarity=x.get("rarity"))
+        for x in raw["Resources"]:
+            add_item(x, "Resource")
+
+        for x in raw["Relics"]:
+            name = x.get("name", "")
+            if not name.endswith(" Intact"):
+                continue
+            base = name[:-7]
+            rewards = [{"item": _clean(r["item"]["name"]), "rarity": r.get("rarity"), "chance": r.get("chance"),
+                        "slug": (r["item"].get("warframeMarket") or {}).get("urlName")}
+                       for r in x.get("rewards") or [] if r.get("item")]
+            relics[base] = {"name": base, "vaulted": bool(x.get("vaulted")), "rewards": rewards}
+            for r in rewards:
+                part_relics.setdefault(r["item"].lower(), []).append(base)
+            items.setdefault(base.lower(), {"name": base, "kind": "Relic", "tradable": True, "vaulted": bool(x.get("vaulted")),
+                                            "slug": market_by_name.get((base + " Relic").lower())})
+
+        for x in slim:
+            item = _clean(x.get("item"))
+            src = parse_place(x.get("place", ""))
+            if src["kind"] == "relic" and src["refine"] != "Intact":
+                continue  # one line per relic is enough; refinement odds are shown with the relic
+            src.update(chance=_pct(x.get("chance")), rarity=x.get("rarity"))
+            drops.setdefault(item.lower(), []).append(src)
+
+        sol_by_id = sol if isinstance(sol, dict) else {}
+        for x in raw["Node"]:
+            info = sol_by_id.get(x.get("uniqueName"), {})
+            rec = {"id": x.get("uniqueName"), "name": x.get("name"), "planet": x.get("systemName"),
+                   "type": info.get("type"), "faction": info.get("enemy"),
+                   "levels": [x.get("minEnemyLevel"), x.get("maxEnemyLevel")], "mr": x.get("masteryReq", 0)}
+            nodes[f'{rec["name"]}|{rec["planet"]}'.lower()] = rec
+            nodes_by_id[rec["id"]] = rec
+        for sid, info in sol_by_id.items():  # nodes the item data lacks (hubs, new areas)
+            if sid not in nodes_by_id and info.get("value"):
+                m = re.match(r"^(.*) \((.*)\)$", info["value"])
+                name, planet = (m.group(1), m.group(2)) if m else (info["value"], "")
+                rec = {"id": sid, "name": name, "planet": planet, "type": info.get("type"), "faction": info.get("enemy"),
+                       "levels": [None, None], "mr": 0}
+                nodes_by_id[sid] = rec
+                nodes.setdefault(f"{name}|{planet}".lower(), rec)
+
+        # Masterable items get their parts (from the drop tables and relics) so "where" can route each part.
+        part_names = {k for k in drops} | set(part_relics)
+        for low, rec in items.items():
+            if rec.get("masterable"):
+                parts = sorted({p for p in part_names if p.startswith(low + " ") and _is_part(p[len(low) + 1:])})
+                if parts:
+                    rec["parts"] = [items.get(p, {}).get("name") or _title(p, rec["name"]) for p in parts]
+
+        search = {}
+        for low, rec in items.items():
+            search[low] = (low, rec["name"], rec["kind"])
+        for low in part_relics:
+            search.setdefault(low, (low, _title(low), "Prime part"))
+        for low in drops:
+            if low not in search and not low[:1].isdigit():
+                search[low] = (low, _title(low), "Drop")
+        for slug, m in market.items():
+            search.setdefault(m["name"].lower(), (m["name"].lower(), m["name"], "Tradable"))
+        for low in self.curated:
+            search.setdefault(low, (low, _title(low), "Resource"))
+        node_drops = {}
+        for low, srcs in drops.items():
+            for s in srcs:
+                if s["kind"] == "mission":
+                    node_drops.setdefault(f'{s["node"]}|{s["planet"]}'.lower(), []).append(
+                        {"item": items.get(low, {}).get("name") or _title(low), "rotation": s.get("rotation"), "chance": s.get("chance")})
+        return {"items": items, "drops": drops, "relics": relics, "part_relics": part_relics, "nodes": nodes,
+                "nodes_by_id": nodes_by_id, "market": market, "market_by_name": market_by_name,
+                "search_list": sorted(search.values()), "node_drops": node_drops}
+
+    # ---------- queries ----------
+    def node(self, name, planet=None):
+        low = (name or "").lower()
+        if planet:
+            hit = self.nodes.get(f"{low}|{planet.lower()}")
+            if hit:
+                return hit
+        hit = next((n for k, n in self.nodes.items() if k.split("|")[0] == low), None)
+        if hit and planet and not hit.get("planet"):  # e.g. The Index: the node list doesn't name its planet
+            hit = dict(hit, planet=planet)
+        return hit
+
+    def search(self, q, limit=14):
+        q = _clean(q).lower()
+        if len(q) < 2:
+            return []
+        starts, words, contains = [], [], []
+        for low, name, kind in self.search_list:
+            if low.startswith(q):
+                starts.append((len(low), name, kind))
+            elif f" {q}" in f" {low}":
+                words.append((len(low), name, kind))
+            elif q in low:
+                contains.append((len(low), name, kind))
+        out = [dict(name=n, kind=k) for _, n, k in sorted(starts)[:limit] + sorted(words)[:limit] + sorted(contains)[:limit]]
+        return out[:limit]
+
+    def info(self, name):
+        """Everything the coach knows about one thing: what it is, where to get it, market slug."""
+        low = _clean(name).lower()
+        rec = dict(self.items.get(low) or {"name": _title(low), "kind": "Resource" if low in self.curated else "Item"})
+        slug = rec.get("slug") or self.market_by_name.get(low)
+        if slug:
+            rec["slug"] = slug
+            m = self.market.get(slug, {})
+            rec.setdefault("thumb", m.get("thumb"))
+            rec["ducats"] = m.get("ducats")
+        if rec.get("parts"):
+            rec["partSources"] = [{"part": p, "sources": self.sources(p)[:4]} for p in rec["parts"]]
+        rec["sources"] = self.sources(rec["name"])
+        every = [s for p in rec.get("partSources", []) for s in p["sources"]] or rec["sources"]
+        if every and all(s["kind"] == "relic" and s.get("vaulted") for s in every):
+            rec["advice"] = ("Vaulted: none of its relics drop in missions right now. Buy it on the Market tab, "
+                             "open relics you already own, or wait for Varzia's Prime Resurgence.")
+        if rec.get("kind") == "Relic" and rec["name"] in self.relics:
+            rel = self.relics[rec["name"]]
+            rec["rewards"] = rel["rewards"]
+            rec["vaulted"] = rel["vaulted"]
+        return rec
+
+    def sources(self, name, limit=12):
+        """Best places to get an item, best first. Relic sources say if the relic is vaulted."""
+        low = _clean(name).lower()
+        out = []
+        for s in self.drops.get(low, []):
+            s = dict(s)
+            if s["kind"] == "relic":
+                rel = self.relics.get(s["relic"])
+                s["vaulted"] = rel["vaulted"] if rel else None
+                if not s["vaulted"]:
+                    # copies: the cached drop records are shared by every request
+                    s["farm"] = [dict(f) for f in self.drops.get((s["relic"] + " relic").lower(), []) if f["kind"] == "mission"]
+                    s["farm"] = sorted(s["farm"], key=lambda f: -(f.get("chance") or 0))[:3]
+                    for f in s["farm"]:
+                        f["node_info"] = self.node(f["node"], f["planet"])
+            elif s["kind"] == "mission":
+                s["node_info"] = self.node(s["node"], s["planet"])
+            out.append(s)
+        for prefix, text in VENDORS:
+            if low.startswith(prefix.lower()):
+                out.insert(0, {"kind": "vendor", "label": text, "chance": 100})
+        cur = self.curated.get(low)
+        if cur:
+            note = " (wiki players' pick)" if not cur.get("verified") else ""
+            out = [{"kind": "farm", "label": spot + note, "chance": None} for spot in cur["spots"]] +                   ([{"kind": "planet", "label": "Drops on: " + ", ".join(cur["planets"]), "chance": None}] if cur["planets"] else []) +                   ([{"kind": "tip", "label": cur["note"], "chance": None}] if cur.get("note") else []) + out
+        kind_rank = {"farm": -3, "planet": -2, "tip": -1, "vendor": 0, "mission": 1, "bounty": 2, "relic": 3, "enemy": 4, "other": 5}
+        out.sort(key=lambda s: (s.get("vaulted") is True, kind_rank.get(s["kind"], 9), -(s.get("chance") or 0)))
+        return _dedupe(out)[:limit]
+
+    def relic_value(self, relic, prices):
+        """Expected platinum/ducats of a relic at each refinement, from per-part prices."""
+        rel = self.relics.get(relic)
+        if not rel:
+            return None
+        odds = {"Intact": (25.33, 11, 2), "Exceptional": (23.33, 13, 4), "Flawless": (20, 17, 6), "Radiant": (16.67, 20, 10)}
+        res = {}
+        for ref, (c, u, r) in odds.items():
+            ev = 0.0
+            for rw in rel["rewards"]:
+                p = prices.get(rw["slug"] or "", 0) or 0
+                ev += p * {"Common": c, "Uncommon": u, "Rare": r}.get(rw["rarity"], 0) / 100
+            res[ref] = round(ev, 1)
+        return res
+
+
+_PART_LOW = {w.lower() for w in PART_WORDS}
+
+
+def _is_part(rest):
+    rest = rest.lower().replace(" blueprint", "").strip() or "blueprint"
+    return rest in _PART_LOW
+
+
+def _title(low, base=None):
+    if base and low.startswith(base.lower()):
+        return base + low[len(base):].title()
+    return " ".join(w if w.isupper() else w.capitalize() for w in low.split())
+
+
+def _pct(v):
+    """Drop chances arrive as percent in both sources (0.22 means 0.22%)."""
+    try:
+        return round(float(v), 2)
+    except (TypeError, ValueError):
+        return None
+
+
+def _dedupe(sources):
+    seen, out = set(), []
+    for s in sources:
+        key = (s["kind"], s.get("label"), s.get("rotation"))
+        if key not in seen:
+            seen.add(key)
+            out.append(s)
+    return out

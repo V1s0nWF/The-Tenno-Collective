@@ -1,0 +1,382 @@
+"""Windows side: opens the coach and the HUD as Edge app windows, keeps the HUD on top, global hotkeys.
+
+Edge's --app mode gives a chromeless window with full GPU-accelerated CSS animations, and it ships with
+Windows, so nothing extra is installed. Everything here is plain user32 through ctypes.
+"""
+import ctypes
+import os
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import webbrowser
+from ctypes import wintypes as W
+from pathlib import Path
+
+from . import store
+
+user32 = ctypes.WinDLL("user32", use_last_error=True)
+kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+
+LONG_PTR = ctypes.c_ssize_t
+GWL_STYLE, GWL_EXSTYLE = -16, -20
+WS_CAPTION, WS_THICKFRAME, WS_SYSMENU = 0x00C00000, 0x00040000, 0x00080000
+WS_MINIMIZEBOX, WS_MAXIMIZEBOX = 0x00020000, 0x00010000
+WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_APPWINDOW = 0x80, 0x8, 0x40000
+WS_EX_LAYERED, WS_EX_TRANSPARENT, WS_EX_NOACTIVATE = 0x80000, 0x20, 0x08000000
+HWND_TOPMOST, HWND_NOTOPMOST = W.HWND(-1), W.HWND(-2)
+SWP_NOSIZE, SWP_NOMOVE, SWP_NOACTIVATE, SWP_FRAMECHANGED, SWP_SHOWWINDOW = 0x1, 0x2, 0x10, 0x20, 0x40
+SW_HIDE, SW_SHOWNOACTIVATE, SW_RESTORE, SW_MINIMIZE = 0, 4, 9, 6
+WM_HOTKEY, WM_CLOSE = 0x0312, 0x0010
+MOD_NOREPEAT = 0x4000
+LWA_ALPHA = 0x2
+VK = {f"F{i}": 0x6F + i for i in range(1, 13)}
+
+user32.GetWindowLongPtrW.restype = LONG_PTR
+user32.GetWindowLongPtrW.argtypes = [W.HWND, ctypes.c_int]
+user32.SetWindowLongPtrW.restype = LONG_PTR
+user32.SetWindowLongPtrW.argtypes = [W.HWND, ctypes.c_int, LONG_PTR]
+user32.SetWindowPos.argtypes = [W.HWND, W.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, W.UINT]
+user32.GetWindowTextW.argtypes = [W.HWND, W.LPWSTR, ctypes.c_int]
+user32.GetClassNameW.argtypes = [W.HWND, W.LPWSTR, ctypes.c_int]
+user32.IsWindowVisible.argtypes = [W.HWND]
+user32.IsWindow.argtypes = [W.HWND]
+user32.ShowWindow.argtypes = [W.HWND, ctypes.c_int]
+user32.SetForegroundWindow.argtypes = [W.HWND]
+user32.GetWindowRect.argtypes = [W.HWND, ctypes.POINTER(W.RECT)]
+user32.PostMessageW.argtypes = [W.HWND, W.UINT, W.WPARAM, W.LPARAM]
+user32.GetForegroundWindow.restype = W.HWND
+user32.GetWindowThreadProcessId.argtypes = [W.HWND, ctypes.POINTER(W.DWORD)]
+user32.RegisterHotKey.argtypes = [W.HWND, ctypes.c_int, W.UINT, W.UINT]
+user32.UnregisterHotKey.argtypes = [W.HWND, ctypes.c_int]
+user32.PeekMessageW.argtypes = [ctypes.POINTER(W.MSG), W.HWND, W.UINT, W.UINT, W.UINT]
+user32.SetLayeredWindowAttributes.argtypes = [W.HWND, W.COLORREF, ctypes.c_ubyte, W.DWORD]
+user32.IsIconic.argtypes = [W.HWND]
+user32.GetCursorPos.argtypes = [ctypes.POINTER(W.POINT)]
+kernel32.OpenProcess.restype = W.HANDLE
+kernel32.QueryFullProcessImageNameW.argtypes = [W.HANDLE, W.DWORD, W.LPWSTR, ctypes.POINTER(W.DWORD)]
+kernel32.CloseHandle.argtypes = [W.HANDLE]
+EnumWindowsProc = ctypes.WINFUNCTYPE(W.BOOL, W.HWND, W.LPARAM)
+
+MAIN_TITLE, HUD_TITLE = "Warframe Coach", "Warframe Coach HUD"
+
+
+CODE = Path(os.environ.get("WARFRAME_COACH_CODE") or Path(__file__).resolve().parent.parent)
+
+
+def _target():
+    if getattr(sys, "frozen", False):
+        return sys.executable, "", str(Path(sys.executable).parent)
+    pyw = Path(sys.executable).with_name("pythonw.exe")
+    return str(pyw if pyw.exists() else (shutil.which("pyw") or sys.executable)), f'"{CODE / "wf_coach.py"}"', str(CODE)
+
+
+def startup_shortcut(on):
+    """Start the coach quietly in the tray when Windows starts (a shortcut in the Startup folder)."""
+    folder = Path(os.environ.get("APPDATA", "")) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
+    link = folder / "Warframe Coach.lnk"
+    if not on:
+        link.unlink(missing_ok=True)
+        return []
+    return create_shortcuts(folders=[str(folder)], extra_args="--hidden")
+
+
+def startup_enabled():
+    return (Path(os.environ.get("APPDATA", "")) / "Microsoft/Windows/Start Menu/Programs/Startup/Warframe Coach.lnk").exists()
+
+
+def create_shortcuts(folders=None, extra_args=""):
+    """Desktop and Start menu shortcuts called 'Warframe Coach' (no console window). Returns their paths."""
+    target, args, workdir = _target()
+    args = f"{args} {extra_args}".strip()
+    # Every value travels in an environment variable, so no path (an apostrophe in a user name...) is ever parsed as code.
+    dirs = ("$env:WFC_DIRS -split '\\|'" if folders else
+            "@([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))")
+    ps = ("$ws = New-Object -ComObject WScript.Shell; "
+          f"foreach ($d in {dirs}) {{ "
+          "$p = Join-Path $d 'Warframe Coach.lnk'; $s = $ws.CreateShortcut($p); $s.TargetPath = $env:WFC_TARGET; "
+          "$s.Arguments = $env:WFC_ARGS; $s.WorkingDirectory = $env:WFC_DIR; $s.IconLocation = $env:WFC_ICON + ',0'; "
+          "$s.Description = 'Warframe Coach'; $s.Save(); Write-Output $p }")
+    env = dict(os.environ, WFC_TARGET=target, WFC_ARGS=args, WFC_DIR=workdir, WFC_ICON=str(CODE / "assets" / "coach.ico"),
+               WFC_DIRS="|".join(folders or []))
+    r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps], env=env,
+                       capture_output=True, text=True, timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    if r.returncode:
+        raise OSError(r.stderr.strip() or "PowerShell couldn't make the shortcuts")
+    return [line for line in r.stdout.splitlines() if line.strip()]
+
+
+def dpi_aware():
+    try:
+        user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))  # per-monitor v2
+    except (AttributeError, OSError):
+        try:
+            ctypes.windll.shcore.SetProcessDpiAwareness(2)
+        except (AttributeError, OSError):
+            pass
+
+
+_mutex = None
+
+
+def single_instance(name="Local\\WarframeCoach"):
+    """True if no other coach runs. The handle stays open for the life of the process (or release_instance)."""
+    global _mutex
+    kernel32.CreateMutexW.restype = W.HANDLE
+    h = kernel32.CreateMutexW(None, False, name)
+    if ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
+        kernel32.CloseHandle(h)  # or our own handle would keep the lock alive after the other copy quits
+        return False
+    _mutex = h
+    return True
+
+
+def release_instance():
+    global _mutex
+    if _mutex:
+        kernel32.CloseHandle(_mutex)
+        _mutex = None
+
+
+def virtual_screen():
+    """(x, y, width, height) of the desktop across every monitor."""
+    m = user32.GetSystemMetrics
+    return m(76), m(77), m(78) or m(0), m(79) or m(1)
+
+
+def find_edge():
+    for base in (os.environ.get("ProgramFiles(x86)"), os.environ.get("ProgramFiles"), os.environ.get("LOCALAPPDATA")):
+        if base:
+            p = os.path.join(base, "Microsoft", "Edge", "Application", "msedge.exe")
+            if os.path.isfile(p):
+                return p
+    return shutil.which("msedge")
+
+
+def window_text(hwnd):
+    buf = ctypes.create_unicode_buffer(256)
+    user32.GetWindowTextW(hwnd, buf, 256)
+    return buf.value
+
+
+def find_window(title):
+    found = []
+
+    def cb(hwnd, _):
+        if window_text(hwnd) == title:
+            cls = ctypes.create_unicode_buffer(64)
+            user32.GetClassNameW(hwnd, cls, 64)
+            if cls.value.startswith("Chrome_WidgetWin"):
+                found.append(hwnd)
+        return True
+    user32.EnumWindows(EnumWindowsProc(cb), 0)
+    return found[0] if found else None
+
+
+_last_proc = (None, "")  # ((hwnd, pid), name): the HUD and the hotkeys ask about the same window ~20 times a second
+
+
+def process_name(hwnd):
+    global _last_proc
+    pid = W.DWORD()
+    user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    key = (hwnd, pid.value)
+    cached = _last_proc
+    if cached[0] == key:
+        return cached[1]
+    name = ""
+    h = kernel32.OpenProcess(0x1000, False, pid.value)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if h:
+        try:
+            buf = ctypes.create_unicode_buffer(520)
+            size = W.DWORD(520)
+            if kernel32.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(size)):
+                name = os.path.basename(buf.value).lower()
+        finally:
+            kernel32.CloseHandle(h)
+    _last_proc = (key, name)
+    return name
+
+
+def rect(hwnd):
+    r = W.RECT()
+    user32.GetWindowRect(hwnd, ctypes.byref(r))
+    return r.left, r.top, r.right - r.left, r.bottom - r.top
+
+
+class Win32:
+    """The few window calls the HUD needs (same approach as the PoE2 coach's overlay)."""
+
+    def root(self, window_id):
+        user32.GetAncestor.argtypes, user32.GetAncestor.restype = [W.HWND, W.UINT], W.HWND
+        return user32.GetAncestor(window_id, 2) or window_id
+
+    def _ex(self, window_id, add, remove=0):
+        hwnd = self.root(window_id)
+        style = user32.GetWindowLongPtrW(hwnd, GWL_EXSTYLE)
+        wanted = (style | add) & ~remove
+        if wanted != style:
+            user32.SetWindowLongPtrW(hwnd, GWL_EXSTYLE, wanted)
+
+    def click_through(self, window_id, on=True):
+        """Clicks pass through to the game and the HUD never takes focus."""
+        base = WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE
+        self._ex(window_id, base | WS_EX_TRANSPARENT if on else base, 0 if on else WS_EX_TRANSPARENT)
+
+    def catch_clicks(self, window_id):
+        """Clicks land on the HUD (to drag it) but it still never takes focus from the game."""
+        self._ex(window_id, WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, WS_EX_TRANSPARENT)
+
+    def move(self, window_id, x, y):
+        user32.SetWindowPos(self.root(window_id), None, x, y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE | 0x4)
+
+    def foreground(self):
+        return user32.GetForegroundWindow() or 0
+
+    def cursor(self):
+        pt = W.POINT()
+        return (pt.x, pt.y) if user32.GetCursorPos(ctypes.byref(pt)) else None
+
+
+class Windows:
+    """Opens and manages the coach window; F8 toggles the HUD, F9 the coach."""
+
+    def __init__(self, app, port):
+        self.app = app
+        self.port = port
+        self.edge = find_edge()
+        self.profile = str(store.HOME / "edge-profile")
+        self.main = None
+        self._stop = threading.Event()
+        self._keys = {}
+        self._failed = {}    # hotkey id -> (key, when we last tried it)
+        self.taken = set()   # keys another program holds: Settings says so
+
+    def _launch(self, path, size, pos=None):
+        url = f"http://127.0.0.1:{self.port}{path}"
+        if not self.edge:
+            webbrowser.open(url)
+            return
+        args = [self.edge, f"--app={url}", f"--user-data-dir={self.profile}", f"--window-size={size[0]},{size[1]}",
+                "--no-first-run", "--no-default-browser-check", "--disable-features=Translate,msEdgeSidebarV2"]
+        if pos:
+            args.append(f"--window-position={pos[0]},{pos[1]}")
+        subprocess.Popen(args, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), close_fds=True)
+
+    def open_main(self):
+        hwnd = find_window(MAIN_TITLE)
+        if hwnd:
+            self.main = hwnd
+            return self.focus_main()
+        self._launch("/", (1360, 880))
+
+    def start(self, open_main=True):
+        if open_main:
+            self.open_main()
+        threading.Thread(target=self._loop, daemon=True).start()
+
+    def apply_settings(self, settings):
+        self._register_keys(settings.get("hotkeys", {}))
+
+    def command(self, action, body):
+        if action == "show":
+            self.open_main()
+        elif action == "hud" and getattr(self.app, "hud", None):
+            self.app.hud.toggle()
+        elif action == "hud-move" and getattr(self.app, "hud", None):
+            self.app.hud.move_mode(True)
+        elif action == "hud-window":  # the same HUD as a normal window, e.g. for a second monitor
+            self._launch("/?hud=1", (400, 320))
+        elif action == "top" and self.main and user32.IsWindow(self.main):
+            on = bool(body.get("value"))
+            user32.SetWindowPos(self.main, HWND_TOPMOST if on else HWND_NOTOPMOST, 0, 0, 0, 0,
+                                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE)
+        elif action == "route":
+            self.app.show_route()
+        elif action == "shortcuts":
+            return {"ok": True, "paths": create_shortcuts()}
+        elif action == "open":  # links open in the player's own browser, not in the coach's app window
+            url = str(body.get("url") or "")
+            if not url.startswith(("https://", "http://")):
+                return {"ok": False, "error": "Only web links can be opened."}
+            webbrowser.open(url)
+        elif action == "startup":
+            startup_shortcut(bool(body.get("value")))
+            self.app.changed("settings")
+            return {"ok": True, "on": startup_enabled()}
+        elif action == "quit":
+            threading.Timer(0.3, self.app.stop).start()
+        return {"ok": True}
+
+    def focus_main(self):
+        if not self.main or not user32.IsWindow(self.main):
+            self.main = None
+            return self.open_main()
+        if user32.IsIconic(self.main):
+            user32.ShowWindow(self.main, SW_RESTORE)
+        user32.SetForegroundWindow(self.main)
+
+    def toggle_main(self):
+        if self.main and user32.IsWindow(self.main) and user32.GetForegroundWindow() == self.main:
+            user32.ShowWindow(self.main, SW_MINIMIZE)
+        else:
+            self.focus_main()
+
+    def close_all(self):
+        if self.main and user32.IsWindow(self.main):
+            user32.PostMessageW(self.main, WM_CLOSE, 0, 0)
+
+    # ---------- hotkeys (only while Warframe or the coach is in front) ----------
+    def _register_keys(self, hotkeys):
+        self._wanted = {1: hotkeys.get("hud", "F8"), 2: hotkeys.get("panel", "F9"), 3: hotkeys.get("route", "F7")}
+        self.taken &= set(self._wanted.values())
+
+    def _sync_keys(self, active):
+        wanted = getattr(self, "_wanted", {1: "F8", 2: "F9", 3: "F7"}) if active else {}
+        for hid, key in list(self._keys.items()):
+            if wanted.get(hid) != key:
+                user32.UnregisterHotKey(None, hid)
+                del self._keys[hid]
+        now = time.monotonic()
+        for hid, key in wanted.items():
+            if hid in self._keys or key not in VK:
+                continue
+            last = self._failed.get(hid)
+            if last and last[0] == key and now - last[1] < 10:
+                continue  # taken: try again every 10 seconds, not 8 times a second
+            if user32.RegisterHotKey(None, hid, MOD_NOREPEAT, VK[key]):
+                self._keys[hid] = key
+                self._failed.pop(hid, None)
+                if key in self.taken:
+                    self.taken.discard(key)
+                    self.app.changed("hotkeys")
+            else:
+                self._failed[hid] = (key, now)
+                if key not in self.taken:
+                    self.taken.add(key)
+                    store.log_error(f"Hotkey {key} is taken by another program; pick another in Settings.")
+                    self.app.changed("hotkeys")
+
+    def _loop(self):
+        """Own thread: tracks the coach window and handles the hotkeys."""
+        self._register_keys(self.app.settings.get("hotkeys", {}))
+        msg = W.MSG()
+        n = 0
+        while not self._stop.is_set() and not self.app._stop.is_set():
+            n += 1
+            if not (self.main and user32.IsWindow(self.main)) and n % 8 == 1:  # look for it about once a second
+                self.main = find_window(MAIN_TITLE)
+            fg = user32.GetForegroundWindow()
+            active = bool(fg) and (fg == self.main or process_name(fg).startswith("warframe"))
+            self._sync_keys(active)
+            while user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 1):
+                if msg.message == WM_HOTKEY:
+                    if msg.wParam == 1 and getattr(self.app, "hud", None):
+                        self.app.hud.toggle()
+                    elif msg.wParam == 2:
+                        self.toggle_main()
+                    elif msg.wParam == 3:
+                        threading.Thread(target=self.app.show_route, daemon=True).start()
+            time.sleep(0.12)
+        self._sync_keys(False)

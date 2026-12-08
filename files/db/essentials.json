@@ -1,0 +1,61 @@
+{
+ "_about": "Key mods, arcanes and upgrades the coach checks you own, in the order most guides recommend getting them. 'from' is a short hint; the Find box shows exact drop chances. 'mr' is when it becomes a sensible goal, not a hard lock.",
+ "groups": [
+  {"name": "Core weapon mods", "items": [
+   {"name": "Serration", "mr": 0, "why": "+165% rifle damage at max rank", "from": "Common mission/enemy drop, or a few Platinum on the market"},
+   {"name": "Hornet Strike", "mr": 0, "why": "+220% pistol damage", "from": "Common drop or market"},
+   {"name": "Pressure Point", "mr": 0, "why": "Melee base damage (Primed version from Baro)", "from": "Common drop"},
+   {"name": "Point Strike", "mr": 0, "why": "Rifle critical chance", "from": "Common drop"},
+   {"name": "Vital Sense", "mr": 3, "why": "Rifle critical damage", "from": "Grineer/Corpus drops"},
+   {"name": "Split Chamber", "mr": 3, "why": "Rifle multishot", "from": "Mission rewards"},
+   {"name": "Point Blank", "mr": 0, "why": "Shotgun damage", "from": "Common drop"},
+   {"name": "Blood Rush", "mr": 6, "why": "Melee crit chance from combo", "from": "Grineer Butcher/Scorch drops, market"},
+   {"name": "Condition Overload", "mr": 8, "why": "Melee damage per status on the target", "from": "Deimos Infested drops, market"},
+   {"name": "Primed Bane of Grineer", "mr": 15, "why": "Faction damage for Grineer-heavy endgame", "from": "Baro Ki'Teer or market"}
+  ]},
+  {"name": "Core Warframe mods", "items": [
+   {"name": "Vitality", "mr": 0, "why": "Health", "from": "Common drop"},
+   {"name": "Redirection", "mr": 0, "why": "Shields", "from": "Common drop"},
+   {"name": "Steel Fiber", "mr": 0, "why": "Armor", "from": "Common drop"},
+   {"name": "Streamline", "mr": 0, "why": "Ability efficiency", "from": "Common drop"},
+   {"name": "Intensify", "mr": 2, "why": "Ability strength", "from": "Grineer/Corpus drops"},
+   {"name": "Flow", "mr": 2, "why": "Energy pool", "from": "Common drop"},
+   {"name": "Continuity", "mr": 2, "why": "Ability duration", "from": "Common drop"},
+   {"name": "Stretch", "mr": 2, "why": "Ability range", "from": "Common drop"},
+   {"name": "Adaptation", "mr": 10, "why": "Damage reduction stacking on hits", "from": "Arbitration rewards, market"},
+   {"name": "Umbral Vitality", "mr": 10, "why": "Umbral set (health/armor/strength)", "from": "The Sacrifice quest"},
+   {"name": "Archon Intensify", "mr": 12, "why": "Best strength mod for many builds", "from": "Chipper (Kahl's Garrison)"}
+  ]},
+  {"name": "Corrupted mods", "items": [
+   {"name": "Blind Rage", "mr": 6, "why": "+99% ability strength", "from": "Orokin Vaults or market"},
+   {"name": "Transient Fortitude", "mr": 6, "why": "+55% ability strength", "from": "Orokin Vaults or market"},
+   {"name": "Overextended", "mr": 6, "why": "+90% range", "from": "Orokin Vaults or market"},
+   {"name": "Narrow Minded", "mr": 6, "why": "+99% duration", "from": "Orokin Vaults or market"},
+   {"name": "Fleeting Expertise", "mr": 6, "why": "+60% efficiency", "from": "Orokin Vaults or market"}
+  ]},
+  {"name": "Endgame mods", "items": [
+   {"name": "Primed Continuity", "mr": 10, "why": "+55% duration", "from": "Baro Ki'Teer or market"},
+   {"name": "Primed Flow", "mr": 10, "why": "+185% energy", "from": "Baro Ki'Teer or market"},
+   {"name": "Galvanized Aptitude", "mr": 12, "why": "Status-scaling rifle damage", "from": "Arbitration Honors (20 Vitus)"},
+   {"name": "Galvanized Chamber", "mr": 12, "why": "Multishot on kills", "from": "Arbitration Honors (20 Vitus)"},
+   {"name": "Galvanized Shot", "mr": 12, "why": "Pistol status damage", "from": "Arbitration Honors (20 Vitus)"},
+   {"name": "Primed Pressure Point", "mr": 12, "why": "Melee damage", "from": "Baro Ki'Teer or market"}
+  ]},
+  {"name": "Arcanes", "items": [
+   {"name": "Arcane Energize", "mr": 10, "why": "Energy for the whole squad", "from": "Hydrolyst / Eidolons"},
+   {"name": "Arcane Grace", "mr": 10, "why": "Health regen", "from": "Eidolons"},
+   {"name": "Arcane Avenger", "mr": 12, "why": "Crit chance when hit", "from": "Steel Path Acolytes"},
+   {"name": "Arcane Fury", "mr": 12, "why": "Melee damage on crit", "from": "Steel Path Acolytes"},
+   {"name": "Arcane Reaper", "mr": 14, "why": "Melee/Exalted boost", "from": "Steel Path Circuit, market"},
+   {"name": "Arcane Pistoleer", "mr": 12, "why": "Ammo efficiency on pistol headshots", "from": "Arbitrations"}
+  ]},
+  {"name": "Upgrades and systems", "items": [
+   {"name": "Helminth", "mr": 8, "why": "Subsume abilities; holds Archon Shards", "from": "Son (Necralisk), Entrati standing", "kind": "system"},
+   {"name": "Orokin Reactor", "mr": 0, "why": "Doubles a Warframe's mod capacity", "from": "Nightwave, Acrithis, invasions", "kind": "count"},
+   {"name": "Orokin Catalyst", "mr": 0, "why": "Doubles a weapon's mod capacity", "from": "Nightwave, Acrithis, invasions", "kind": "count"},
+   {"name": "Exilus Warframe Adapter", "mr": 5, "why": "An extra utility mod slot", "from": "Sortie, Circuit, market", "kind": "count"},
+   {"name": "Focus school maxed (one)", "mr": 10, "why": "Zenurik energy or Madurai damage", "from": "Focus guide", "kind": "system"},
+   {"name": "An Incarnon weapon", "mr": 12, "why": "Endgame primary or secondary", "from": "Steel Path Circuit", "kind": "system"}
+  ]}
+ ]
+}

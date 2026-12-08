@@ -1,0 +1,451 @@
+{
+ "_about": "Step-by-step farm guides, written in our own words from the wiki, DE's devstream and the guide videos listed in docs/RESEARCH.md (checked 2026-12-09). 'node' values are 'Node|Planet' so the coach can show levels and faction. Yields are rough and change with patches.",
+ "guides": [
+  {
+   "id": "tau_prep", "title": "Get ready for Warframe: Tau", "category": "Right now", "focus": ["all"], "minutes": 120,
+   "summary": "Tau lands Wednesday Dec 9 2026 (usually 10-11 am US Eastern). Its quest needs the Prologue to Tau, which needs The Hex AND The Old Peace.",
+   "requires": {},
+   "steps": [
+    {"text": "Finish The Hex and The Old Peace if you haven't (Codex > Quests). The coach ticks these from your game log.", "quests": ["the_hex", "old_peace"]},
+    {"text": "Play the three Prologue to Tau missions: Lua, Vessel, Eris Mortem (about 25 minutes each).", "quests": ["prologue_tau_lua", "prologue_tau_vessel", "prologue_tau_eris"]},
+    {"text": "Unlock the normal Steel Path if you can: Tau's Steel Path needs it. See the 'Unlock the Steel Path' guide.", "guide": "steel_path_unlock"},
+    {"text": "Farm Cedo Prime, Lavos Prime and Dual Zoren Prime relics now: they go into the vault when Kullervo Prime arrives. Lith at Hepit (Void), Meso at Kappa (Sedna), Neo/Axi at Apollo (Lua).", "node": "Hepit|Void", "items": ["Cedo Prime", "Lavos Prime"]},
+    {"text": "Keep a few Forma and Orokin Reactors/Catalysts: Brysko needs Forma for the Warframe, his Corecracker revolver and his Hound Laika."},
+    {"text": "Don't grind Kuva Survival/Siphon right before the update: DE said their Kuva rewards are going up."},
+    {"text": "Want a free Caliban (with Catalyst and slot)? Link your Warframe account to Twitch and watch The Game Awards drop on Dec 10."},
+    {"text": "On launch day: play the Tau quest (2.5-3 hours), then Perita opens with 10 permanently unvaulted Prime sets and The Cleaving Glaive syndicate."}
+   ],
+   "tips": ["A Resource Booster stacks with a Resourceful Retriever companion: up to 4x pickups for the new Tau resources.", "Every endless Tau mission ramps like Void Cascade: bring your strongest build.", "New Sensate mods add +90% Tau damage; Tau combines with Impact (Bind), Puncture (Marrow) and Slash (Rend)."],
+   "sources": [
+    {"title": "Devstream 199 overview", "by": "Digital Extremes", "url": "https://www.warframe.com/en/news/devstream-199-overview"},
+    {"title": "DO THIS NOW Before the Warframe Tau Update!", "by": "MHBlacky", "url": "https://www.youtube.com/watch?v=Jj5TsgA_X3w"},
+    {"title": "Warframe Tau - Loki Rework, New Frame, 3 New Damage Types", "by": "Tactical Potato", "url": "https://www.youtube.com/watch?v=ETM5JTiLBGE"},
+    {"title": "Warframe Tau Changes Everything: 10 Primes Unvaulted Forever", "by": "iFlynn", "url": "https://www.youtube.com/watch?v=Oqy3r4kiywM"},
+    {"title": "Quest page", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Quest"}
+   ]
+  },
+  {
+   "id": "new_player", "title": "Your first 20 hours", "category": "Getting started", "focus": ["progress"], "minutes": 600,
+   "summary": "The fastest sane path from the tutorial to a strong Warframe: follow the quests, clear junctions, get Rhino, and put your Endo into a handful of core mods.",
+   "requires": {},
+   "steps": [
+    {"text": "Finish Vor's Prize and The Teacher: they unlock the Foundry, the scanner and modding.", "quests": ["vors_prize", "the_teacher"]},
+    {"text": "Follow the star chart: each Junction (the big node between planets) lists 3 small tasks. Clear them to open the next planet.", "where": "Navigation"},
+    {"text": "Farm Rhino: beat the Jackal on Fossa (Venus) until you have Neuroptics, Chassis and Systems. Iron Skin makes the early game easy.", "node": "Fossa|Venus", "items": ["Rhino"]},
+    {"text": "Put Endo into these first: Serration (rifle damage), Hornet Strike (pistol), Pressure Point (melee), Vitality, Redirection, Streamline and Intensify. Mods matter more than new guns.", "guide": "endo"},
+    {"text": "Spend your starting Platinum on Warframe and weapon slots or an Orokin Reactor, not on rushing builds."},
+    {"text": "Join a syndicate (Red Veil and Steel Meridian are friendly picks) and equip its sigil to earn standing while you play.", "activity": "standing"},
+    {"text": "Do Nightwave challenges: the Cred shop sells Orokin Catalysts and Reactors.", "activity": "nightwave"},
+    {"text": "Rank up the Ostrons (Cetus) and Solaris United (Fortuna) to rank 3: their companion mods (Manifold Bond, Momentous Bond) are strong.", "guide": "open_worlds"}
+   ],
+   "tips": ["Level normal Warframes to 30 for Mastery, then feed them to the Helminth later; save Forma for the Prime versions.", "Volt, Wukong and Banshee come from your clan's Tenno Lab; Banshee's Silence is the best Helminth ability.", "When in doubt: do the next quest, or clear a few star chart nodes toward the next junction."],
+   "sources": [
+    {"title": "The ONLY Beginner Weapons & Warframes You Need In 2026", "by": "iFlynn", "url": "https://www.youtube.com/watch?v=2g3FgUmvgAI"},
+    {"title": "How To Start (Or Return To) WARFRAME the RIGHT WAY!", "by": "iFlynn", "url": "https://www.youtube.com/watch?v=pjVBhMdoTo8"},
+    {"title": "New Player Guide", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/New_player_guide"}
+   ]
+  },
+  {
+   "id": "returning", "title": "Coming back after a break", "category": "Getting started", "focus": ["progress"], "minutes": 120,
+   "summary": "What changed and what to grab first when you return.",
+   "requires": {},
+   "steps": [
+    {"text": "Open Codex > Quests and finish the next main quest: the coach's Progress tab shows which ones your log says are done."},
+    {"text": "Check Nightwave: spend old Cred on Catalysts and Reactors before the season ends.", "activity": "nightwave"},
+    {"text": "Unlock The Duviri Paradox and run The Circuit weekly: it hands out full Warframes and, on Steel Path, Incarnon adapters.", "activity": "circuit"},
+    {"text": "Build the Helminth if you don't have it, and subsume frames you won't use.", "guide": "helminth"},
+    {"text": "Sell or dissolve clutter: prime junk to Ducats for Baro, extra arcanes into Vosfor (after Whispers in the Walls).", "guide": "plat"},
+    {"text": "Unlock the Steel Path and start the daily incursions: 30 Steel Essence a day.", "guide": "steel_path_unlock"}
+   ],
+   "tips": ["Arcanes, Archon Shards and Incarnons are the big power jumps of the last few years.", "Rivens were reworked: every weapon now shares one roll range."],
+   "sources": [
+    {"title": "Returning to Warframe? - WATCH THIS!", "by": "MHBlacky", "url": "https://www.youtube.com/watch?v=9NfSzAjAHkw"},
+    {"title": "How To Start (Or Return To) WARFRAME the RIGHT WAY!", "by": "iFlynn", "url": "https://www.youtube.com/watch?v=pjVBhMdoTo8"}
+   ]
+  },
+  {
+   "id": "steel_path_unlock", "title": "Unlock the Steel Path", "category": "Progression", "focus": ["progress", "endgame"], "minutes": 600,
+   "summary": "Complete every star chart node up to (not including) The New War, then talk to Teshin.",
+   "requires": {},
+   "steps": [
+    {"text": "Clear every node on every planet, including quest-locked ones: Tyana Pass (Mars), Follie's Hunt (Venus), the Ropalolyst (Jupiter), Saya's Visions (Earth), all of Lua and the Kuva Fortress."},
+    {"text": "Beat Vay Hek on Oro (Earth); it needs Mastery Rank 5.", "node": "Oro|Earth"},
+    {"text": "You do NOT need the Eris assassinations (Mutalist Alad V, Jordas Golem), Brutus (Uranus), the Zariman, Sanctum Anatomica or Höllvania."},
+    {"text": "Go to any Relay, find Teshin and ask him about the Steel Path. Toggle it on at the top of the star chart."},
+    {"text": "Steel Path starts back at the first planet but junctions have no tasks. Bounties open nodes around Fortuna quickly."}
+   ],
+   "tips": ["Enemies are +100 levels with 2.5x health and shields (armor bonus was removed in Update 36). Archwing/Railjack +50, Duviri +20.", "Every planet you fully clear on Steel Path gives 25 Steel Essence, a decoration and an emote, and doubles that planet's mastery.", "Invisibility (Loki, Ivara, Octavia) or Rhino's Iron Skin carries you early."],
+   "sources": [
+    {"title": "Most Steel Path Guides Are WRONG", "by": "iFlynn", "url": "https://www.youtube.com/watch?v=0y8vp942G1Y"},
+    {"title": "The Steel Path", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/The_Steel_Path"}
+   ]
+  },
+  {
+   "id": "steel_essence", "title": "Steel Essence", "category": "Resources", "goal": "Steel Essence", "focus": ["endgame", "power"], "minutes": 30,
+   "summary": "Steel Path currency for Teshin's shop. About 30 a day from incursions, more from Acolytes and weekly modes.",
+   "requires": {"flags": ["steel_path"]},
+   "steps": [
+    {"text": "Every day: the six Steel Path Incursions in the Alerts tab (5 each = 30). They reset at 00:00 UTC.", "activity": "incursions"},
+    {"text": "Play any Steel Path mission for 10-15 minutes: Acolytes spawn and drop 2 Steel Essence each (doubled by a Resource Booster) plus an arcane."},
+    {"text": "Weekly: Steel Path Circuit tier 9 (25) and Descendia Infernum 18 on Steel Path (25).", "activity": "circuit_sp"},
+    {"text": "Steel Path Eidolons (night only) drop 1 each; Steel Path Void Fissures give 1 per relic opened."},
+    {"text": "Spend it: Teshin's weekly item first (Umbra Forma 150, 50,000 Kuva 55, 3x Forma 75), then Arcane Adapters (15) or 10,000 Kuva (15, up to 25 a week).", "activity": "teshin"}
+   ],
+   "tips": ["Pick up dropped Steel Essence quickly: it disappears after a few minutes.", "Fully clearing a Steel Path planet pays 25 once (475 for the whole chart)."],
+   "sources": [
+    {"title": "Steel Essence", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Steel_Essence"},
+    {"title": "Most Steel Path Guides Are WRONG", "by": "iFlynn", "url": "https://www.youtube.com/watch?v=0y8vp942G1Y"}
+   ]
+  },
+  {
+   "id": "helminth", "title": "Get the Helminth", "category": "Progression", "focus": ["progress", "power"], "minutes": 240,
+   "summary": "The Helminth lets you put one Warframe's ability onto another, and later holds your Archon Shards.",
+   "requires": {"quests": ["heart_of_deimos"]},
+   "steps": [
+    {"text": "Rank up with the Entrati: run Cambion Drift bounties (Mother in the Necralisk) for Mother Tokens and trade them in.", "where": "Necralisk (Deimos)"},
+    {"text": "Buy the Helminth Segment blueprint from Son in the Necralisk (15,000 standing)."},
+    {"text": "Gather the Cambion Drift materials it asks for: mine with the Nightfall/Sunpoint tools from Otak, and destroy Infested cysts for Plastids and more. A fast area-clear frame helps."},
+    {"text": "Build it in the Foundry and install it on your Orbiter. Feed it resources and subsume Warframes you won't use (24 hours each)."},
+    {"text": "After Veilbreaker, build the Archon Shard segment so you can socket shards. After Whispers in the Walls, buy the Coalescent segment from Bird 3 (Cavia rank 2) to fuse shards.", "quests": ["veilbreaker"]}
+   ],
+   "tips": ["Subsuming gives 1,600 Helminth XP; at rank 10 you get unlimited subsume slots.", "Popular subsumes: Banshee's Silence (crowd control), Rhino's Roar (damage), Gauss' Thermal Sunder and Nidus' Larva (grouping)."],
+   "sources": [
+    {"title": "How To Unlock The Helminth in Warframe ALL Segments Explained", "by": "Tipsy", "url": "https://www.youtube.com/watch?v=G-yisJCl1aI"},
+    {"title": "Helminth", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Helminth"}
+   ]
+  },
+  {
+   "id": "endo", "title": "Endo", "category": "Resources", "goal": "Endo", "focus": ["power"], "minutes": 30,
+   "summary": "Endo ranks up mods. A common mod to rank 10 costs 10,230. Boosters don't increase Endo rewards.",
+   "requires": {},
+   "steps": [
+    {"text": "Every week: Maroo's Ayatan Treasure Hunt (2 minutes), then socket stars and sell the sculpture to Maroo for 1,500-3,450 Endo.", "activity": "maroo"},
+    {"text": "Early game: Cetus (Plains) and Deimos bounties; from level 40-60 Deimos bounties can pay 1,000 Endo per stage.", "where": "Cetus / Necralisk"},
+    {"text": "Mid game: bounties in the Zariman, Sanctum Anatomica and Höllvania pay well per stage."},
+    {"text": "Endgame: Arbitrations average ~400-530 Endo per rotation plus Ayatans; Archon Hunt and Sortie can roll 8,000/4,000.", "activity": "arbitration"},
+    {"text": "Dissolve mods you don't use (Mods segment > Dissolve) and sell spare Ayatans to Maroo."}
+   ],
+   "tips": ["Teshin sells 30,000 Endo for 150 Steel Essence when it's his weekly item.", "Socket Anasa sculptures fully: 3,450 Endo."],
+   "sources": [
+    {"title": "Endo", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Endo"},
+    {"title": "The BEST FARMS in Warframe 2026!", "by": "MHBlacky", "url": "https://www.youtube.com/watch?v=Rz1fIR8wjYM"},
+    {"title": "You're Farming Endo Wrong", "by": "iFlynn", "url": "https://www.youtube.com/watch?v=K6neW7Fp7vM"}
+   ]
+  },
+  {
+   "id": "credits", "title": "Credits", "category": "Resources", "goal": "Credits", "focus": ["progress"], "minutes": 20,
+   "summary": "Credits pay for every build and mod rank. Stack a Credit Booster with the right mission.",
+   "requires": {},
+   "steps": [
+    {"text": "Easiest big payout: The Index (Neptune), High Risk. 50,000 to enter, ~250,000 per round won.", "node": "The Index|Neptune"},
+    {"text": "Early game: Dark Sector missions (e.g. Hieracon, Pluto) pay ~20,000 extra in a few minutes.", "node": "Hieracon|Pluto"},
+    {"text": "Laomedeia (Neptune disruption): 30,000 on rotation B, 50,000 on C.", "node": "Laomedeia|Neptune"},
+    {"text": "Daily: the Sortie (100,000 total) and your first Arbitration (100,000 with the daily first-win bonus)."},
+    {"text": "Later: Profit-Taker (Orb Vallis) and Techrot safes in Höllvania pay over 100,000 each."}
+   ],
+   "tips": ["A Credit Booster doubles mission rewards and pickups; buy it for a weekend of farming.", "Sell spare blueprints and duplicate mods in your inventory (filter: sellable)."],
+   "sources": [
+    {"title": "Credits", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Credits"},
+    {"title": "The MOST PROFITABLE Credit Farms in Warframe 2026!", "by": "MHBlacky", "url": "https://www.youtube.com/watch?v=1UogPRmwjNs"}
+   ]
+  },
+  {
+   "id": "kuva", "title": "Kuva", "category": "Resources", "goal": "Kuva", "focus": ["power", "plat"], "minutes": 40,
+   "summary": "Kuva rerolls Riven mods. The weekly trades add up to well over 100,000 a week before you farm anything.",
+   "requires": {"quests": ["war_within"]},
+   "steps": [
+    {"text": "Weekly trades first: Palladino 35,000 (10 Riven Slivers), Archimedean Yonta 35,000 (5 Voidplume Pinions), Teshin 10,000 per 15 Steel Essence (up to 25 a week).", "activity": "kuva_trades"},
+    {"text": "Best active farm: an Arbitration on a Kuva Fortress node, or Kuva Survival on Taveuni with a Frost or Gara guarding the harvesters (200 per harvester, 400 with a Resource Booster).", "node": "Taveuni|Kuva Fortress"},
+    {"text": "Kuva Disruption on Tamu: 350 Kuva per C rotation plus Demolisher drops.", "node": "Tamu|Kuva Fortress"},
+    {"text": "Kuva Siphon/Flood nodes (Kuva icon on the planet the Fortress orbits): 550-700 / 1,100-1,400 each.", "where": "Navigation, planet with the Kuva Fortress"},
+    {"text": "Endgame: The Icebind weekly chests on Yuvan Peak pay tens of thousands.", "activity": "icebind"}
+   ],
+   "tips": ["Tau raises Kuva Survival/Siphon rewards; check again after Dec 9.", "Open Requiem or other relics in the same run with a Fissure to stack rewards."],
+   "sources": [
+    {"title": "The BEST Ways to Farm Kuva in Warframe!", "by": "WarframeFlo", "url": "https://www.youtube.com/watch?v=XGDkDNZ7yKo"},
+    {"title": "Kuva", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Kuva"}
+   ]
+  },
+  {
+   "id": "relics", "title": "Void Relics and Prime parts", "category": "Platinum", "goal": "Void Relics", "focus": ["plat", "mastery"], "minutes": 40,
+   "summary": "Relics hold Prime parts. Farm the right era at the right node, refine with Void Traces, open them in Void Fissures.",
+   "requires": {},
+   "steps": [
+    {"text": "Lith relics: Hepit (Void, capture, ~2 min) or Olympus (Mars, disruption).", "node": "Hepit|Void"},
+    {"text": "Meso relics: Kappa (Sedna, disruption) or Ukko (Void, capture).", "node": "Kappa|Sedna"},
+    {"text": "Neo and Axi relics: Apollo (Lua, disruption) gives both.", "node": "Apollo|Lua"},
+    {"text": "Open them in a Void Fissure of the same era (World tab lists live fissures). Each opening earns Void Traces.", "where": "Navigation > Fissures"},
+    {"text": "Refine with Traces only for the part you want: Radiant (100 traces) lifts the rare to 10%. Use Intact for Ducats or squad 'intshare' runs."},
+    {"text": "Check each part's price in the Market tab before keeping it."}
+   ],
+   "tips": ["Teshin sells a 3-relic pack for 15 Steel Essence (25 a week); syndicates sell packs for 20,000 standing.", "Vaulted relics can only be traded for or bought from Varzia during Prime Resurgence."],
+   "sources": [
+    {"title": "Void Relic", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Void_Relic"},
+    {"title": "Best Places To Farm All Relics In Warframe", "by": "Tipsy", "url": "https://www.youtube.com/watch?v=LGDdwTgr68c"},
+    {"title": "DO THIS NOW Before the Warframe Tau Update!", "by": "MHBlacky", "url": "https://www.youtube.com/watch?v=Jj5TsgA_X3w"}
+   ]
+  },
+  {
+   "id": "plat", "title": "Make Platinum without spending", "category": "Platinum", "focus": ["plat"], "minutes": 60,
+   "summary": "Platinum moves between players. Farm what others don't want to farm and sell it with the Market tab.",
+   "requires": {"mr": 2},
+   "steps": [
+    {"text": "Open relics and sell Prime parts and full sets (check prices first; sets often sell above their parts).", "guide": "relics"},
+    {"text": "Corrupted mods from Orokin Vaults: Blind Rage, Transient Fortitude, Overextended sell well (6-20p).", "guide": "corrupted_mods"},
+    {"text": "Arbitrations: Galvanized mods from Vitus Essence sell for ~8-10p unranked.", "guide": "galvanized"},
+    {"text": "Arcanes: Höllvania, Zariman and Sanctum arcanes, or dissolve junk arcanes into Vosfor for Loid's packs (Arcane Hot Shot, Reaper sell well).", "guide": "arcanes"},
+    {"text": "Syndicate standing you can't spend: buy augment mods and sell them (10-14p).", "activity": "standing"},
+    {"text": "List with the Market tab's suggested price, set your warframe.market status to In game, and keep the game open."}
+   ],
+   "tips": ["Trade only in Maroo's Bazaar or your Dojo trading post; you can trade a few times a day based on MR.", "Never trade outside the game for real money: it breaks DE's rules."],
+   "sources": [
+    {"title": "The 5 FASTEST Platinum Farms in Warframe", "by": "WarframeFlo", "url": "https://www.youtube.com/watch?v=Z3rrHiUACOU"},
+    {"title": "Stop Buying Platinum In Warframe! How to Earn It For FREE", "by": "iFlynn", "url": "https://www.youtube.com/watch?v=SCCgAQIPbdw"}
+   ]
+  },
+  {
+   "id": "corrupted_mods", "title": "Corrupted mods (Orokin Vaults)", "category": "Platinum", "focus": ["plat", "power"], "minutes": 30,
+   "summary": "Dragon Key runs on Deimos derelict missions open Orokin Vaults with Blind Rage, Transient Fortitude, Overextended and other must-have corrupted mods.",
+   "requires": {"flags": ["clan"]},
+   "steps": [
+    {"text": "Research and build the four Dragon Keys in your clan Dojo's Orokin Lab (Bleeding, Decaying, Extinguished, Hobbled)."},
+    {"text": "Equip one key in your gear wheel and start an Orokin Derelict mission on Deimos (e.g. a Derelict Exterminate)."},
+    {"text": "Find the vault door (listen for the hum, or use a loot radar) and open it while carrying the key: one random corrupted mod each."},
+    {"text": "Rotate keys so the penalty doesn't stack badly: Hobbled (-50% speed) is easiest with Titania (Razorwing Blitz), Nova or Rhino."}
+   ],
+   "tips": ["Most vault runs take 1-2 minutes once you know the layouts.", "The keys are consumed on use, so build several."],
+   "sources": [
+    {"title": "The 5 FASTEST Platinum Farms in Warframe", "by": "WarframeFlo", "url": "https://www.youtube.com/watch?v=Z3rrHiUACOU"},
+    {"title": "Orokin Vault", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Orokin_Vault"}
+   ]
+  },
+  {
+   "id": "archon_shards", "title": "Archon Shards", "category": "Endgame", "goal": "Archon Shard", "focus": ["power", "endgame"], "minutes": 120,
+   "summary": "Socket shards into your Warframe's 5 Helminth slots for big stat boosts. A full week of activities can net 5-8 shards.",
+   "requires": {"quests": ["veilbreaker"]},
+   "steps": [
+    {"text": "Archon Hunt every week: one guaranteed shard (Tauforged chance grows each time you miss).", "activity": "archon_hunt"},
+    {"text": "Spend your 5 Search Pulses: Deep Archimedea (2) and Temporal Archimedea (2) give the best shard odds, then 1 Netracell.", "activity": "deep_archimedea"},
+    {"text": "Buy Bird 3's weekly shard with 30,000 Cavia standing (rank 5).", "activity": "bird3"},
+    {"text": "Watch the 1999 Calendar and Steel Path Descendia (from Infernum 21) for more."},
+    {"text": "Fuse two shards into Violet/Topaz/Emerald with the Coalescent segment, or three of a kind into a Tauforged one."}
+   ],
+   "tips": ["Put your best shards on the frames you play most.", "Crimson = strength/crit/melee, Azure = health/armor/energy, Amber = casting/parkour; check the Archon Shard wiki page for each stat."],
+   "sources": [
+    {"title": "Archon Shard", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Archon_Shard"},
+    {"title": "Warframe ULTIMATE Archon Shards Guide", "by": "Weazel", "url": "https://www.youtube.com/watch?v=nNOQ1GUElno"},
+    {"title": "The MOST PROFITABLE Warframe Routines 2026!", "by": "MHBlacky", "url": "https://www.youtube.com/watch?v=rtf8h2pWOGg"}
+   ]
+  },
+  {
+   "id": "arcanes", "title": "Arcanes and Vosfor", "category": "Endgame", "goal": "Arcanes", "focus": ["power", "plat"], "minutes": 60,
+   "summary": "Arcanes are equipment buffs that need 21 copies to max (10 for kitgun/amp). Farm them where they drop or dissolve spares into Vosfor.",
+   "requires": {},
+   "steps": [
+    {"text": "Void Cascade (Zariman) with a Mod Drop Chance Booster: Thrax enemies drop Zariman arcanes, and an Omnia fissure adds relic rewards.", "where": "Zariman Ten Zero", "requires": {"quests": ["zariman"]}},
+    {"text": "Steel Path Acolytes drop common Steel Path arcanes (Arcane Avenger and friends).", "requires": {"flags": ["steel_path"]}},
+    {"text": "Höllvania missions and Kaya's shop: Arcane Hot Shot, Battery, Impetus, Universal Fallout.", "requires": {"quests": ["the_hex"]}},
+    {"text": "Dissolve arcanes you'll never use at Loid (Sanctum Anatomica) into Vosfor; 200 Vosfor + 50,000 credits buys a 3-arcane pack.", "requires": {"quests": ["whispers"]}},
+    {"text": "Eidolon hunts (Plains at night) drop Arcane Energize and Grace: see the Eidolon guide.", "guide": "eidolons"}
+   ],
+   "tips": ["Arcane Energize, Grace, Avenger, Fury, Reaper, Pistoleer, Blessing and Molt arcanes are common first goals.", "Buy cheap arcanes on the market instead of farming 21 copies of something rare."],
+   "sources": [
+    {"title": "The ONLY Arcane Guide You'll Ever Need (Warframe 2026)", "by": "WarframeFlo", "url": "https://www.youtube.com/watch?v=DOnp7Nih0YE"},
+    {"title": "Arcane Enhancement", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Arcane_Enhancement"},
+    {"title": "Vosfor", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Vosfor"}
+   ]
+  },
+  {
+   "id": "leveling", "title": "Level gear fast", "category": "Mastery", "goal": "Affinity", "focus": ["mastery"], "minutes": 20,
+   "summary": "Warframes need 900,000 affinity for rank 30. Kills by abilities feed only the Warframe; weapon kills split 50/50.",
+   "requires": {},
+   "steps": [
+    {"text": "Early game: Helene (Saturn) or Hydron (Sedna) defense, Grineer. Bring a frame that clears rooms.", "node": "Hydron|Sedna"},
+    {"text": "Warframes: Sanctuary Onslaught (Simaris, after The New Strange): ability kills give the frame everything.", "requires": {"quests": ["new_strange"]}},
+    {"text": "Weapons: Elite Sanctuary Onslaught with a squad, carrying the weapon you want leveled (75% of shared affinity goes to it)."},
+    {"text": "Stealth trick: Grineer Exterminate with Banshee's Silence (Helminth) and the Savage Silence augment multiplies stealth-kill affinity."},
+    {"text": "Buy a 3-day Affinity Booster for a weekend when you have a pile of gear to level, not a long one."}
+   ],
+   "tips": ["Finishing a mission adds a bonus based on what you earned.", "MR30 players can give Relay blessings (+25% affinity for 3 hours): ask in a busy Relay."],
+   "sources": [
+    {"title": "The FASTEST Leveling Methods in Warframe 2026!", "by": "MHBlacky", "url": "https://www.youtube.com/watch?v=zy-rmjWKDRM"},
+    {"title": "Affinity", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Affinity"}
+   ]
+  },
+  {
+   "id": "mastery", "title": "Raise your Mastery Rank", "category": "Mastery", "focus": ["mastery"], "minutes": 60,
+   "summary": "Mastery comes from ranking new gear, star chart nodes (double on Steel Path) and intrinsics. Breadth beats grinding one item.",
+   "requires": {},
+   "steps": [
+    {"text": "Run The Circuit weekly: each week offers three Warframes whose parts you can earn.", "activity": "circuit"},
+    {"text": "Build cheap market weapons and Tenno Lab gear in bulk, level them, then sell or keep.", "guide": "leveling"},
+    {"text": "Clear every star chart node, then do it again on Steel Path for the same mastery a second time (~27,000 on Steel Path)."},
+    {"text": "Rank Railjack and Drifter intrinsics: each rank is mastery.", "requires": {"quests": ["rising_tide"]}},
+    {"text": "Take the Mastery test in your Orbiter as soon as it unlocks (once a day)."}
+   ],
+   "tips": ["Use the coach's Find box on any item to see its Mastery Rank requirement and where its parts drop."],
+   "sources": [
+    {"title": "The BEST Mastery Rank Farms In Warframe", "by": "iFlynn", "url": "https://www.youtube.com/watch?v=4O-nc3A0Yo8"},
+    {"title": "Mastery Rank", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Mastery_Rank"}
+   ]
+  },
+  {
+   "id": "focus", "title": "Focus", "category": "Resources", "goal": "Focus", "focus": ["power"], "minutes": 30,
+   "summary": "Focus upgrades your Operator/Drifter schools. Daily cap: 250,000 + 5,000 x MR.",
+   "requires": {"quests": ["second_dream"]},
+   "steps": [
+    {"text": "Put a Focus Lens on your Warframe (Greater, Eidolon or Lua lenses convert more)."},
+    {"text": "Run a fast-killing mission with many enemies: pick up Convergence Orbs (10x conversion) whenever they appear."},
+    {"text": "Zariman: Void Angels give big Focus chunks (Dormant Angels 15,000).", "requires": {"quests": ["zariman"]}},
+    {"text": "Eidolon shards turn into Focus without touching the daily cap (Radiant 40,000).", "guide": "eidolons"},
+    {"text": "Spend it on Zenurik (energy) or Madurai (damage) first for most builds."}
+   ],
+   "tips": ["Ability kills convert fully to your Warframe's lens; weapon kills split.", "Unlocking another school costs 50,000 Focus."],
+   "sources": [
+    {"title": "Focus", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Focus"},
+    {"title": "The ULTIMATE Warframe FOCUS GUIDE", "by": "MHBlacky", "url": "https://www.youtube.com/watch?v=9B-5vldZ_3A"}
+   ]
+  },
+  {
+   "id": "forma", "title": "Forma, Catalysts and Reactors", "category": "Resources", "goal": "Forma", "focus": ["power", "progress"], "minutes": 30,
+   "summary": "Forma adds polarities; Catalysts (weapons) and Reactors (Warframes) double mod capacity.",
+   "requires": {},
+   "steps": [
+    {"text": "Forma blueprints come from almost every relic as a common reward: open relics often.", "guide": "relics"},
+    {"text": "Nightwave Cred: Orokin Catalyst/Reactor for 75 Cred; buy them every season.", "activity": "nightwave"},
+    {"text": "Invasions sometimes reward Orokin Catalyst/Reactor blueprints: the World tab highlights them."},
+    {"text": "Duviri: Acrithis sells a Catalyst and a Reactor for Pathos Clamps every week.", "activity": "acrithis"},
+    {"text": "Teshin's weekly 3x Forma (75 Steel Essence) and Umbra Forma (150).", "activity": "teshin"}
+   ],
+   "tips": ["Forma takes 23 hours to build: keep a few building at all times.", "Orokin Derelict Defense rotation C drops Forma blueprints often (22.6%)."],
+   "sources": [
+    {"title": "Forma", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Forma"},
+    {"title": "Orokin Catalyst", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Orokin_Catalyst"}
+   ]
+  },
+  {
+   "id": "rivens", "title": "Riven mods", "category": "Endgame", "focus": ["power", "plat"], "minutes": 30,
+   "summary": "Rivens add random stats to one weapon. After the riven rework all weapons share one roll range.",
+   "requires": {"quests": ["war_within"]},
+   "steps": [
+    {"text": "Sorties and Archon Hunts drop Rivens (~28% of Sortie rewards).", "activity": "sortie"},
+    {"text": "Collect Riven Slivers from Eximus enemies and trade 10 at Palladino (Iron Wake) for a veiled Riven, twice a week.", "activity": "palladino"},
+    {"text": "Teshin sells Kitgun, Zaw, Rifle and Shotgun Rivens for 75 Steel Essence when they rotate in.", "activity": "teshin"},
+    {"text": "Unveil the Riven by finishing its challenge, then reroll with Kuva (cost rises each roll) or sell it."}
+   ],
+   "tips": ["Melee and pistol rivens are the most common sortie Rivens.", "Use the Market tab to check what a weapon's Riven sells for before rolling."],
+   "sources": [
+    {"title": "Riven Mods", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Riven_Mods"}
+   ]
+  },
+  {
+   "id": "incarnons", "title": "Incarnon Genesis", "category": "Endgame", "focus": ["power", "endgame"], "minutes": 45,
+   "summary": "Incarnon Genesis adapters turn old weapons into some of the best in the game.",
+   "requires": {"quests": ["duviri_paradox"], "flags": ["steel_path"]},
+   "steps": [
+    {"text": "Each week the Steel Path Circuit offers 5 Genesis adapters; you get 2 (tiers 5 and 10). The World tab shows this week's choices.", "activity": "circuit_sp"},
+    {"text": "Install the adapter on the base weapon and level the evolutions by headshot kills in its Incarnon form."},
+    {"text": "Short on time? Cavalero (Zariman) sells adapters plus their resources for Platinum."}
+   ],
+   "tips": ["The rotation repeats roughly every 8 weeks; don't panic if you miss one.", "Torid, Boar, Lato, Braton and Dual Toxocyst Incarnons are popular picks."],
+   "sources": [
+    {"title": "The Circuit", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/The_Circuit"},
+    {"title": "Most Steel Path Guides Are WRONG", "by": "iFlynn", "url": "https://www.youtube.com/watch?v=0y8vp942G1Y"}
+   ]
+  },
+  {
+   "id": "galvanized", "title": "Galvanized mods (Arbitrations)", "category": "Endgame", "focus": ["power", "plat"], "minutes": 40,
+   "summary": "Galvanized mods are top weapon mods. Buy them with Vitus Essence from Arbitrations.",
+   "requires": {"flags": ["arbitrations"]},
+   "steps": [
+    {"text": "Unlock Arbitrations at the Eris junction ('Equip a Focus Lens').", "where": "Pluto > Eris junction"},
+    {"text": "Run the hourly Arbitration (Alerts tab). Survival/Defense/Excavation pay 1 Vitus per rotation; drones drop more. No revives, so play safe.", "activity": "arbitration"},
+    {"text": "Spend 20 Vitus per Galvanized mod at Arbitration Honors in any Relay: Aptitude, Chamber, Diffusion, Hell, Savvy, Scope, Shot, Steel, Crosshairs."},
+    {"text": "Extra Vitus buys Archgun Rivens (35) or the Zambuka Ayatan (50)."}
+   ],
+   "tips": ["A Resource Drop Chance Booster increases drone Vitus drops.", "Unranked Galvanized mods sell for ~8-10p."],
+   "sources": [
+    {"title": "Arbitrations", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Arbitrations"},
+    {"title": "The 5 FASTEST Platinum Farms in Warframe", "by": "WarframeFlo", "url": "https://www.youtube.com/watch?v=Z3rrHiUACOU"}
+   ]
+  },
+  {
+   "id": "eidolons", "title": "Eidolon hunts (Arcane Energize)", "category": "Endgame", "focus": ["power", "plat"], "minutes": 50,
+   "summary": "At night on the Plains of Eidolon, Teralyst, Gantulyst and Hydrolyst drop Arcane Energize, Grace and other arcanes plus Focus shards.",
+   "requires": {"quests": ["second_dream", "sayas_vigil"]},
+   "steps": [
+    {"text": "Build an Amp (Quills, Cetus) and rank the Quills; your Operator damages the Eidolon's shields.", "where": "Cetus > The Quills"},
+    {"text": "Bring Brilliant Eidolon Lures (Quills) to capture for better loot."},
+    {"text": "Start at Cetus night (the World tab shows the cycle): Teralyst first, then Gantulyst and Hydrolyst if you have time."},
+    {"text": "Break the limbs with your weapon, shields with your Amp, then capture."}
+   ],
+   "tips": ["Join a recruiting-chat squad for your first runs: experienced players carry the 'tridolon' chain.", "Steel Path Eidolons drop Steel Essence too."],
+   "sources": [
+    {"title": "Eidolon Teralyst", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Eidolon_Teralyst"}
+   ]
+  },
+  {
+   "id": "open_worlds", "title": "Rank Cetus, Fortuna and Deimos", "category": "Progression", "focus": ["progress", "power"], "minutes": 30,
+   "summary": "Open-world syndicates sell companion mods, amps, K-drives, Necramechs and the Helminth.",
+   "requires": {"quests": ["vox_solaris"]},
+   "steps": [
+    {"text": "Cetus (Earth): Konzu bounties for Ostron standing. Rank 3 unlocks Manifold Bond from Master Teasonai.", "where": "Cetus"},
+    {"text": "Fortuna (Venus): Eudico bounties for Solaris United. Rank 3 unlocks Momentous Bond from The Business.", "where": "Fortuna"},
+    {"text": "Necralisk (Deimos): Mother's bounties give tokens for Entrati standing (Helminth, Necramech, Panzer Vulpaphyla).", "where": "Necralisk"},
+    {"text": "Animal conservation (Cetus/Fortuna) and fishing/mining also earn standing fast."}
+   ],
+   "tips": ["Get the gear blueprints for each open world's resources from Old Man Suumbaat (Cetus), Smokefinger/The Business (Fortuna) and Otak (Deimos)."],
+   "sources": [
+    {"title": "How To Start (Or Return To) WARFRAME the RIGHT WAY!", "by": "iFlynn", "url": "https://www.youtube.com/watch?v=pjVBhMdoTo8"},
+    {"title": "Why Your Damage Sucks In Warframe", "by": "iFlynn", "url": "https://www.youtube.com/watch?v=lZWDGznax-4"}
+   ]
+  },
+  {
+   "id": "resources", "title": "Crafting resources (Orokin Cells, Argon, Neurodes...)", "category": "Resources", "focus": ["progress"], "minutes": 20,
+   "summary": "Every planet drops its own resources. Find the planet with the coach, then boost the drops.",
+   "requires": {},
+   "steps": [
+    {"text": "Type the resource in the coach's Find box: it lists the planets, enemies and missions that drop it."},
+    {"text": "Pick a Survival or Excavation mission on that planet: more enemies and containers per minute."},
+    {"text": "Bring a looting frame (Nekros' Desecrate, Khora's Strangledome, Atlas' Rubble) and a companion with a Retriever mod."},
+    {"text": "Steel Path adds +100% resource drop chance; a Resource Booster doubles pickups."}
+   ],
+   "tips": ["Argon Crystals decay daily: farm them right before you build.", "Dark Sector nodes (Ceres, Pluto...) have resource bonuses."],
+   "sources": [
+    {"title": "Resources", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Resources"},
+    {"title": "The BEST FARMS in Warframe 2026!", "by": "MHBlacky", "url": "https://www.youtube.com/watch?v=Rz1fIR8wjYM"}
+   ]
+  },
+  {
+   "id": "ayatan", "title": "Ayatan sculptures to Endo", "category": "Resources", "goal": "Ayatan", "focus": ["power", "chill"], "minutes": 5,
+   "summary": "Sculptures appear in 15% of most missions; Maroo gives one guaranteed every week.",
+   "requires": {"quests": ["stolen_dreams"]},
+   "steps": [
+    {"text": "Do Maroo's weekly Ayatan Treasure Hunt (Mars relay).", "activity": "maroo"},
+    {"text": "Fill the sculpture with Cyan (50 Endo each) and Amber (100) stars in the Mods segment."},
+    {"text": "Sell it to Maroo: Anasa 3,450, Orta/Hemakara/Zambuka/Chattraka ~2,600-2,700, smaller ones 1,400-1,800 Endo."}
+   ],
+   "tips": ["From MR10 sculptures auto-install stars.", "Sorties and Archon Hunts give Anasa 28% of the time."],
+   "sources": [
+    {"title": "Ayatan Treasures", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Ayatan_Treasures"}
+   ]
+  },
+  {
+   "id": "warframe_farm", "title": "Farm any Warframe", "category": "Warframes", "focus": ["mastery", "progress"], "minutes": 60,
+   "summary": "Most Warframes come from a boss node or The Circuit; Primes come from relics.",
+   "requires": {},
+   "steps": [
+    {"text": "Type the Warframe in Find: the coach shows each part's best node (with drop chance) or relic (and whether it's vaulted)."},
+    {"text": "Boss frames: replay the node until you have Neuroptics, Chassis and Systems (the main blueprint is in the Market for credits)."},
+    {"text": "Can't find it? Check this week's Circuit choices on the World tab: three base Warframes rotate weekly (11-week cycle).", "activity": "circuit"},
+    {"text": "Vaulted Prime? Buy the set on the Market tab or wait for Varzia's Prime Resurgence.", "activity": "varzia"},
+    {"text": "Build the parts (12 hours each), then the Warframe (3 days, or rush with Platinum)."}
+   ],
+   "tips": ["Clan Dojo labs sell many frames' blueprints for credits and resources (Tenno Lab: Volt, Wukong, Banshee...)."],
+   "sources": [
+    {"title": "Beginner's Guide To Unlocking ALL WARFRAMES For FREE!", "by": "Mactics", "url": "https://www.youtube.com/watch?v=TNislx8rL1w"},
+    {"title": "The Circuit", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/The_Circuit"}
+   ]
+  }
+ ]
+}
