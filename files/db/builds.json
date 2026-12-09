@@ -1,0 +1,36 @@
+{
+ "_about": {
+  "checked": "2026-12-09",
+  "note": "Builds from DE's official Community Build Guides on warframe.com, credited to the creators they feature. Only builds whose full mod list is written as text are here. Overframe blocks automated reading and most 2026 guide sites show builds as pictures, so the coach links to them instead."
+ },
+ "builds": [
+  {
+   "item": "Saryn Prime", "name": "Spores build", "by": "iFlynn",
+   "source": "DE Community Build Guide: Saryn Prime", "url": "https://www.warframe.com/en/amp/saryn-prime-community-build-guide", "date": "2022-11-15",
+   "mods": ["Enemy Radar", "Umbral Intensify", "Blind Rage", "Transient Fortitude", "Overextended", "Stretch", "Streamline", "Rolling Guard", "Primed Sure Footed", "Primed Continuity"],
+   "arcanes": ["Arcane Energize"],
+   "note": "Helminth: Hildryn's Pillage in place of Molt. Spread Spores and keep them ticking; a Condition Overload melee such as Nikana Prime pops them."
+  },
+  {
+   "item": "Ivara Prime", "name": "Focus build", "by": "Grind Hard Squad",
+   "source": "DE Community Build Guide: Ivara Prime", "url": "https://www.warframe.com/news/ivara-prime-community-build-guide", "date": "2022-12-20",
+   "mods": ["Augur Reach", "Stretch", "Streamline", "Constitution", "Primed Continuity", "Vitality", "Primed Flow", "Fleeting Expertise"],
+   "arcanes": [],
+   "note": "Range and duration for Prowl and Navigator; the base for their Spy and Interception variants."
+  },
+  {
+   "item": "Ivara Prime", "name": "Boom Bow", "by": "Brozime",
+   "source": "DE Community Build Guide: Ivara Prime", "url": "https://www.warframe.com/news/ivara-prime-community-build-guide", "date": "2022-12-20",
+   "mods": ["Concentrated Arrow", "Primed Flow", "Streamline", "Stretch", "Overextended", "Augur Reach", "Cunning Drift", "Transient Fortitude", "Primed Continuity"],
+   "arcanes": ["Arcane Energize", "Arcane Rage"],
+   "note": "Artemis Bow with Concentrated Arrow. Its bow mods: Malignant Force, Primed Cryo Rounds, Serration, Galvanized Chamber, Vital Sense, Critical Delay, Hunter Munitions and a Primed Bane mod."
+  },
+  {
+   "item": "Ivara Prime", "name": "Glaive nuke", "by": "L1fewater",
+   "source": "DE Community Build Guide: Ivara Prime", "url": "https://www.warframe.com/news/ivara-prime-community-build-guide", "date": "2022-12-20",
+   "mods": ["Piercing Navigator", "Empowered Quiver", "Umbral Intensify", "Transient Fortitude", "Augur Secrets", "Primed Continuity", "Primed Sure Footed", "Rolling Guard", "Swift Momentum"],
+   "arcanes": ["Arcane Energize", "Arcane Resistance", "Arcane Fury"],
+   "note": "Helminth: Wisp's Breach Surge in place of Artemis Bow. Steer a Glaive Prime throw with Navigator for huge damage."
+  }
+ ]
+}

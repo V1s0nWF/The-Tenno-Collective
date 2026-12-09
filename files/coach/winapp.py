@@ -221,6 +221,42 @@ def cursor():
     return (pt.x, pt.y) if user32.GetCursorPos(ctypes.byref(pt)) else None
 
 
+user32.OpenClipboard.argtypes = [W.HWND]
+user32.SetClipboardData.argtypes = [W.UINT, ctypes.c_void_p]
+user32.SetClipboardData.restype = ctypes.c_void_p
+kernel32.GlobalAlloc.argtypes = [W.UINT, ctypes.c_size_t]
+kernel32.GlobalAlloc.restype = ctypes.c_void_p
+kernel32.GlobalLock.argtypes = [ctypes.c_void_p]
+kernel32.GlobalLock.restype = ctypes.c_void_p
+kernel32.GlobalUnlock.argtypes = [ctypes.c_void_p]
+kernel32.GlobalFree.argtypes = [ctypes.c_void_p]
+
+
+def set_clipboard(text):
+    """Put text on the clipboard. Called only from the player's own key or button press."""
+    data = ctypes.create_unicode_buffer(text)
+    for _ in range(10):  # another program may hold the clipboard for a moment
+        if user32.OpenClipboard(None):
+            break
+        time.sleep(0.05)
+    else:
+        return False
+    try:
+        user32.EmptyClipboard()
+        h = kernel32.GlobalAlloc(0x0002, ctypes.sizeof(data))  # GMEM_MOVEABLE
+        p = kernel32.GlobalLock(h) if h else None
+        if not p:
+            return False
+        ctypes.memmove(p, data, ctypes.sizeof(data))
+        kernel32.GlobalUnlock(h)
+        if not user32.SetClipboardData(13, h):  # CF_UNICODETEXT; on success the clipboard owns the memory
+            kernel32.GlobalFree(h)
+            return False
+        return True
+    finally:
+        user32.CloseClipboard()
+
+
 def dpi(hwnd):
     try:
         return user32.GetDpiForWindow(hwnd) or 96
@@ -475,11 +511,12 @@ class Windows:
 
     # ---------- hotkeys (only while Warframe or the coach is in front) ----------
     def _register_keys(self, hotkeys):
-        self._wanted = {1: hotkeys.get("hud", "F8"), 2: hotkeys.get("panel", "F9"), 3: hotkeys.get("route", "F7")}
+        self._wanted = {1: hotkeys.get("hud", "F8"), 2: hotkeys.get("panel", "F9"), 3: hotkeys.get("route", "F7"),
+                        4: hotkeys.get("copy", "F10")}
         self.taken &= set(self._wanted.values())
 
     def _sync_keys(self, active):
-        wanted = getattr(self, "_wanted", {1: "F8", 2: "F9", 3: "F7"}) if active else {}
+        wanted = getattr(self, "_wanted", {1: "F8", 2: "F9", 3: "F7", 4: "F10"}) if active else {}
         for hid, key in list(self._keys.items()):
             if wanted.get(hid) != key:
                 user32.UnregisterHotKey(None, hid)
@@ -516,6 +553,8 @@ class Windows:
             self.toggle_main()
         elif hid == 3:
             threading.Thread(target=self.app.show_route, daemon=True).start()
+        elif hid == 4:
+            threading.Thread(target=self.app.copy_deal, daemon=True).start()
 
     def _poll_keys(self):
         """Some games keep Windows hotkeys from firing while they're in front, so the keys' up/down state is read

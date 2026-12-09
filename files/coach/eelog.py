@@ -26,6 +26,12 @@ RX = [
     ("end", re.compile(r"MatchingService::EndSession|Relic timer closed")),
     ("clock", re.compile(r"Current time: .*\[UTC: (.+?)\]")),
 ]
+# When a mission loads, the game lists what the player brought: Warframe, weapons and companion, each followed by its
+# mods and arcanes (checked against a real 2026-12 log). The first list after a level opens is the player's own.
+CTX_START = "Server::LoadClient: Context objects:"
+CTX_LINE = re.compile(r"Game \[Info\]: (/Lotus/\S+)\s*$")
+LOADOUT_PATHS = ("/Lotus/Powersuits/", "/Lotus/Weapons/", "/Lotus/Upgrades/Mods/", "/Lotus/Upgrades/CosmeticEnhancers/",
+                 "/Lotus/Types/Game/", "/Lotus/Types/Sentinels/", "/Lotus/Types/Friendly/Pets/")
 
 
 def place_of(level_path):
@@ -64,6 +70,7 @@ class LogWatcher:
         self._stop = threading.Event()
         self.enabled = True
         self._pending = None
+        self._ctx, self._ctx_taken = None, False  # a loadout list being read; one list per level
 
     def configure(self, path=None, enabled=True):
         """Settings changed: read another file, or stop/start reading. Applied by the reader thread."""
@@ -73,7 +80,7 @@ class LogWatcher:
     def _fresh():
         return {"found": False, "name": None, "quests": {}, "mr_band": None, "star_xp": None, "maxed_arcanes": None,
                 "upgrades": None, "place": None, "level": None, "hover": None, "last_rewards": None,
-                "last_end": None, "missions": 0, "session_start": None, "updated": None}
+                "last_end": None, "missions": 0, "session_start": None, "updated": None, "loadout": None}
 
     def snapshot(self):
         with self.lock:
@@ -81,6 +88,29 @@ class LogWatcher:
 
     def feed(self, line, now=None):
         """Parse one log line; returns (kind, data) for lines that matter."""
+        if self._ctx is not None:
+            m = CTX_LINE.search(line)
+            if m:
+                if m.group(1).startswith(LOADOUT_PATHS) and len(self._ctx) < 400:
+                    self._ctx.append(m.group(1))
+                return None
+            got = self._end_ctx(now)
+            return self._match(line, now) or (("loadout", ()) if got else None)
+        if CTX_START in line:
+            self._ctx = None if self._ctx_taken else []
+            return None
+        return self._match(line, now)
+
+    def _end_ctx(self, now):
+        paths, self._ctx = self._ctx, None
+        if not any(p.startswith("/Lotus/Powersuits/") and "/Operator/" not in p for p in paths):
+            return False  # the Orbiter and hubs list no Warframe
+        with self.lock:
+            self.state["loadout"] = {"at": now or time.time(), "paths": paths}
+        self._ctx_taken = True
+        return True
+
+    def _match(self, line, now):
         for kind, rx in RX:
             m = rx.search(line)
             if not m:
@@ -99,6 +129,7 @@ class LogWatcher:
                 elif kind == "arcanes":
                     st["maxed_arcanes"], st["upgrades"] = int(m.group(1)), int(m.group(2))
                 elif kind == "level":
+                    self._ctx_taken = False
                     st["level"] = m.group(1)
                     st["place"] = place_of(m.group(1))
                     if st["place"].startswith("Mission"):
@@ -127,6 +158,7 @@ class LogWatcher:
             with self.lock:
                 self.state = self._fresh()
             self._pos, self._buf, self._first = 0, b"", False
+            self._ctx, self._ctx_taken = None, False
             events.append(("restart", ()))
         if size == self._pos:
             with self.lock:
@@ -157,6 +189,7 @@ class LogWatcher:
                     self.path, self.enabled = pending
                     self.state = self._fresh()
                 self._pos, self._buf, self._first = 0, b"", True
+                self._ctx, self._ctx_taken = None, False
                 self.on_event("restart", ())
             try:
                 if self.enabled:

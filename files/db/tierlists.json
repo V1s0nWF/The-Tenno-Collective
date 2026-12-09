@@ -1,0 +1,2074 @@
+{
+ "_about": {
+  "checked": "2026-12-09",
+  "sources": {
+   "Timesaver": "https://timesaver.gg/blog/warframe-tier-list (Update 44.1, 2026-11-02)",
+   "Pocket Tactics": "https://www.pockettactics.com/warframe/tier-list (updated 2026-09-19)",
+   "RankedMeta": "https://rankedmeta.com/warframe/weapon-tier-list (community votes, Update 43.5, 2026-12-06)",
+   "PropelRC": "https://www.propelrc.com/ultimate-warframe-weapon-tier-list/ (2026)",
+   "GameSpec": "https://gamespec.co.uk/warframe-weapon-tier-list/ (Update 43.5, 2026-10-04)",
+   "AxeeTech": "https://axeetech.com/warframe-weapons-tier-list/ (Update 44.1, 2026-12-08)"
+  },
+  "method": {
+   "warframes": "Timesaver.gg's tiers (Update 44.1); Pocket Tactics shown beside them.",
+   "weapons": "Four lists averaged. S needs an S average from at least three of them.",
+   "mods": "The coach's list of mods most builds use, checked against the wiki."
+  }
+ },
+ "lists": {
+  "warframes": [
+   {
+    "name": "Wisp",
+    "tier": "S",
+    "votes": {
+     "Timesaver": "S",
+     "Pocket Tactics": "S"
+    },
+    "why": "Her Reservoirs buff the whole squad and Breach Surge handles crowds."
+   },
+   {
+    "name": "Saryn",
+    "tier": "S",
+    "votes": {
+     "Timesaver": "S",
+     "Pocket Tactics": "S"
+    },
+    "why": "Spores jump from enemy to enemy; Toxic Lash and Miasma clear whole rooms."
+   },
+   {
+    "name": "Dante",
+    "tier": "S",
+    "votes": {
+     "Timesaver": "S",
+     "Pocket Tactics": "S"
+    },
+    "why": "Light Verse heals and gives the whole squad Overguard."
+   },
+   {
+    "name": "Mesa",
+    "tier": "S",
+    "votes": {
+     "Timesaver": "S",
+     "Pocket Tactics": "S"
+    },
+    "why": "Peacemaker clears rooms while Shatter Shield stops bullets."
+   },
+   {
+    "name": "Octavia",
+    "tier": "S",
+    "votes": {
+     "Timesaver": "S",
+     "Pocket Tactics": "S"
+    },
+    "why": "Mallet damage grows the more enemies hit it: great for long runs."
+   },
+   {
+    "name": "Revenant",
+    "tier": "S",
+    "votes": {
+     "Timesaver": "S",
+     "Pocket Tactics": "A"
+    },
+    "why": "Mesmer Skin makes him very hard to kill; Reave drains health and shields."
+   },
+   {
+    "name": "Wukong",
+    "tier": "S",
+    "votes": {
+     "Timesaver": "S",
+     "Pocket Tactics": "A"
+    },
+    "why": "Easy to build and hard to kill, with a twin that fights beside you."
+   },
+   {
+    "name": "Uriel",
+    "tier": "S",
+    "votes": {
+     "Timesaver": "S"
+    },
+    "why": "Brimstone ramps up with every hit and Remedium heals his demons."
+   },
+   {
+    "name": "Nokko",
+    "tier": "S",
+    "votes": {
+     "Timesaver": "S"
+    },
+    "why": "Stinkbrain spreads Viral and sleep; Brightbonnet hands out Energy."
+   },
+   {
+    "name": "Protea",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Titania",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Gauss",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Khora",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    },
+    "why": "Strangledome holds whole groups, and her augment loots them."
+   },
+   {
+    "name": "Mirage",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    },
+    "why": "Her clones copy your weapon fire."
+   },
+   {
+    "name": "Nova",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    },
+    "why": "Molecular Prime speeds a mission up or slows enemies down."
+   },
+   {
+    "name": "Volt",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Kullervo",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Xaku",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "S"
+    }
+   },
+   {
+    "name": "Nekros",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    },
+    "why": "Desecrate makes corpses drop extra loot: the go-to farming frame."
+   },
+   {
+    "name": "Harrow",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Rhino",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    },
+    "why": "Iron Skin and Roar: the classic tank for new players."
+   },
+   {
+    "name": "Cyte-09",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Citrine",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Jade",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Nidus",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Trinity",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    },
+    "why": "Energy and healing support."
+   },
+   {
+    "name": "Narin",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A"
+    }
+   },
+   {
+    "name": "Nezha",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Gara",
+    "tier": "A",
+    "votes": {
+     "Timesaver": "A",
+     "Pocket Tactics": "A"
+    },
+    "why": "Splinter Storm protects the whole squad."
+   },
+   {
+    "name": "Banshee",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "B"
+    }
+   },
+   {
+    "name": "Sirius & Orion",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B"
+    }
+   },
+   {
+    "name": "Hildryn",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Baruuk",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Voruna",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Garuda",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Sevagoth",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "C"
+    }
+   },
+   {
+    "name": "Styanax",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Ember",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Lavos",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "D"
+    }
+   },
+   {
+    "name": "Oraxia",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B"
+    }
+   },
+   {
+    "name": "Follie",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B"
+    }
+   },
+   {
+    "name": "Excalibur",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "B"
+    }
+   },
+   {
+    "name": "Frost",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "B"
+    }
+   },
+   {
+    "name": "Ash",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "B"
+    }
+   },
+   {
+    "name": "Valkyr",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "C"
+    }
+   },
+   {
+    "name": "Inaros",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "B"
+    }
+   },
+   {
+    "name": "Ivara",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Limbo",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "B"
+    }
+   },
+   {
+    "name": "Equinox",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Chroma",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "B"
+    }
+   },
+   {
+    "name": "Gyre",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Grendel",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "B"
+    }
+   },
+   {
+    "name": "Temple",
+    "tier": "B",
+    "votes": {
+     "Timesaver": "B",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Atlas",
+    "tier": "C",
+    "votes": {
+     "Timesaver": "C",
+     "Pocket Tactics": "B"
+    }
+   },
+   {
+    "name": "Dagath",
+    "tier": "C",
+    "votes": {
+     "Timesaver": "C",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Mag",
+    "tier": "C",
+    "votes": {
+     "Timesaver": "C",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Loki",
+    "tier": "C",
+    "votes": {
+     "Timesaver": "C",
+     "Pocket Tactics": "B"
+    }
+   },
+   {
+    "name": "Qorvex",
+    "tier": "C",
+    "votes": {
+     "Timesaver": "C",
+     "Pocket Tactics": "B"
+    }
+   },
+   {
+    "name": "Zephyr",
+    "tier": "C",
+    "votes": {
+     "Timesaver": "C",
+     "Pocket Tactics": "B"
+    }
+   },
+   {
+    "name": "Hydroid",
+    "tier": "C",
+    "votes": {
+     "Timesaver": "C",
+     "Pocket Tactics": "B"
+    }
+   },
+   {
+    "name": "Koumei",
+    "tier": "C",
+    "votes": {
+     "Timesaver": "C",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Nyx",
+    "tier": "C",
+    "votes": {
+     "Timesaver": "C",
+     "Pocket Tactics": "D"
+    }
+   },
+   {
+    "name": "Oberon",
+    "tier": "C",
+    "votes": {
+     "Timesaver": "C",
+     "Pocket Tactics": "D"
+    }
+   },
+   {
+    "name": "Vauban",
+    "tier": "C",
+    "votes": {
+     "Timesaver": "C",
+     "Pocket Tactics": "A"
+    }
+   },
+   {
+    "name": "Yareli",
+    "tier": "C",
+    "votes": {
+     "Timesaver": "C",
+     "Pocket Tactics": "D"
+    }
+   },
+   {
+    "name": "Caliban",
+    "tier": "C",
+    "votes": {
+     "Timesaver": "C",
+     "Pocket Tactics": "B"
+    }
+   }
+  ],
+  "primary": [
+   {
+    "name": "Torid",
+    "tier": "S",
+    "votes": {
+     "RankedMeta": "S",
+     "PropelRC": "S",
+     "GameSpec": "S",
+     "AxeeTech": "S+"
+    },
+    "note": "Its Incarnon form comes from an Incarnon Genesis (Steel Path Circuit).",
+    "why": "Its Incarnon gas clouds keep scaling with enemy level."
+   },
+   {
+    "name": "Felarx",
+    "tier": "S",
+    "votes": {
+     "RankedMeta": "A",
+     "PropelRC": "S",
+     "AxeeTech": "S"
+    },
+    "note": "Has its Incarnon form built in.",
+    "why": "A shotgun with a crit-focused Incarnon form."
+   },
+   {
+    "name": "Nataruk",
+    "tier": "S",
+    "votes": {
+     "RankedMeta": "B",
+     "PropelRC": "S",
+     "GameSpec": "S",
+     "AxeeTech": "S"
+    },
+    "why": "A bow with perfect charged shots and no ammo worries."
+   },
+   {
+    "name": "Proboscis Cernos",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "S",
+     "PropelRC": "S"
+    }
+   },
+   {
+    "name": "Fulmin Prime",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "S"
+    }
+   },
+   {
+    "name": "Tenet Arca Plasmor",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "A",
+     "PropelRC": "S",
+     "AxeeTech": "A"
+    }
+   },
+   {
+    "name": "Phenmor",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "S",
+     "PropelRC": "A",
+     "GameSpec": "A",
+     "AxeeTech": "A"
+    },
+    "note": "Has its Incarnon form built in."
+   },
+   {
+    "name": "Rubico Prime",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "B",
+     "PropelRC": "S",
+     "GameSpec": "S",
+     "AxeeTech": "A"
+    }
+   },
+   {
+    "name": "Kuva Bramma",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "A",
+     "PropelRC": "S",
+     "AxeeTech": "B"
+    }
+   },
+   {
+    "name": "Cedo",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "B",
+     "PropelRC": "S",
+     "AxeeTech": "A"
+    }
+   },
+   {
+    "name": "Trumna",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "B",
+     "PropelRC": "S"
+    }
+   },
+   {
+    "name": "Kuva Tonkor",
+    "tier": "A",
+    "votes": {
+     "GameSpec": "A"
+    }
+   },
+   {
+    "name": "Vaykor Hek",
+    "tier": "A",
+    "votes": {
+     "PropelRC": "A"
+    }
+   },
+   {
+    "name": "Phantasma Prime",
+    "tier": "A",
+    "votes": {
+     "PropelRC": "A"
+    }
+   },
+   {
+    "name": "Kuva Chakkhurr",
+    "tier": "A",
+    "votes": {
+     "PropelRC": "A"
+    }
+   },
+   {
+    "name": "Kuva Zarr",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "B",
+     "PropelRC": "A",
+     "AxeeTech": "A"
+    }
+   },
+   {
+    "name": "Latron",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "B",
+     "AxeeTech": "A"
+    },
+    "note": "Its Incarnon form comes from an Incarnon Genesis (Steel Path Circuit)."
+   },
+   {
+    "name": "Burston",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "C",
+     "PropelRC": "S"
+    },
+    "note": "Its Incarnon form comes from an Incarnon Genesis (Steel Path Circuit)."
+   },
+   {
+    "name": "Soma Prime",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "A",
+     "PropelRC": "B"
+    }
+   },
+   {
+    "name": "Ignis Wraith",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "A",
+     "PropelRC": "B"
+    }
+   },
+   {
+    "name": "Acceltra",
+    "tier": "B",
+    "votes": {
+     "RankedMeta": "C",
+     "PropelRC": "A",
+     "AxeeTech": "B"
+    }
+   },
+   {
+    "name": "Bubonico",
+    "tier": "B",
+    "votes": {
+     "RankedMeta": "C",
+     "PropelRC": "A",
+     "AxeeTech": "B"
+    }
+   },
+   {
+    "name": "Tigris Prime",
+    "tier": "B",
+    "votes": {
+     "RankedMeta": "C",
+     "PropelRC": "A"
+    }
+   },
+   {
+    "name": "Braton",
+    "tier": "B",
+    "votes": {
+     "AxeeTech": "B"
+    },
+    "note": "Its Incarnon form comes from an Incarnon Genesis (Steel Path Circuit)."
+   },
+   {
+    "name": "Corinth Prime",
+    "tier": "B",
+    "votes": {
+     "PropelRC": "B"
+    }
+   },
+   {
+    "name": "Baza Prime",
+    "tier": "B",
+    "votes": {
+     "PropelRC": "B"
+    }
+   },
+   {
+    "name": "Vectis Prime",
+    "tier": "B",
+    "votes": {
+     "PropelRC": "B"
+    }
+   },
+   {
+    "name": "Braton Prime",
+    "tier": "C",
+    "votes": {
+     "RankedMeta": "C"
+    }
+   },
+   {
+    "name": "Boltor Prime",
+    "tier": "C",
+    "votes": {
+     "PropelRC": "C"
+    }
+   },
+   {
+    "name": "Quanta Vandal",
+    "tier": "C",
+    "votes": {
+     "PropelRC": "C"
+    }
+   },
+   {
+    "name": "Supra Vandal",
+    "tier": "C",
+    "votes": {
+     "PropelRC": "C"
+    }
+   },
+   {
+    "name": "Dread",
+    "tier": "C",
+    "votes": {
+     "PropelRC": "C"
+    }
+   },
+   {
+    "name": "Mk1-Braton",
+    "tier": "D",
+    "votes": {
+     "PropelRC": "D"
+    }
+   },
+   {
+    "name": "Mk1-Paris",
+    "tier": "D",
+    "votes": {
+     "PropelRC": "D"
+    }
+   },
+   {
+    "name": "Strun",
+    "tier": "D",
+    "votes": {
+     "PropelRC": "D"
+    }
+   },
+   {
+    "name": "Boar",
+    "tier": "D",
+    "votes": {
+     "PropelRC": "D"
+    }
+   },
+   {
+    "name": "Gorgon",
+    "tier": "D",
+    "votes": {
+     "PropelRC": "D"
+    }
+   }
+  ],
+  "secondary": [
+   {
+    "name": "Kuva Nukor",
+    "tier": "S",
+    "votes": {
+     "RankedMeta": "S",
+     "PropelRC": "S",
+     "GameSpec": "S",
+     "AxeeTech": "S"
+    },
+    "why": "Chaining beam that primes enemies with status for the rest of your build."
+   },
+   {
+    "name": "Epitaph",
+    "tier": "S",
+    "votes": {
+     "RankedMeta": "S",
+     "PropelRC": "S",
+     "GameSpec": "S",
+     "AxeeTech": "A"
+    },
+    "why": "Explosive shots with both status and crit."
+   },
+   {
+    "name": "Dual Toxocyst",
+    "tier": "S",
+    "votes": {
+     "RankedMeta": "A",
+     "PropelRC": "S",
+     "GameSpec": "S",
+     "AxeeTech": "S+"
+    },
+    "note": "Its Incarnon form comes from an Incarnon Genesis (Steel Path Circuit).",
+    "why": "Its Incarnon form and Viral procs melt Steel Path enemies."
+   },
+   {
+    "name": "Catabolyst",
+    "tier": "A",
+    "votes": {
+     "PropelRC": "A",
+     "GameSpec": "S"
+    }
+   },
+   {
+    "name": "Pyrana Prime",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "A",
+     "PropelRC": "S"
+    }
+   },
+   {
+    "name": "Laetum",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "B",
+     "PropelRC": "S",
+     "GameSpec": "S",
+     "AxeeTech": "A"
+    },
+    "note": "Has its Incarnon form built in."
+   },
+   {
+    "name": "Tenet Cycron",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "B",
+     "PropelRC": "S",
+     "GameSpec": "S",
+     "AxeeTech": "A"
+    }
+   },
+   {
+    "name": "Sporelacer",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "B",
+     "PropelRC": "S",
+     "GameSpec": "S",
+     "AxeeTech": "A"
+    },
+    "note": "A Kitgun chamber: build it with Rude Zuud in Fortuna (Venus).",
+    "kitgun": true
+   },
+   {
+    "name": "Tombfinger",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "A"
+    },
+    "note": "A Kitgun chamber: build it with Rude Zuud in Fortuna (Venus).",
+    "kitgun": true
+   },
+   {
+    "name": "Lex Prime",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "A"
+    },
+    "note": "Its Incarnon form comes from an Incarnon Genesis (Steel Path Circuit)."
+   },
+   {
+    "name": "Kuva Brakk",
+    "tier": "A",
+    "votes": {
+     "PropelRC": "A"
+    }
+   },
+   {
+    "name": "Tenet Plinx",
+    "tier": "A",
+    "votes": {
+     "PropelRC": "A"
+    }
+   },
+   {
+    "name": "Mara Detron",
+    "tier": "A",
+    "votes": {
+     "PropelRC": "A"
+    }
+   },
+   {
+    "name": "Atomos",
+    "tier": "A",
+    "votes": {
+     "PropelRC": "A"
+    }
+   },
+   {
+    "name": "Furis",
+    "tier": "A",
+    "votes": {
+     "PropelRC": "A"
+    },
+    "note": "Its Incarnon form comes from an Incarnon Genesis (Steel Path Circuit)."
+   },
+   {
+    "name": "Akstiletto Prime",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "C",
+     "PropelRC": "S"
+    }
+   },
+   {
+    "name": "Zymos",
+    "tier": "B",
+    "votes": {
+     "RankedMeta": "B"
+    }
+   },
+   {
+    "name": "Catchmoon",
+    "tier": "B",
+    "votes": {
+     "RankedMeta": "B",
+     "AxeeTech": "B"
+    },
+    "note": "A Kitgun chamber: build it with Rude Zuud in Fortuna (Venus).",
+    "kitgun": true
+   },
+   {
+    "name": "Euphona Prime",
+    "tier": "B",
+    "votes": {
+     "RankedMeta": "C",
+     "PropelRC": "A"
+    }
+   },
+   {
+    "name": "Lex",
+    "tier": "B",
+    "votes": {
+     "AxeeTech": "B"
+    },
+    "note": "Its Incarnon form comes from an Incarnon Genesis (Steel Path Circuit)."
+   },
+   {
+    "name": "Akjagara Prime",
+    "tier": "B",
+    "votes": {
+     "PropelRC": "B"
+    }
+   },
+   {
+    "name": "Sicarus Prime",
+    "tier": "B",
+    "votes": {
+     "PropelRC": "B"
+    }
+   },
+   {
+    "name": "Spectra Vandal",
+    "tier": "B",
+    "votes": {
+     "PropelRC": "B"
+    }
+   },
+   {
+    "name": "Staticor",
+    "tier": "B",
+    "votes": {
+     "PropelRC": "B"
+    }
+   },
+   {
+    "name": "Ocucor",
+    "tier": "C",
+    "votes": {
+     "RankedMeta": "C"
+    }
+   },
+   {
+    "name": "Aklex Prime",
+    "tier": "C",
+    "votes": {
+     "RankedMeta": "C"
+    }
+   },
+   {
+    "name": "Lato Vandal",
+    "tier": "C",
+    "votes": {
+     "PropelRC": "C"
+    }
+   },
+   {
+    "name": "Vasto Prime",
+    "tier": "C",
+    "votes": {
+     "PropelRC": "C"
+    }
+   },
+   {
+    "name": "Bolto",
+    "tier": "C",
+    "votes": {
+     "PropelRC": "C"
+    }
+   },
+   {
+    "name": "Aklato",
+    "tier": "C",
+    "votes": {
+     "PropelRC": "C"
+    }
+   },
+   {
+    "name": "Kunai",
+    "tier": "C",
+    "votes": {
+     "PropelRC": "C"
+    }
+   },
+   {
+    "name": "Spira",
+    "tier": "C",
+    "votes": {
+     "PropelRC": "C"
+    }
+   },
+   {
+    "name": "Mk1-Furis",
+    "tier": "D",
+    "votes": {
+     "PropelRC": "D"
+    }
+   },
+   {
+    "name": "Mk1-Kunai",
+    "tier": "D",
+    "votes": {
+     "PropelRC": "D"
+    }
+   },
+   {
+    "name": "Seer",
+    "tier": "D",
+    "votes": {
+     "PropelRC": "D"
+    }
+   },
+   {
+    "name": "Azima",
+    "tier": "D",
+    "votes": {
+     "PropelRC": "D"
+    }
+   }
+  ],
+  "melee": [
+   {
+    "name": "Glaive Prime",
+    "tier": "S",
+    "votes": {
+     "RankedMeta": "A",
+     "PropelRC": "S",
+     "GameSpec": "S",
+     "AxeeTech": "S"
+    },
+    "why": "Thrown explosions and forced Slash clear whole rooms."
+   },
+   {
+    "name": "Kronen Prime",
+    "tier": "S",
+    "votes": {
+     "RankedMeta": "B",
+     "PropelRC": "S",
+     "GameSpec": "S",
+     "AxeeTech": "S"
+    },
+    "why": "Very fast attacks with high crit chance: a top Blood Rush weapon."
+   },
+   {
+    "name": "Redeemer Prime",
+    "tier": "A",
+    "votes": {
+     "PropelRC": "S"
+    }
+   },
+   {
+    "name": "Sepfahn",
+    "tier": "A",
+    "votes": {
+     "PropelRC": "S"
+    }
+   },
+   {
+    "name": "Innodem",
+    "tier": "A",
+    "votes": {
+     "PropelRC": "S"
+    },
+    "note": "Has its Incarnon form built in."
+   },
+   {
+    "name": "Okina Prime",
+    "tier": "A",
+    "votes": {
+     "PropelRC": "S"
+    }
+   },
+   {
+    "name": "Stropha",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "A",
+     "PropelRC": "S"
+    }
+   },
+   {
+    "name": "Ceramic Dagger",
+    "tier": "A",
+    "votes": {
+     "PropelRC": "S",
+     "AxeeTech": "A"
+    },
+    "note": "Its Incarnon form comes from an Incarnon Genesis (Steel Path Circuit)."
+   },
+   {
+    "name": "Praedos",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "B",
+     "GameSpec": "S",
+     "AxeeTech": "S+"
+    },
+    "note": "Has its Incarnon form built in."
+   },
+   {
+    "name": "Hate",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "S",
+     "GameSpec": "A",
+     "AxeeTech": "A"
+    },
+    "note": "Its Incarnon form comes from an Incarnon Genesis (Steel Path Circuit)."
+   },
+   {
+    "name": "Nikana Prime",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "A",
+     "PropelRC": "S",
+     "AxeeTech": "A"
+    }
+   },
+   {
+    "name": "Broken War",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "S",
+     "PropelRC": "B"
+    }
+   },
+   {
+    "name": "Lesion",
+    "tier": "A",
+    "votes": {
+     "PropelRC": "A"
+    }
+   },
+   {
+    "name": "Nami Skyla Prime",
+    "tier": "A",
+    "votes": {
+     "PropelRC": "A"
+    }
+   },
+   {
+    "name": "Dual Ichor",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "B",
+     "GameSpec": "A",
+     "AxeeTech": "A"
+    },
+    "note": "Its Incarnon form comes from an Incarnon Genesis (Steel Path Circuit)."
+   },
+   {
+    "name": "Guandao Prime",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "B",
+     "PropelRC": "A"
+    }
+   },
+   {
+    "name": "Venka Prime",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "B",
+     "PropelRC": "A"
+    }
+   },
+   {
+    "name": "Orthos Prime",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "B",
+     "PropelRC": "A"
+    }
+   },
+   {
+    "name": "Gram Prime",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "C",
+     "PropelRC": "S"
+    }
+   },
+   {
+    "name": "Furax Wraith",
+    "tier": "B",
+    "votes": {
+     "RankedMeta": "A",
+     "PropelRC": "C"
+    }
+   },
+   {
+    "name": "Reaper Prime",
+    "tier": "B",
+    "votes": {
+     "RankedMeta": "B",
+     "PropelRC": "B",
+     "AxeeTech": "B"
+    }
+   },
+   {
+    "name": "Galatine Prime",
+    "tier": "B",
+    "votes": {
+     "RankedMeta": "C",
+     "PropelRC": "A"
+    }
+   },
+   {
+    "name": "Destreza Prime",
+    "tier": "B",
+    "votes": {
+     "PropelRC": "B"
+    }
+   },
+   {
+    "name": "Dual Kamas Prime",
+    "tier": "B",
+    "votes": {
+     "PropelRC": "B"
+    }
+   },
+   {
+    "name": "Xoris",
+    "tier": "C",
+    "votes": {
+     "RankedMeta": "C"
+    }
+   },
+   {
+    "name": "Lecta",
+    "tier": "C",
+    "votes": {
+     "RankedMeta": "C"
+    }
+   },
+   {
+    "name": "Amphis",
+    "tier": "C",
+    "votes": {
+     "PropelRC": "C"
+    }
+   },
+   {
+    "name": "Bo",
+    "tier": "C",
+    "votes": {
+     "PropelRC": "C"
+    }
+   },
+   {
+    "name": "Mire",
+    "tier": "C",
+    "votes": {
+     "PropelRC": "C"
+    }
+   },
+   {
+    "name": "Jaw Sword",
+    "tier": "C",
+    "votes": {
+     "PropelRC": "C"
+    }
+   },
+   {
+    "name": "Heat Sword",
+    "tier": "C",
+    "votes": {
+     "PropelRC": "C"
+    }
+   },
+   {
+    "name": "Mk1-Bo",
+    "tier": "D",
+    "votes": {
+     "PropelRC": "D"
+    }
+   },
+   {
+    "name": "Mk1-Furax",
+    "tier": "D",
+    "votes": {
+     "PropelRC": "D"
+    }
+   },
+   {
+    "name": "Skana",
+    "tier": "D",
+    "votes": {
+     "PropelRC": "D"
+    }
+   },
+   {
+    "name": "Cronus",
+    "tier": "D",
+    "votes": {
+     "PropelRC": "D"
+    }
+   },
+   {
+    "name": "Orvius",
+    "tier": "D",
+    "votes": {
+     "PropelRC": "D"
+    }
+   }
+  ],
+  "mods": [
+   {
+    "name": "Primed Continuity",
+    "tier": "S",
+    "for": "Warframe",
+    "why": "Longer abilities: in most ability builds."
+   },
+   {
+    "name": "Intensify",
+    "tier": "S",
+    "for": "Warframe",
+    "why": "Stronger abilities: in most ability builds."
+   },
+   {
+    "name": "Streamline",
+    "tier": "S",
+    "for": "Warframe",
+    "why": "Cheaper abilities."
+   },
+   {
+    "name": "Primed Flow",
+    "tier": "S",
+    "for": "Warframe"
+   },
+   {
+    "name": "Vitality",
+    "tier": "S",
+    "for": "Warframe"
+   },
+   {
+    "name": "Adaptation",
+    "tier": "S",
+    "for": "Warframe",
+    "why": "Builds resistance to whatever is hurting you."
+   },
+   {
+    "name": "Transient Fortitude",
+    "tier": "S",
+    "for": "Warframe"
+   },
+   {
+    "name": "Blind Rage",
+    "tier": "S",
+    "for": "Warframe"
+   },
+   {
+    "name": "Narrow Minded",
+    "tier": "S",
+    "for": "Warframe"
+   },
+   {
+    "name": "Fleeting Expertise",
+    "tier": "S",
+    "for": "Warframe"
+   },
+   {
+    "name": "Overextended",
+    "tier": "S",
+    "for": "Warframe"
+   },
+   {
+    "name": "Stretch",
+    "tier": "S",
+    "for": "Warframe"
+   },
+   {
+    "name": "Umbral Intensify",
+    "tier": "A",
+    "for": "Warframe"
+   },
+   {
+    "name": "Umbral Vitality",
+    "tier": "A",
+    "for": "Warframe"
+   },
+   {
+    "name": "Umbral Fiber",
+    "tier": "A",
+    "for": "Warframe"
+   },
+   {
+    "name": "Archon Intensify",
+    "tier": "A",
+    "for": "Warframe"
+   },
+   {
+    "name": "Archon Continuity",
+    "tier": "A",
+    "for": "Warframe"
+   },
+   {
+    "name": "Archon Flow",
+    "tier": "A",
+    "for": "Warframe"
+   },
+   {
+    "name": "Archon Stretch",
+    "tier": "A",
+    "for": "Warframe"
+   },
+   {
+    "name": "Archon Vitality",
+    "tier": "A",
+    "for": "Warframe"
+   },
+   {
+    "name": "Augur Secrets",
+    "tier": "A",
+    "for": "Warframe"
+   },
+   {
+    "name": "Primed Sure Footed",
+    "tier": "A",
+    "for": "Warframe"
+   },
+   {
+    "name": "Rolling Guard",
+    "tier": "A",
+    "for": "Warframe"
+   },
+   {
+    "name": "Quick Thinking",
+    "tier": "A",
+    "for": "Warframe"
+   },
+   {
+    "name": "Redirection",
+    "tier": "A",
+    "for": "Warframe"
+   },
+   {
+    "name": "Steel Fiber",
+    "tier": "A",
+    "for": "Warframe"
+   },
+   {
+    "name": "Continuity",
+    "tier": "B",
+    "for": "Warframe"
+   },
+   {
+    "name": "Flow",
+    "tier": "B",
+    "for": "Warframe"
+   },
+   {
+    "name": "Equilibrium",
+    "tier": "B",
+    "for": "Warframe"
+   },
+   {
+    "name": "Natural Talent",
+    "tier": "B",
+    "for": "Warframe"
+   },
+   {
+    "name": "Power Drift",
+    "tier": "B",
+    "for": "Warframe"
+   },
+   {
+    "name": "Rage",
+    "tier": "B",
+    "for": "Warframe"
+   },
+   {
+    "name": "Hunter Adrenaline",
+    "tier": "B",
+    "for": "Warframe"
+   },
+   {
+    "name": "Armored Agility",
+    "tier": "B",
+    "for": "Warframe"
+   },
+   {
+    "name": "Constitution",
+    "tier": "B",
+    "for": "Warframe"
+   },
+   {
+    "name": "Vigor",
+    "tier": "B",
+    "for": "Warframe"
+   },
+   {
+    "name": "Corrosive Projection",
+    "tier": "S",
+    "for": "Aura",
+    "why": "Strips armor from every enemy: the Steel Path aura."
+   },
+   {
+    "name": "Growing Power",
+    "tier": "S",
+    "for": "Aura"
+   },
+   {
+    "name": "Power Donation",
+    "tier": "A",
+    "for": "Aura"
+   },
+   {
+    "name": "Energy Siphon",
+    "tier": "A",
+    "for": "Aura"
+   },
+   {
+    "name": "Steel Charge",
+    "tier": "A",
+    "for": "Aura"
+   },
+   {
+    "name": "Rifle Amp",
+    "tier": "A",
+    "for": "Aura"
+   },
+   {
+    "name": "Pistol Amp",
+    "tier": "A",
+    "for": "Aura"
+   },
+   {
+    "name": "Shotgun Amp",
+    "tier": "A",
+    "for": "Aura"
+   },
+   {
+    "name": "Sprint Boost",
+    "tier": "B",
+    "for": "Aura"
+   },
+   {
+    "name": "Physique",
+    "tier": "B",
+    "for": "Aura"
+   },
+   {
+    "name": "Enemy Radar",
+    "tier": "B",
+    "for": "Aura"
+   },
+   {
+    "name": "Loot Detector",
+    "tier": "B",
+    "for": "Aura"
+   },
+   {
+    "name": "Serration",
+    "tier": "S",
+    "for": "Primary",
+    "why": "The biggest damage boost for rifles and bows: max it first."
+   },
+   {
+    "name": "Split Chamber",
+    "tier": "S",
+    "for": "Primary",
+    "why": "Extra projectiles multiply all your damage."
+   },
+   {
+    "name": "Galvanized Chamber",
+    "tier": "S",
+    "for": "Primary"
+   },
+   {
+    "name": "Point Strike",
+    "tier": "S",
+    "for": "Primary"
+   },
+   {
+    "name": "Vital Sense",
+    "tier": "S",
+    "for": "Primary"
+   },
+   {
+    "name": "Galvanized Aptitude",
+    "tier": "S",
+    "for": "Primary"
+   },
+   {
+    "name": "Amalgam Serration",
+    "tier": "A",
+    "for": "Primary"
+   },
+   {
+    "name": "Hunter Munitions",
+    "tier": "A",
+    "for": "Primary"
+   },
+   {
+    "name": "Galvanized Scope",
+    "tier": "A",
+    "for": "Primary"
+   },
+   {
+    "name": "Argon Scope",
+    "tier": "A",
+    "for": "Primary"
+   },
+   {
+    "name": "Vigilante Armaments",
+    "tier": "A",
+    "for": "Primary"
+   },
+   {
+    "name": "Primed Cryo Rounds",
+    "tier": "A",
+    "for": "Primary"
+   },
+   {
+    "name": "Malignant Force",
+    "tier": "A",
+    "for": "Primary"
+   },
+   {
+    "name": "High Voltage",
+    "tier": "A",
+    "for": "Primary"
+   },
+   {
+    "name": "Thermite Rounds",
+    "tier": "A",
+    "for": "Primary"
+   },
+   {
+    "name": "Rime Rounds",
+    "tier": "A",
+    "for": "Primary"
+   },
+   {
+    "name": "Heavy Caliber",
+    "tier": "A",
+    "for": "Primary"
+   },
+   {
+    "name": "Critical Delay",
+    "tier": "A",
+    "for": "Primary"
+   },
+   {
+    "name": "Primed Bane Of Grineer",
+    "tier": "A",
+    "for": "Primary"
+   },
+   {
+    "name": "Primed Point Blank",
+    "tier": "A",
+    "for": "Primary"
+   },
+   {
+    "name": "Galvanized Hell",
+    "tier": "A",
+    "for": "Primary"
+   },
+   {
+    "name": "Hell's Chamber",
+    "tier": "A",
+    "for": "Primary"
+   },
+   {
+    "name": "Blaze",
+    "tier": "A",
+    "for": "Primary"
+   },
+   {
+    "name": "Rifle Aptitude",
+    "tier": "B",
+    "for": "Primary"
+   },
+   {
+    "name": "Speed Trigger",
+    "tier": "B",
+    "for": "Primary"
+   },
+   {
+    "name": "Hush",
+    "tier": "B",
+    "for": "Primary"
+   },
+   {
+    "name": "Primed Shred",
+    "tier": "B",
+    "for": "Primary"
+   },
+   {
+    "name": "Shred",
+    "tier": "B",
+    "for": "Primary"
+   },
+   {
+    "name": "Hornet Strike",
+    "tier": "S",
+    "for": "Secondary",
+    "why": "The base damage mod for secondaries."
+   },
+   {
+    "name": "Barrel Diffusion",
+    "tier": "S",
+    "for": "Secondary",
+    "why": "Extra projectiles for secondaries."
+   },
+   {
+    "name": "Galvanized Diffusion",
+    "tier": "S",
+    "for": "Secondary"
+   },
+   {
+    "name": "Primed Target Cracker",
+    "tier": "S",
+    "for": "Secondary"
+   },
+   {
+    "name": "Primed Pistol Gambit",
+    "tier": "S",
+    "for": "Secondary"
+   },
+   {
+    "name": "Lethal Torrent",
+    "tier": "S",
+    "for": "Secondary"
+   },
+   {
+    "name": "Galvanized Crosshairs",
+    "tier": "A",
+    "for": "Secondary"
+   },
+   {
+    "name": "Galvanized Shot",
+    "tier": "A",
+    "for": "Secondary"
+   },
+   {
+    "name": "Pistol Pestilence",
+    "tier": "A",
+    "for": "Secondary"
+   },
+   {
+    "name": "Frostbite",
+    "tier": "A",
+    "for": "Secondary"
+   },
+   {
+    "name": "Convulsion",
+    "tier": "A",
+    "for": "Secondary"
+   },
+   {
+    "name": "Heated Charge",
+    "tier": "A",
+    "for": "Secondary"
+   },
+   {
+    "name": "Primed Heated Charge",
+    "tier": "A",
+    "for": "Secondary"
+   },
+   {
+    "name": "Augur Pact",
+    "tier": "A",
+    "for": "Secondary"
+   },
+   {
+    "name": "Hollow Point",
+    "tier": "A",
+    "for": "Secondary"
+   },
+   {
+    "name": "Primed Fulmination",
+    "tier": "A",
+    "for": "Secondary"
+   },
+   {
+    "name": "Amalgam Barrel Diffusion",
+    "tier": "A",
+    "for": "Secondary"
+   },
+   {
+    "name": "Sure Shot",
+    "tier": "B",
+    "for": "Secondary"
+   },
+   {
+    "name": "Hydraulic Crosshairs",
+    "tier": "B",
+    "for": "Secondary"
+   },
+   {
+    "name": "Steady Hands",
+    "tier": "B",
+    "for": "Secondary"
+   },
+   {
+    "name": "Pistol Gambit",
+    "tier": "B",
+    "for": "Secondary"
+   },
+   {
+    "name": "Target Cracker",
+    "tier": "B",
+    "for": "Secondary"
+   },
+   {
+    "name": "Primed Pressure Point",
+    "tier": "S",
+    "for": "Melee",
+    "why": "The base damage mod for melee."
+   },
+   {
+    "name": "Condition Overload",
+    "tier": "S",
+    "for": "Melee",
+    "why": "More melee damage for each status on the target."
+   },
+   {
+    "name": "Blood Rush",
+    "tier": "S",
+    "for": "Melee",
+    "why": "Crit chance that grows with your melee combo."
+   },
+   {
+    "name": "Weeping Wounds",
+    "tier": "S",
+    "for": "Melee"
+   },
+   {
+    "name": "Organ Shatter",
+    "tier": "S",
+    "for": "Melee"
+   },
+   {
+    "name": "Berserker Fury",
+    "tier": "S",
+    "for": "Melee"
+   },
+   {
+    "name": "Primed Reach",
+    "tier": "S",
+    "for": "Melee"
+   },
+   {
+    "name": "Gladiator Vice",
+    "tier": "A",
+    "for": "Melee"
+   },
+   {
+    "name": "Spoiled Strike",
+    "tier": "A",
+    "for": "Melee"
+   },
+   {
+    "name": "Killing Blow",
+    "tier": "A",
+    "for": "Melee"
+   },
+   {
+    "name": "Corrupt Charge",
+    "tier": "A",
+    "for": "Melee"
+   },
+   {
+    "name": "Amalgam Organ Shatter",
+    "tier": "A",
+    "for": "Melee"
+   },
+   {
+    "name": "Primed Fever Strike",
+    "tier": "A",
+    "for": "Melee"
+   },
+   {
+    "name": "Virulent Scourge",
+    "tier": "A",
+    "for": "Melee"
+   },
+   {
+    "name": "Voltaic Strike",
+    "tier": "A",
+    "for": "Melee"
+   },
+   {
+    "name": "North Wind",
+    "tier": "A",
+    "for": "Melee"
+   },
+   {
+    "name": "Molten Impact",
+    "tier": "A",
+    "for": "Melee"
+   },
+   {
+    "name": "Drifting Contact",
+    "tier": "A",
+    "for": "Melee"
+   },
+   {
+    "name": "Galvanized Steel",
+    "tier": "A",
+    "for": "Melee"
+   },
+   {
+    "name": "True Steel",
+    "tier": "A",
+    "for": "Melee"
+   },
+   {
+    "name": "Primed Smite Grineer",
+    "tier": "A",
+    "for": "Melee"
+   },
+   {
+    "name": "Pressure Point",
+    "tier": "B",
+    "for": "Melee"
+   },
+   {
+    "name": "Fever Strike",
+    "tier": "B",
+    "for": "Melee"
+   },
+   {
+    "name": "Reach",
+    "tier": "B",
+    "for": "Melee"
+   },
+   {
+    "name": "Quickening",
+    "tier": "B",
+    "for": "Melee"
+   },
+   {
+    "name": "Fury",
+    "tier": "B",
+    "for": "Melee"
+   }
+  ]
+ }
+}

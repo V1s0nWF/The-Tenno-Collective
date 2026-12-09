@@ -37,6 +37,8 @@ const ICONS = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   dot: '<circle cx="12" cy="12" r="3"/>',
   trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  build: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  tiers: '<path d="M4 6h16M4 12h11M4 18h6"/>',
   route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/>', relic: '<path d="M12 2 20 7v10l-8 5-8-5V7z"/><path d="M12 7v10M7.5 9.5 16.5 14.5"/>',
 };
 const icon = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ICONS.dot}</svg>`;
@@ -63,6 +65,8 @@ const S = {
   rank: null, relic: null, relicData: null, gfilter: 'All', gonly: false, gq: '', fissure: 'All', showLocked: false,
   last: '', onb: 0, hudPanels: {},
   achData: null, achFilter: 'missing', achCat: 'All', achSort: 'easy', achQ: '', achOpen: new Set(),
+  fbName: null, fbData: null, tierData: null, tierCat: 'warframes', tierFor: 'All', tierSel: null, tierInfo: null,
+  buildOpen: null, buildData: null, prices: {}, planq: '', modq: '', relicTiers: {}, relicQ: '', showVaulted: false,
 };
 
 const VIEWS = [
@@ -70,11 +74,13 @@ const VIEWS = [
   { id: 'today', label: 'Today', icon: 'list', key: '2' },
   { id: 'guides', label: 'Guides', icon: 'book', key: '3' },
   { id: 'find', label: 'Find', icon: 'target', key: '4' },
-  { id: 'market', label: 'Market', icon: 'coin', key: '5' },
-  { id: 'achievements', label: 'Achievements', icon: 'trophy', key: '6' },
-  { id: 'progress', label: 'Progress', icon: 'chart', key: '7' },
-  { id: 'world', label: 'World', icon: 'globe', key: '8' },
-  { id: 'settings', label: 'Settings', icon: 'gear', key: '9' },
+  { id: 'builds', label: 'Builds', icon: 'build', key: '5' },
+  { id: 'tiers', label: 'Tier lists', icon: 'tiers', key: '6' },
+  { id: 'market', label: 'Market', icon: 'coin', key: '7' },
+  { id: 'achievements', label: 'Achievements', icon: 'trophy', key: '8' },
+  { id: 'progress', label: 'Progress', icon: 'chart', key: '9' },
+  { id: 'world', label: 'World', icon: 'globe', key: '0' },
+  { id: 'settings', label: 'Settings', icon: 'gear', key: '' },
 ];
 const THEMES = [
   ['lotus', 'Lotus', '#4fd1c5', '#2b2140'], ['tau', 'Tau', '#a78bfa', '#3d1540'], ['orokin', 'Orokin', '#e3b95b', '#3d2f0e'],
@@ -106,7 +112,7 @@ function clock(iso) {
   return new Date(iso).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: !h24 });
 }
 const until = (iso, cls = '', short = false) => iso ? `<b class="${cls}" data-until="${esc(iso)}"${short ? ' data-short' : ''}></b>` : '';
-const key = name => S.st?.settings?.hotkeys?.[name] || { hud: 'F8', panel: 'F9', route: 'F7' }[name];
+const key = name => S.st?.settings?.hotkeys?.[name] || { hud: 'F8', panel: 'F9', route: 'F7', copy: 'F10' }[name];
 function tick() {
   for (const el of $$('[data-until]')) {
     const s = secsTo(el.dataset.until);
@@ -164,7 +170,7 @@ function renderNav() {
   const n = $('#navlinks'); if (!n) return;
   const open = (S.st?.tasks || []).filter(t => !t.done && !t.locked && !t.upcoming && ['daily', 'weekly', 'sortie'].includes(t.period)).length;
   if (!n.dataset.built) {
-    n.innerHTML = '<div class="navpill"></div>' + VIEWS.map(v => `<button class="navlink" data-act="nav" data-view="${v.id}" title="${v.label} (${v.key})">${icon(v.icon)}<span class="lbl">${v.label}</span>${v.id === 'today' || v.id === 'achievements' ? `<span class="count" data-for="${v.id}"></span>` : ''}</button>`).join('');
+    n.innerHTML = '<div class="navpill"></div>' + VIEWS.map(v => `<button class="navlink" data-act="nav" data-view="${v.id}" title="${v.label}${v.key ? ` (${v.key})` : ''}">${icon(v.icon)}<span class="lbl">${v.label}</span>${v.id === 'today' || v.id === 'achievements' ? `<span class="count" data-for="${v.id}"></span>` : ''}</button>`).join('');
     n.dataset.built = 1;
   }
   $$('.navlink', n).forEach((b, i) => {
@@ -208,7 +214,7 @@ function render(nav = false) {
     const active = document.activeElement, id = active?.id, pos = active?.selectionStart, top = v.scrollTop;
     v.innerHTML = html;
     S.last = html;
-    if (nav) { v.classList.add('animate'); clearTimeout(S.animT); S.animT = setTimeout(() => v.classList.remove('animate'), 1400); }
+    if (nav && !S.noAnim) { v.classList.add('animate'); clearTimeout(S.animT); S.animT = setTimeout(() => v.classList.remove('animate'), 1400); }
     else v.scrollTop = top;
     if (id && $('#' + id)) { const el = $('#' + id); el.focus(); if (pos != null && el.setSelectionRange) try { el.setSelectionRange(pos, pos); } catch { } }
     AFTER[S.view]?.();
@@ -452,6 +458,15 @@ function orderTable(rows, buying) {
     ${rows.map(r => `<tr><td><span class="status ${esc(r.status)}"></span>${esc(r.name)} <span class="tiny dim">${r.rep ? `+${r.rep}` : ''}</span></td><td class="price plat">${r.platinum}</td><td>${r.quantity ?? ''}</td>${rows.some(x => x.rank != null) ? `<td>${r.rank ?? ''}</td>` : ''}
       <td style="text-align:right"><button class="small" data-act="copy" data-text="${esc(r.whisper)}" title="${esc(r.whisper)}">${icon('copy')} ${buying ? 'Buy' : 'Sell to'}</button></td></tr>`).join('')}</tbody></table>`;
 }
+function alertBox(d, watching) {
+  const cheapest = (d.top?.sell || []).filter(o => o.status === 'ingame').map(o => o.platinum).sort((a, b) => a - b)[0];
+  const deal = S.st.deal?.slug === d.slug ? S.st.deal : null;
+  if (watching?.below) return `<div class="alertbox"><div class="row between wrap"><b>${icon('bell')} Alert on: ${watching.below}p or less</b><button class="small ghost" data-act="watch-remove" data-slug="${esc(d.slug)}">${icon('x')} Stop</button></div>
+    <div class="tiny dim">${watching.last != null ? `Cheapest seller when last checked: ${watching.last}p. ` : ''}Checked every 5 minutes, even while you play. When someone sells it at your price, the HUD tells you and ${esc(key('copy'))} copies their whisper for chat.</div>
+    ${deal ? `<div class="row wrap" style="margin-top:8px"><span class="tag good">${deal.price}p from ${esc(deal.seller)}</span><button class="small primary" data-act="copy" data-what="Whisper" data-text="${esc(deal.whisper)}">${icon('copy')} Copy whisper</button></div>` : ''}</div>`;
+  return `<div class="alertbox"><b>${icon('bell')} Price alert</b><div class="tiny dim" style="margin:4px 0 8px">${cheapest ? `Cheapest seller in game now: ${cheapest}p. ` : ''}Set the price you'd pay. When someone in game sells it for that or less, the HUD tells you and ${esc(key('copy'))} copies their whisper for chat.</div>
+    <div class="row wrap"><span class="row small">Alert me at <input id="wbelow" type="number" min="1" value="${cheapest ? Math.max(1, Math.floor(cheapest * 0.85)) : ''}" style="width:90px"> p or less</span><button class="small primary" data-act="watch-add" data-slug="${esc(d.slug)}">${icon('bell')} Alert me</button></div></div>`;
+}
 VIEW_RENDER.market = () => {
   const st = S.st, d = S.marketData;
   let panel = '';
@@ -470,7 +485,8 @@ VIEW_RENDER.market = () => {
       ${spark(s.trend)}
       <p class="small muted">${esc(d.plan?.text || '')}</p>
       <div class="row wrap"><button class="small" data-act="copy" data-what="Listing" data-text="${esc(`WTS [${d.name}]${S.rank != null ? ` rank ${S.rank}` : ''} ${d.plan?.list ?? ''}p`)}">${icon('copy')} Copy trade-chat line</button>
-        ${watching ? `<button class="small" data-act="watch-remove" data-slug="${esc(d.slug)}">${icon('bell')} Stop watching</button>` : `<span class="row small"><input id="wbelow" type="number" min="1" placeholder="Alert under" style="width:110px"><button class="small" data-act="watch-add" data-slug="${esc(d.slug)}">${icon('bell')} Watch price</button></span>`}</div>
+</div>
+      ${alertBox(d, watching)}
     </div>
     <div class="grid g2"><div class="card reveal" style="--i:2"><h3>Sellers online</h3><div class="tiny dim" style="margin-bottom:6px">Cheapest players who are in game. “Buy” copies the whisper.</div>${orderTable(d.top?.sell, true)}</div>
       <div class="card reveal" style="--i:3"><h3>Buyers online</h3><div class="tiny dim" style="margin-bottom:6px">Highest offers. “Sell to” copies a whisper to that buyer.</div>${orderTable(d.top?.buy, false)}</div></div>`;
@@ -482,7 +498,10 @@ VIEW_RENDER.market = () => {
       ${rd.rewards.map(r => `<div class="src"><span class="tag ${r.rarity === 'Rare' ? 'warn' : r.rarity === 'Uncommon' ? 'info' : ''}">${esc(r.rarity)}</span><span>${esc(r.item)}</span><span class="pct">${r.platinum != null ? `<span class="plat">${r.platinum}</span>` : '–'} <span class="tiny dim">${r.ducats ? r.ducats + 'd' : ''}</span></span></div>`).join('')}
       ${rd.value ? `<div class="tiny dim" style="margin-top:8px">Average value: ${Object.entries(rd.value).map(([k, v]) => `${k} ${v}p`).join(' · ')}</div>` : ''}
       <button class="small ${st.player.relic === rd.relic ? '' : 'primary'}" style="margin-top:10px" data-act="relic-use" data-name="${esc(rd.relic)}">${st.player.relic === rd.relic ? 'Used on the reward screen' : 'Use on the reward screen'}</button>`) : ''}</div>`;
-  const watch = (st.player.watch || []).length ? `<div class="card reveal" style="--i:5"><h3>${icon('bell')} Watchlist</h3>${st.player.watch.map(w => `<div class="src"><span class="tag">${w.last != null ? w.last + 'p' : '…'}</span><a href="#" data-act="market-open" data-slug="${esc(w.slug)}">${esc(w.name)}</a><span class="row"><span class="tiny dim">${w.below ? `under ${w.below}` : ''}${w.above ? `over ${w.above}` : ''}</span><button class="icon ghost small" data-act="watch-remove" data-slug="${esc(w.slug)}">${icon('x')}</button></span></div>`).join('')}</div>` : '';
+  const deal = st.deal;
+  const watch = (st.player.watch || []).length ? `<div class="card reveal" style="--i:5"><h3>${icon('bell')} Price alerts</h3><div class="tiny dim">Checked every 5 minutes, even while you play.</div>
+    ${deal ? `<div class="nodechip" style="display:block;margin-top:10px">${icon('bell')} <b>${esc(deal.name)}</b>: ${deal.price}p from ${esc(deal.seller)}<div class="row wrap" style="margin-top:8px"><button class="small primary" data-act="copy" data-what="Whisper" data-text="${esc(deal.whisper)}">${icon('copy')} Copy whisper</button><span class="tiny dim">or press ${esc(key('copy'))} in game</span></div></div>` : ''}
+    ${st.player.watch.map(w => `<div class="src"><span class="tag ${w.below && w.last != null && w.last <= w.below ? 'good' : ''}">${w.last != null ? w.last + 'p' : '…'}</span><button class="linkbtn" data-act="market-open" data-slug="${esc(w.slug)}">${esc(w.name)}</button><span class="row"><span class="tiny dim">${w.below ? `alert at ${w.below}p` : ''}${w.above ? `over ${w.above}p` : ''}</span><button class="icon ghost small" data-act="watch-remove" data-slug="${esc(w.slug)}" title="Stop this alert">${icon('x')}</button></span></div>`).join('')}</div>` : '';
   return `<div class="pagehead"><div><h1>Market</h1><p>Live warframe.market prices. Buying and selling happens in game: the coach copies the whisper, you paste it in chat. No account or password needed.</p></div></div>
   <div class="bigsearch" style="margin-bottom:var(--gap)">${icon('search')}<input id="mq" type="search" autocomplete="off" placeholder="Search a tradable item (prime parts, mods, arcanes, relics…)" value="${esc(S.mq || '')}" data-input="mq"><div id="msug"></div></div>
   <div class="cols"><div class="stack">${panel}</div><div class="stack">${relic}${watch}</div></div>`;
@@ -602,13 +621,185 @@ VIEW_RENDER.world = () => {
   if (w.cycles) tiles.push(tile('Open world cycles', 'clock', ul(Object.entries(w.cycles).map(([k, c]) => `${esc(k)}: <b>${esc(c.state)}</b> · ${until(c.expiry)}`)), 10));
   const tiers = ['All', 'Lith', 'Meso', 'Neo', 'Axi', 'Requiem', 'Omnia'];
   const fs = (w.fissures || []).filter(f => S.fissure === 'All' || f.tier === S.fissure).sort((a, b) => (a.tierNum - b.tierNum) || (+!!a.hard - +!!b.hard));
+  const rd = S.relicTiers[S.fissure];
+  const here = f => {  // relics this fissure's own mission rewards can give you
+    const rs = rd?.nodes?.[f.node] || [];
+    return rs.length ? `<div class="tiny dim">Drops here: ${rs.slice(0, 5).map(r => `${esc(r.relic)}${r.rotation ? ` (${esc(r.rotation)})` : ''}`).join(', ')}</div>` : '';
+  };
   const fiss = `<div class="card reveal" style="--i:11"><div class="row between"><h3>${icon('relic')} Void Fissures</h3><div class="seg">${tiers.map(t => `<button class="${t === S.fissure ? 'on' : ''}" data-act="fissure" data-value="${t}">${t}</button>`).join('')}</div></div>
-    ${fs.map(f => `<div class="fiss"><span class="tag accent">${esc(f.tier)}</span><span>${esc(f.type)} · ${esc(f.node)} <span class="dim">· ${esc(f.faction)}</span> ${f.hard ? '<span class="tag warn">Steel Path</span>' : ''}${f.storm ? '<span class="tag info">Void Storm</span>' : ''}</span>${until(f.expiry)}</div>`).join('') || '<div class="dim small">None.</div>'}</div>`;
+    ${fs.map(f => `<div class="fiss"><span class="tag accent">${esc(f.tier)}</span><span>${esc(f.type)} · ${esc(f.node)} <span class="dim">· ${esc(f.faction)}</span> ${f.hard ? '<span class="tag warn">Steel Path</span>' : ''}${f.storm ? '<span class="tag info">Void Storm</span>' : ''}${here(f)}</span>${until(f.expiry)}</div>`).join('') || '<div class="dim small">None.</div>'}
+    ${RELIC_TIERS.includes(S.fissure) ? relicPanel(S.fissure) : `<div class="tiny dim" style="margin-top:10px">${S.fissure === 'Omnia' ? 'Omnia fissures take a relic of any tier.' : 'Pick a tier to see which of its relics are dropping right now.'}</div>`}</div>`;
   const news = w.news?.length ? `<div class="card reveal" style="--i:12"><h3>News</h3>${w.news.map(n => `<a class="row small" style="padding:6px 0" href="${esc(n.link)}" target="_blank" rel="noopener">${icon('ext')} ${esc(n.message)}</a>`).join('')}</div>` : '';
   return `<div class="pagehead"><div><h1>World</h1><p>Live from DE's world state (via warframestat.us), refreshed every minute${S.st.worldFetched ? ` · last ${new Date(S.st.worldFetched * 1000).toLocaleTimeString()}` : ''}.</p></div><button class="small" data-act="refresh" data-what="world">${icon('refresh')} Refresh</button></div>
   <div class="masonry">${tiles.join('')}</div><div class="cols">${fiss}${news}</div>`;
 };
+const RELIC_TIERS = ['Lith', 'Meso', 'Neo', 'Axi', 'Requiem'];
+function relicPanel(tier) {
+  const d = S.relicTiers[tier];
+  if (d?.error) return `<div class="dim small" style="margin-top:12px">${esc(d.error)}</div>`;
+  if (!d?.dropping) return '<div class="skeleton" style="height:70px;margin-top:12px"></div>';
+  const raw = (S.relicQ || '').trim().toLowerCase(), q = raw.replace(tier.toLowerCase(), '').replace('relic', '').trim();
+  const match = r => !q || r.code.toLowerCase().includes(q) || r.rewards.some(x => x.toLowerCase().includes(q));
+  const chip = r => `<button class="rchip ${r.best ? 'drop' : r.resurgence ? 'back' : 'vault'}" data-act="find" data-name="${esc(r.name)}" title="${esc((r.best ? `Best: ${r.best.label}${r.best.type ? ' ' + r.best.type : ''}${r.best.rotation ? ', rotation ' + r.best.rotation : ''} (${r.best.chance}%)` : r.resurgence ? 'Vaulted, but it holds a Prime that Varzia has in Prime Resurgence now: check her relics' : 'Vaulted: not dropping') + '\n' + r.rewards.join(', '))}">${esc(r.code)}</button>`;
+  let answer = '';
+  if (/^[a-z]\d+$/.test(q)) {  // "A21": answer it straight away
+    const hit = d.dropping.find(r => r.code.toLowerCase() === q) || d.vaulted.find(r => r.code.toLowerCase() === q);
+    answer = !hit ? `<div class="nodechip warnchip">${icon('lock')} There's no ${esc(tier)} ${esc(q.toUpperCase())} relic in the game data.</div>`
+      : hit.best ? `<div class="nodechip">${icon('check')} <b>${esc(hit.name)}</b> is dropping. Best: ${esc(hit.best.label)}${hit.best.type ? ' ' + esc(hit.best.type) : ''}${hit.best.rotation ? `, rotation ${esc(hit.best.rotation)}` : ''} (${hit.best.chance}%)${hit.places > 1 ? `, and ${hit.places - 1} more places` : ''}.</div>`
+      : `<div class="nodechip warnchip">${icon('lock')} <b>${esc(hit.name)}</b> is vaulted: it doesn't drop right now${hit.resurgence ? ", but Varzia's Prime Resurgence has its Prime: check her relics" : ''}.</div>`;
+  }
+  const drop = d.dropping.filter(match), vault = d.vaulted.filter(match), back = vault.filter(r => r.resurgence);
+  return `<div class="relicpanel"><div class="row between wrap"><h4>${esc(tier)} relics dropping now <span class="tag good">${d.dropping.length}</span></h4>
+      <input id="relicQ" type="search" autocomplete="off" placeholder="Is ${esc(tier)} A21 dropping? Type a code or an item" value="${esc(S.relicQ || '')}" data-input="relicQ" style="max-width:300px"></div>
+    ${answer}<div class="rchips">${drop.map(chip).join('') || '<span class="dim small">None match.</span>'}</div>
+    ${back.length ? `<h4 style="margin-top:12px">With Varzia's Primes <span class="tag info">${back.length}</span> <span class="tiny dim">vaulted, but her Prime Resurgence has their Primes${d.resurgenceUntil ? ` · ${until(d.resurgenceUntil)}` : ''}</span></h4><div class="rchips">${back.map(chip).join('')}</div>` : ''}
+    <button class="small ghost" data-act="toggle" data-key="showVaulted" style="margin-top:10px">${S.showVaulted ? 'Hide' : 'Show'} vaulted (${d.vaulted.length - d.vaulted.filter(r => r.resurgence).length})</button>
+    ${S.showVaulted ? `<div class="rchips">${vault.filter(r => !r.resurgence).map(chip).join('') || '<span class="dim small">None match.</span>'}</div>` : ''}
+    <div class="tiny dim" style="margin-top:8px">Green ones drop in missions now. Click any relic for its rewards and the best places to farm it.</div></div>`;
+}
+AFTER.world = () => {
+  const t = S.fissure, d = S.relicTiers[t];
+  if (!RELIC_TIERS.includes(t) || d?.loading || (d && Date.now() - d.at < 600000)) return;  // refresh every 10 minutes
+  S.relicTiers[t] = { ...(d || {}), loading: true };
+  api.get(`/api/fissure_relics?tier=${t}`).then(x => { S.relicTiers[t] = { ...x, at: Date.now() }; })
+    .catch(e => { S.relicTiers[t] = { error: e.message, at: Date.now() }; }).finally(() => { S.last = ''; render(); });
+};
 
+// ----- Tier lists -----
+const TIER_CATS = [['warframes', 'Warframes'], ['primary', 'Primary'], ['secondary', 'Secondary'], ['melee', 'Melee'], ['mods', 'Mods']];
+const MOD_FOR = ['All', 'Warframe', 'Aura', 'Primary', 'Secondary', 'Melee'];
+const TIER_HINT = { S: 'The best right now', A: 'Strong in most content', B: 'Good at some jobs', C: 'Average', D: 'Weak or starter gear' };
+const BUILDABLE = ['Warframe', 'Primary', 'Secondary', 'Melee', 'Pet', 'Sentinel', 'Arch-Gun', 'Arch-Melee', 'Archwing'];
+const KIND_LABEL = { Pet: 'Companion', SentinelWeapons: 'Sentinel weapon', 'Arch-Gun': 'Arch-gun', 'Arch-Melee': 'Arch-melee' };
+const kindLabel = k => KIND_LABEL[k] || k;
+const fittedNames = () => new Set((S.st.loadout?.items || []).flatMap(i => [i.name, ...i.mods, ...i.arcanes]));
+VIEW_RENDER.tiers = () => {
+  const d = S.tierData;
+  if (!d) return `<div class="pagehead"><div><h1>Tier lists</h1><p>Loading…</p></div></div><div class="card"><div class="skeleton" style="height:160px"></div></div>`;
+  const rows = (d.lists[S.tierCat] || []).filter(r => S.tierCat !== 'mods' || S.tierFor === 'All' || r.for === S.tierFor);
+  const mine = fittedNames(), sel = rows.find(r => r.name === S.tierSel);
+  const chip = r => `<button class="tchip ${r.name === S.tierSel ? 'on' : ''}" data-act="tier-sel" data-name="${esc(r.name)}" title="${esc(r.why || r.effect || r.name)}">${r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy">` : ''}<span>${esc(r.name)}</span>${mine.has(r.name) ? '<span class="tag good">yours</span>' : ''}</button>`;
+  const groups = ['S', 'A', 'B', 'C', 'D'].map(t => [t, rows.filter(r => r.tier === t)]).filter(([, rs]) => rs.length);
+  const method = d.about.method[S.tierCat === 'warframes' || S.tierCat === 'mods' ? S.tierCat : 'weapons'];
+  return `<div class="pagehead"><div><h1>Tier lists</h1><p>${esc(method)} Checked ${esc(d.about.checked)}. Tier lists are opinions: anything in A or B does fine with a good build.</p></div>
+    <div class="seg">${TIER_CATS.map(([k, l]) => `<button class="${k === S.tierCat ? 'on' : ''}" data-act="tier-cat" data-value="${k}">${l}</button>`).join('')}</div></div>
+  ${S.tierCat === 'mods' ? `<div class="seg" style="margin-bottom:var(--gap)">${MOD_FOR.map(f => `<button class="${f === S.tierFor ? 'on' : ''}" data-act="tier-for" data-value="${f}">${f}</button>`).join('')}</div>` : ''}
+  <div class="cols"><div class="stack">${groups.map(([t, rs], i) => `<div class="card tierrow reveal" style="--i:${i}"><div class="tierletter t${t}">${t}</div><div><div class="tiny dim" style="margin-bottom:8px">${TIER_HINT[t]} · ${rs.length}</div><div class="row wrap">${rs.map(chip).join('')}</div></div></div>`).join('')}</div>
+  <div class="stack">${sel ? tierDetail(sel) : `<div class="card reveal" style="--i:1"><h3>${icon('tiers')} Pick one</h3><p class="small muted">Click any entry to see why it's there, how to farm it, a cheaper option and where to buy it. Entries marked "yours" are in your current loadout.</p></div>`}
+    <div class="card flat reveal" style="--i:2"><h4 class="label">Sources</h4>${S.tierCat === 'mods' ? '<div class="tiny dim" style="margin-top:4px">Mods most builds use, picked by the coach and checked against the wiki. Effects come from the game data.</div>' : ''}${Object.entries(d.about.sources).filter(([k]) => S.tierCat === 'mods' ? false : (S.tierCat === 'warframes') === ['Timesaver', 'Pocket Tactics'].includes(k)).map(([k, v]) => `<div class="tiny dim" style="margin-top:4px">${esc(k)}: ${esc(v)}</div>`).join('')}</div></div></div>`;
+};
+function tierDetail(r) {
+  const info = S.tierInfo?.name?.toLowerCase() === r.name.toLowerCase() ? S.tierInfo : null;
+  const isGoal = (S.st.player.goals || []).some(g => g.item === r.name);
+  const where = info ? (info.advice ? `<div class="nodechip warnchip">${icon('lock')} ${esc(info.advice)}</div>` : '')
+      + ((info.sources || []).slice(0, 4).map(sourceRow).join('')
+        || (info.partSources || []).slice(0, 5).map(p => `<div class="src"><span class="tag accent">${icon('relic')} part</span><div><div>${esc(p.part)}</div><div class="tiny dim">${p.sources[0] ? esc(p.sources[0].label) + (p.sources[0].vaulted ? ' (vaulted)' : '') : 'no known drop'}</div></div><span class="pct">${p.sources[0]?.chance != null ? p.sources[0].chance + '%' : ''}</span></div>`).join('')
+        || '<div class="dim small">No drop location in the official tables: it may come from a vendor, quest or the market.</div>')
+    : r.known ? '<div class="skeleton" style="height:60px"></div>' : `<div class="dim small">${esc(r.note || 'Not in the game data yet.')}</div>`;
+  return `<div class="card reveal" style="--i:1">
+    <div class="row top">${r.image ? `<img class="thumb big" src="${esc(r.image)}" alt="" loading="lazy">` : ''}<div style="flex:1"><h2>${esc(r.name)}</h2>
+      <div class="row wrap" style="margin-top:8px"><span class="tag accent">Tier ${r.tier}</span>${r.for ? `<span class="tag">${esc(r.for)} mod</span>` : ''}${Object.entries(r.votes || {}).map(([k, v]) => `<span class="tag" title="${esc(k)}'s tier">${esc(k)}: ${esc(v)}</span>`).join('')}</div></div></div>
+    ${r.why ? `<p style="margin-top:12px">${esc(r.why)}</p>` : ''}${r.effect ? `<p class="small muted" style="margin-top:6px">At max rank: ${esc(r.effect)}</p>` : ''}
+    ${r.note && r.known ? `<div class="nodechip">${icon('star')} ${esc(r.note)}</div>` : ''}
+    <div class="row wrap" style="margin-top:14px">
+      ${r.known ? `<button class="${isGoal ? '' : 'primary'}" data-act="${isGoal ? 'noop' : 'goal-item'}" data-name="${esc(r.name)}">${icon('goal')} ${isGoal ? 'Goal added' : 'Make it a goal'}</button>` : ''}
+      ${r.known ? `<button data-act="find" data-name="${esc(r.name)}">${icon('target')} How to farm it</button>` : ''}
+      ${r.known && BUILDABLE.includes(r.kind) ? `<button data-act="fb-find" data-name="${esc(r.name)}">${icon('build')} Find builds</button>` : ''}
+      ${r.slug ? `<button data-act="market-open" data-slug="${esc(r.slug)}">${icon('coin')} Buy ${esc(r.buyName || r.name)}</button>` : ''}</div>
+    ${r.alt ? `<div class="nodechip" style="margin-top:12px">${icon('coin')} Cheaper option: <button class="linkbtn" data-act="tier-sel-any" data-name="${esc(r.alt)}">${esc(r.alt)}</button></div>` : ''}
+    <hr class="sep"><h3>Where to get it</h3>${where}</div>`;
+}
+function selectTier(name) {
+  S.tierSel = name; S.tierInfo = null; S.last = ''; render();
+  const r = Object.values(S.tierData?.lists || {}).flat().find(x => x.name === name);
+  if (r?.known) api.get(`/api/info?name=${encodeURIComponent(name)}`).then(d => { if (S.tierSel === name) { S.tierInfo = d; S.last = ''; render(); } }).catch(() => { });
+}
+AFTER.tiers = () => {
+  if ((S.tierData && (S.tierData.ready || !S.st.game.ready)) || S.tierLoading) return;  // fetch again once game data is in
+  S.tierLoading = true;
+  api.get('/api/tierlist').then(d => { S.tierData = d; }).catch(e => toast(e.message, 'error')).finally(() => { S.tierLoading = false; S.last = ''; render(); });
+};
+
+// ----- Builds -----
+VIEW_RENDER.builds = () => {
+  const st = S.st, lo = st.loadout, builds = st.player.builds || [];
+  const open = builds.find(b => b.id === S.buildOpen);
+  const loCard = lo?.items?.length ? `<div class="card reveal" style="--i:2"><h3>${icon('user')} Your current loadout</h3><div class="tiny dim">What you took into your last mission, read from the game's log.</div>
+      ${lo.items.map(it => `<div class="loitem row top">${it.image ? `<img class="thumb" src="${esc(it.image)}" alt="" loading="lazy">` : ''}<div style="flex:1"><div><b>${esc(it.name)}</b> <span class="tag">${esc(kindLabel(it.kind))}</span></div>
+        <div class="tiny dim" style="margin-top:4px">${it.mods.length ? it.mods.map(esc).join(' · ') : 'No mods seen'}${it.arcanes.length ? ` · <b>${it.arcanes.map(esc).join(' · ')}</b>` : ''}</div></div>
+        <button class="small" data-act="build-track" data-name="${esc(it.name)}">${icon('build')} Track</button></div>`).join('')}</div>`
+    : `<div class="card reveal" style="--i:2"><h3>${icon('user')} Your current loadout</h3><p class="small muted">Play one mission and the coach reads your Warframe, weapons, companion, mods and arcanes from the game's log.</p></div>`;
+  const plan = `<div class="card reveal" style="--i:3"><h3>${icon('build')} Plan a build</h3><p class="small muted">Pick any Warframe or weapon: the coach shows builds for it from guides plus its own starter builds, or start an empty one and add mods yourself.</p>
+    <div class="bigsearch" style="margin-top:10px">${icon('search')}<input id="planq" type="search" autocomplete="off" placeholder="e.g. Saryn Prime, Torid, Kronen Prime" value="${esc(S.planq || '')}" data-input="planq"><div id="plansug"></div></div></div>`;
+  const list = builds.length ? `<div class="card reveal" style="--i:4"><h3>Your builds</h3>${builds.map(b => `<button class="buildrow ${b.id === S.buildOpen ? 'on' : ''}" data-act="build-open" data-id="${b.id}"><span>${esc(b.name)}</span><span class="tiny dim">${b.mods.length} mods${b.arcanes.length ? ` · ${b.arcanes.length} arcanes` : ''}</span></button>`).join('')}</div>` : '';
+  return `<div class="pagehead"><div><h1>Builds</h1><p>Track a build you use or one you want: what it needs, where to farm each piece, warframe.market prices and cheaper swaps.</p></div></div>
+  <div class="cols"><div class="stack">${open ? buildCard(open) : S.fbName ? finderCard() : loCard + plan}</div><div class="stack">${list}${open || S.fbName ? loCard + plan : ''}</div></div>`;
+};
+function finderCard() {
+  const d = S.fbData, name = S.fbName, mine = fittedNames();
+  const card = (b, i, guide) => `<div class="fbuild"><div class="row between top"><div><b>${esc(b.name)}</b> <span class="tiny dim">${guide ? `by ${esc(b.by)} · ${esc(b.source)} · ${esc(b.date)}` : esc(b.by)}</span></div>
+      <button class="small primary" data-act="fb-track" data-i="${i}" data-guide="${guide ? 1 : 0}">${icon('build')} Track this build</button></div>
+    <div class="rchips">${b.mods.map(m => `<span class="mchip ${mine.has(m) ? 'have' : ''}" ${mine.has(m) ? 'title="In your loadout"' : ''}>${esc(m)}</span>`).join('')}${(b.arcanes || []).map(a => `<span class="mchip arc">${esc(a)}</span>`).join('')}</div>
+    ${b.note ? `<div class="tiny muted" style="margin-top:6px">${esc(b.note)}</div>` : ''}${guide && b.url ? `<a class="tiny" href="${esc(b.url)}" target="_blank" rel="noopener">${icon('ext')} Read the guide</a>` : ''}</div>`;
+  const body = !d ? '<div class="skeleton" style="height:140px;margin-top:12px"></div>' : d.error ? `<p class="bad small">${esc(d.error)}</p>`
+    : `${d.guide.length ? `<h4 style="margin-top:12px">From guides</h4>${d.guide.map((b, i) => card(b, i, true)).join('')}` : ''}
+      ${d.starter.length ? `<h4 style="margin-top:12px">Starter builds</h4><div class="tiny dim">Made by the coach from ${esc(d.item.name)}'s own numbers, using the usual community setups. Track one, then swap mods to taste.</div>${d.starter.map((b, i) => card(b, i, false)).join('')}` : ''}
+      ${!d.guide.length && !d.starter.length ? '<p class="small muted">No ready-made builds for this one yet.</p>' : ''}
+      <div class="row wrap" style="margin-top:12px"><a class="btn small" href="${esc(d.more)}" target="_blank" rel="noopener">${icon('ext')} More community builds (Overframe)</a><button class="small" data-act="build-new" data-name="${esc(name)}">${icon('build')} Start an empty build</button></div>`;
+  return `<div class="card reveal" style="--i:1"><div class="row between top"><div><h2>Builds for ${esc(name)}</h2>${d?.item?.kind ? `<span class="tag">${esc(kindLabel(d.item.kind))}</span>` : ''}</div><button class="small ghost" data-act="fb-close">${icon('x')} Close</button></div>${body}</div>`;
+}
+function findBuilds(name) {
+  S.fbName = name; S.fbData = null; S.buildOpen = null; S.buildData = null; S.planq = '';
+  if (S.view !== 'builds') go('builds'); else { S.last = ''; render(); }
+  api.get(`/api/builds_for?name=${encodeURIComponent(name)}`).then(d => { if (S.fbName === name) { S.fbData = d; S.last = ''; render(); } }).catch(e => toast(e.message, 'error'));
+}
+function buildCard(b) {
+  const rep = S.buildData?.build?.id === b.id ? S.buildData : null;
+  const isGoal = (S.st.player.goals || []).some(g => g.build === b.id);
+  const price = slug => slug && S.prices[slug] != null ? `<span class="price plat">${S.prices[slug]}p</span>` : '';
+  const row = r => `<div class="need ${r.have ? 'got' : ''}">
+      <button class="check ${r.have ? 'on' : ''}" data-act="build-have" data-id="${b.id}" data-part="${esc(r.key || r.name)}" data-value="${r.have ? 0 : 1}" ${r.fitted ? 'disabled title="Equipped in your loadout, so you have it"' : ''} aria-label="I have ${esc(r.name)}"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg></button>
+      <div><div>${r.image ? `<img class="thumb tiny" src="${esc(r.image)}" alt="" loading="lazy">` : ''}<b>${esc(r.name)}</b> <span class="tag">${esc(r.kind === 'Item' ? 'Gear' : r.kind)}</span>${r.fitted ? ' <span class="tag good">equipped</span>' : ''}${r.known === false ? ' <span class="tag warn">not in the game data</span>' : ''}</div>
+        ${r.effect ? `<div class="tiny muted">${esc(r.effect)}</div>` : ''}
+        ${!r.have && r.where?.length ? `<div class="tiny dim">${r.where.map(esc).join('<br>')}</div>` : ''}
+        ${!r.have && r.advice ? `<div class="tiny warn">${esc(r.advice)}</div>` : ''}
+        ${!r.have && r.alt ? `<div class="tiny">Cheaper: <button class="linkbtn" data-act="find" data-name="${esc(r.alt.name)}">${esc(r.alt.name)}</button>${price(r.alt.slug) ? ` (${price(r.alt.slug)})` : ''}</div>` : ''}
+        ${!r.have && r.endo ? `<div class="tiny dim">${r.endo.toLocaleString()} Endo to max</div>` : ''}${!r.have && r.copies ? `<div class="tiny dim">${r.copies} copies for max rank</div>` : ''}</div>
+      <div class="needside">${price(r.slug)}${r.slug ? `<button class="small" data-act="market-open" data-slug="${esc(r.slug)}" title="Prices, sellers and a price alert in the Market tab">${icon('coin')} Buy</button>` : ''}
+        ${r.kind === 'Mod' || r.kind === 'Arcane' ? `<button class="icon ghost small" data-act="build-drop" data-id="${b.id}" data-part="${esc(r.key)}" title="Take it out of this build">${icon('x')}</button>` : ''}</div></div>`;
+  return `<div class="card reveal" style="--i:1"><div class="row between top"><div><h2>${esc(b.name)}</h2>
+      <div class="tiny dim" style="margin-top:4px">${rep ? `${rep.ready} of ${rep.total} ready${rep.endo ? ` · ${rep.endo.toLocaleString()} Endo still to spend` : ''}` : 'Checking what you need…'}</div>
+      ${b.from ? `<div class="tiny dim">From ${esc(b.from)}</div>` : ''}<button class="linkbtn tiny" data-act="fb-find" data-name="${esc(b.item)}">Find other builds for ${esc(b.item)}</button></div>
+      <div class="row wrap"><button class="small ${isGoal ? '' : 'primary'}" data-act="${isGoal ? 'noop' : 'build-goal'}" data-id="${b.id}">${icon('goal')} ${isGoal ? 'On your goals' : 'Make it a goal'}</button>
+        <button class="small ghost" data-act="build-close">${icon('x')} Close</button></div></div>
+    ${rep ? `<div class="bar" style="margin:12px 0 4px"><i style="--p:${Math.round(rep.ready / Math.max(rep.total, 1) * 100)}%"></i></div>${rep.rows.map(row).join('')}` : '<div class="skeleton" style="height:140px;margin-top:12px"></div>'}
+    <hr class="sep"><div class="row wrap">
+      <div class="bigsearch" style="flex:1;min-width:220px">${icon('search')}<input id="modq" type="search" autocomplete="off" placeholder="Add a mod or arcane" value="${esc(S.modq || '')}" data-input="modq"><div id="modsug"></div></div>
+      <label class="row small">Forma <input type="number" min="0" max="20" value="${b.forma || 0}" data-act="build-forma" data-id="${b.id}" style="width:64px"></label>
+      <span class="row small"><button class="switch ${b.reactor ? 'on' : ''}" data-act="build-reactor" data-id="${b.id}" aria-label="Needs an Orokin Reactor or Catalyst"></button> Reactor or Catalyst</span></div>
+    <div class="row between" style="margin-top:12px"><span class="tiny dim">Prices are the cheapest in-game seller on warframe.market (unranked for mods).</span><button class="small ghost" data-act="build-remove" data-id="${b.id}">${icon('trash')} Delete build</button></div></div>`;
+}
+function openBuild(id) { S.buildOpen = id; S.buildData = null; S.modq = ''; if (S.view !== 'builds') go('builds'); else { S.last = ''; render(); } loadBuild(id); }
+function loadBuild(id) {
+  api.get(`/api/build?id=${encodeURIComponent(id)}`).then(d => {
+    if (S.buildOpen !== id) return;
+    S.buildData = d; S.last = ''; render();
+    const want = [...new Set(d.rows.flatMap(r => [r.slug, r.alt?.slug]).filter(s => s && !(s in S.prices)))];
+    if (want.length) api.get(`/api/prices?slugs=${want.map(encodeURIComponent).join(',')}`).then(p => { Object.assign(S.prices, p); S.last = ''; render(); }).catch(() => { });
+  }).catch(e => toast(e.message, 'error'));
+}
+function editBuild(id, change) {
+  const b = (S.st.player.builds || []).find(x => x.id === id);
+  if (!b) return;
+  const nb = JSON.parse(JSON.stringify(b));
+  change(nb);
+  return player({ op: 'build_save', build: nb }).then(() => loadBuild(id));
+}
+function newBuild(name) { player({ op: 'build_save', build: { item: name } }).then(r => { if (r?.id) { S.planq = ''; openBuild(r.id); } }); }
+function trackLoadout(name) {
+  const it = (S.st.loadout?.items || []).find(i => i.name === name);
+  if (it) player({ op: 'build_save', build: { item: it.name, name: `${it.name} (my loadout)`, mods: it.mods, arcanes: it.arcanes, have: [it.name, ...it.mods, ...it.arcanes] } }).then(r => r?.id && openBuild(r.id));
+}
 // ----- Settings -----
 function sw(key, on, label, desc, sub) {
   return `<div class="setting"><div><div>${label}</div>${desc ? `<div class="d">${desc}</div>` : ''}</div><button class="switch ${on ? 'on' : ''}" data-act="set" data-key="${key}" ${sub ? `data-sub="${sub}"` : ''} data-value="${on ? 'false' : 'true'}" aria-label="${esc(label)}"></button></div>`;
@@ -653,6 +844,7 @@ VIEW_RENDER.settings = () => {
       <div class="setting"><div><div>Hotkeys</div><div class="d">Work only while Warframe or the coach is in front. Picking a key another action uses swaps the two.</div></div><span class="row small">HUD ${segSet('hotkeys', key('hud'), fkeys, 'hud')}</span></div>
       <div class="setting"><div></div><span class="row small">Coach ${segSet('hotkeys', key('panel'), fkeys, 'panel')}</span></div>
       <div class="setting"><div></div><span class="row small">Where to go ${segSet('hotkeys', key('route'), fkeys, 'route')}</span></div>
+      <div class="setting"><div></div><span class="row small" title="When a price alert hits, this copies the seller's whisper">Copy deal ${segSet('hotkeys', key('copy'), fkeys, 'copy')}</span></div>
       ${(S.st.hotkeysTaken || []).filter(k => Object.values(s.hotkeys || {}).includes(k)).map(k => `<div class="nodechip warnchip">${icon('bell')} ${esc(k)} is also used by another program (an overlay or recorder?), so pressing it may do two things. Pick another key above.</div>`).join('')}
     </div>
     <div class="card reveal" style="--i:4"><h3>${icon('route')} Travel macro</h3>
@@ -671,7 +863,7 @@ VIEW_RENDER.settings = () => {
       <div class="setting"><div><div>Hidden suggestions</div><div class="d">Bring back everything you snoozed or hid.</div></div><button class="small" data-act="undismiss">Show again</button></div>
       <div class="setting"><div><div>Run setup again</div></div><button class="small" data-act="onboarding">Open setup</button></div>
       <div class="setting"><div><div>Quick tour</div><div class="d">One minute around every page, the HUD and the hotkeys.</div></div><button class="small" data-act="tour">${icon('play')} Take the tour</button></div>
-      <div class="setting"><div><div>Reset my progress</div><div class="d">Clears ticks, goals, guide steps, your Mastery Rank and unlock switches. Settings and your price watchlist stay.</div></div><button class="small" data-act="reset">Reset…</button></div>
+      <div class="setting"><div><div>Reset my progress</div><div class="d">Clears ticks, goals, guide steps, your Mastery Rank and unlock switches. Settings, builds and your price watchlist stay.</div></div><button class="small" data-act="reset">Reset…</button></div>
     </div>
     <div class="card reveal" style="--i:5"><h3>App and updates</h3>
       <div class="setting"><div><div>Desktop and Start menu</div><div class="d">Start the coach like any app: no console window.</div></div><button class="small" data-act="shortcuts">${icon('pin')} Add shortcuts</button></div>
@@ -784,6 +976,8 @@ function showOnboarding() {
       <div class="grid g2" style="margin-top:12px">${Object.entries(FOCUS).map(([k, f]) => `<button class="choice ${st.settings.focus === k ? 'on' : ''}" data-act="set" data-key="focus" data-value="${k}"><b>${f[0]}</b><span>${f[1]}</span></button>`).join('')}</div>`,
     () => `<h2>Make it yours</h2><div class="swatches" style="margin:14px 0">${THEMES.map(([id, label, a, b]) => `<button class="swatch ${st.settings.theme === id ? 'on' : ''}" style="background:linear-gradient(135deg,${b},${a})" data-act="set" data-key="theme" data-value="${id}"><span>${label}</span></button>`).join('')}</div>
       <div class="setting"><div>Motion</div>${segSet('motion', st.settings.motion, [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']])}</div>
+      <div class="setting"><div><div>Desktop and Start menu</div><div class="d">Start the coach like any other app.</div></div><button class="small" data-act="shortcuts">${icon('pin')} Add shortcuts</button></div>
+      <div class="setting"><div><div>Start with Windows</div><div class="d">Waits quietly in the tray until you play.</div></div><button class="switch ${st.startup ? 'on' : ''}" data-act="startup" data-value="${st.startup ? 0 : 1}" aria-label="Start with Windows"></button></div>
       <p class="small dim">In game: <kbd>${key('hud')}</kbd> shows or hides the HUD, <kbd>${key('route')}</kbd> puts directions to your next step on it and <kbd>${key('panel')}</kbd> brings up this window. <kbd>Ctrl K</kbd> searches everything.</p>`,
   ];
   const draw = () => {
@@ -819,36 +1013,53 @@ const TOUR = [
   { view: 'today', sel: '#view', title: 'Today', text: 'Every daily and weekly task you can do, with real reset times. Tick them off; the ticks clear themselves at reset.' },
   { view: 'guides', sel: '#view', title: 'Guides', text: 'Step-by-step farms. “Make this my goal” puts a guide at the top of your next steps and on the HUD.' },
   { view: 'find', sel: '.bigsearch', title: 'Find', text: 'Type any item, mod, Warframe or resource: where it drops, the best node, which relics, which vendor.' },
+  { view: 'builds', sel: '#view', title: 'Builds', text: 'Your current loadout, read from the game log. Track it or plan a new build: the coach lists every mod and part you still need, where to farm it, its warframe.market price and a cheaper swap.' },
+  { view: 'tiers', sel: '#view', title: 'Tier lists', text: 'Warframes, weapons and mods ranked from current tier lists. Make anything a goal, see how to farm it, or open it on warframe.market.' },
   { view: 'market', sel: '#view', title: 'Market', text: 'Live warframe.market prices. Copy a whisper or a trade-chat line, and pick the relic you’re opening so the HUD prices its rewards.' },
   { view: 'achievements', sel: '#view', title: 'Achievements', text: 'Your Steam achievements, easiest first, with how to get each one. Make any of them a goal.' },
   { view: 'progress', sel: '#view', title: 'Progress', text: 'Quests, unlocks and key gear. The coach fills in what your game log shows; your own ticks always win.' },
-  { view: 'world', sel: '#view', title: 'World', text: 'Live sortie, Archon Hunt, Baro, fissures, Nightwave and open-world cycles.' },
+  { view: 'world', sel: '#view', title: 'World', text: 'Live sortie, Archon Hunt, Baro, fissures, Nightwave and open-world cycles. Pick a fissure tier to see which of its relics drop right now.' },
   { view: 'settings', sel: '#view', title: 'Settings', text: 'Themes, HUD options, hotkeys, the travel macro and updates all live here.' },
   { view: 'coach', sel: '#top', title: 'Search and the window', text: 'Ctrl+K searches everything. Drag this bar to move the window and its bottom-right corner to resize it; – hides it, × closes it (the coach keeps running in the tray).' },
   { view: 'coach', title: 'In game', text: () => `${key('panel')} opens or hides the coach, ${key('hud')} shows or hides the HUD, and ${key('route')} shows where to go (or takes you there if you turn on the travel macro in Settings). The HUD also prices relic rewards and describes star chart nodes as you hover them.` },
 ];
-function startTour(i = 0) { closeOverlay(); S.tour = i; drawTour(); }
-function endTour() { S.tour = null; $('#tour')?.remove(); }
+function startTour(i = 0) { closeOverlay(); S.tour = i; S.noAnim = true; drawTour(); }
+function endTour() { S.tour = null; S.noAnim = false; $("#tour")?.remove(); }
+// One spotlight and one bubble for the whole tour: each step only changes their text and position, so they glide
+// (CSS transitions) instead of being rebuilt, and pages switch instantly without their entrance animations.
 function drawTour() {
   const t = TOUR[S.tour];
   if (!t) return endTour();
-  if (S.view !== t.view) go(t.view, t.view === 'guides' ? { guide: null } : {});
-  clearTimeout(S.tourT);
-  S.tourT = setTimeout(() => {  // after the page has drawn
-    let box = $('#tour');
-    if (!box) { box = document.createElement('div'); box.id = 'tour'; document.body.append(box); }
-    const target = t.sel && $(t.sel), r = target?.getBoundingClientRect();
-    const text = typeof t.text === 'function' ? t.text() : t.text;
-    box.innerHTML = `<div class="spot ${r ? '' : 'none'}" ${r ? `style="left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px"` : ''}></div>
-      <div class="bubble" role="dialog" aria-label="${esc(t.title)}"><div class="eyebrow">${S.tour + 1} / ${TOUR.length}</div><h3>${esc(t.title)}</h3><p>${esc(text)}</p>
-      <div class="foot"><button class="ghost small" data-act="tour-end">Skip</button><span class="row"><button class="small" data-act="tour-prev" ${S.tour ? '' : 'disabled'}>Back</button><button class="small primary" data-act="tour-next">${S.tour === TOUR.length - 1 ? 'Done' : 'Next'}</button></span></div></div>`;
-    const b = $('.bubble', box), w = b.offsetWidth, h = b.offsetHeight;
-    let x = innerWidth / 2 - w / 2, y = innerHeight / 2 - h / 2;
-    if (r && r.height > innerHeight * .55) { x = r.right - w - 24; y = r.top + 24; }  // a whole page: sit inside it
-    else if (r) { x = r.left; y = r.bottom + 16 + h < innerHeight ? r.bottom + 16 : r.top - 16 - h; }
-    b.style.left = `${Math.max(12, Math.min(innerWidth - w - 12, x))}px`;
-    b.style.top = `${Math.max(12, Math.min(innerHeight - h - 12, y))}px`;
-  }, S.view === t.view && $('#tour') ? 30 : 420);
+  if (S.view !== t.view) {
+    if (t.view === 'guides') S.guide = null;
+    S.view = t.view; S.last = '';
+    if (location.hash !== `#${t.view}`) history.replaceState(null, '', `#${t.view}`);
+    render(true); $('#view').scrollTop = 0;
+  }
+  let box = $('#tour');
+  if (!box) {
+    box = document.createElement('div'); box.id = 'tour';
+    box.innerHTML = `<div class="spot none"></div><div class="bubble" role="dialog" style="left:calc(50% - 180px);top:40%"><div class="eyebrow"></div><h3></h3><p></p>
+      <div class="foot"><button class="ghost small" data-act="tour-end">Skip</button><span class="row"><button class="small" data-act="tour-prev">Back</button><button class="small primary" data-act="tour-next">Next</button></span></div></div>`;
+    document.body.append(box);
+  }
+  const b = $('.bubble', box), spot = $('.spot', box);
+  b.setAttribute('aria-label', t.title);
+  $('.eyebrow', b).textContent = `${S.tour + 1} / ${TOUR.length}`;
+  $('h3', b).textContent = t.title;
+  $('p', b).textContent = typeof t.text === 'function' ? t.text() : t.text;
+  $('[data-act="tour-prev"]', b).disabled = !S.tour;
+  $('[data-act="tour-next"]', b).textContent = S.tour === TOUR.length - 1 ? 'Done' : 'Next';
+  const target = t.sel && $(t.sel), r = target?.getBoundingClientRect();  // reading it lays the new page out now
+  if (r) Object.assign(spot.style, { left: `${r.left - 6}px`, top: `${r.top - 6}px`, width: `${r.width + 12}px`, height: `${r.height + 12}px` });
+  else spot.removeAttribute('style');
+  spot.classList.toggle('none', !r);
+  const w = b.offsetWidth, h = b.offsetHeight;
+  let x = innerWidth / 2 - w / 2, y = innerHeight / 2 - h / 2;
+  if (r && r.height > innerHeight * .55) { x = r.right - w - 24; y = r.top + 24; }  // a whole page: sit inside it
+  else if (r) { x = r.left; y = r.bottom + 16 + h < innerHeight ? r.bottom + 16 : r.top - 16 - h; }
+  b.style.left = `${Math.max(12, Math.min(innerWidth - w - 12, x))}px`;
+  b.style.top = `${Math.max(12, Math.min(innerHeight - h - 12, y))}px`;
 }
 addEventListener('resize', () => { if (S.tour != null) drawTour(); });
 
@@ -869,6 +1080,17 @@ const marketSuggest = debounce(async q => {
   const hits = await api.get(`/api/market/search?q=${encodeURIComponent(q)}`).catch(() => []);
   if (S.view === 'market' && $('#mq')?.value === q) suggestBox('#msug', hits.map(h => ({ ...h, kind: h.ducats ? `${h.ducats}d` : '' })), h => openMarket(h.slug, h.name));
 }, 160);
+const planSuggest = debounce(async q => {
+  if (q.length < 2) return suggestBox('#plansug', [], () => { });
+  const hits = await api.get(`/api/search?q=${encodeURIComponent(q)}&kinds=${BUILDABLE.join(',')}`).catch(() => []);
+  if (S.view === 'builds' && $('#planq')?.value === q) suggestBox('#plansug', hits.map(h => ({ ...h, kind: kindLabel(h.kind) })), h => findBuilds(h.name));
+}, 140);
+const modSuggest = debounce(async q => {
+  if (q.length < 2) return suggestBox('#modsug', [], () => { });
+  const hits = await api.get(`/api/search?q=${encodeURIComponent(q)}&kinds=Mod,Arcane`).catch(() => []);
+  if (S.view === 'builds' && $('#modq')?.value === q) suggestBox('#modsug', hits, h => { S.modq = ''; editBuild(S.buildOpen, b => { const k = h.kind === 'Arcane' ? 'arcanes' : 'mods'; if (!b[k].includes(h.name)) b[k].push(h.name); }); });
+}, 140);
+
 const relicSuggest = debounce(async q => {
   const hits = await api.get(`/api/relics?q=${encodeURIComponent(q)}`).catch(() => []);
   if (S.view === 'market' && $('#relicq')?.value === q) suggestBox('#relicsug', hits, h => openRelic(h.name));
@@ -883,7 +1105,9 @@ document.addEventListener('input', e => {
   if (k === 'findq') findSuggest(e.target.value.trim());
   else if (k === 'mq') marketSuggest(e.target.value.trim());
   else if (k === 'relicq') relicSuggest(e.target.value.trim());
-  else if (k === 'gq' || k === 'achQ') { S.last = ''; render(); }
+  else if (k === 'planq') planSuggest(e.target.value.trim());
+  else if (k === 'modq') modSuggest(e.target.value.trim());
+  else if (k === 'gq' || k === 'achQ' || k === 'relicQ') { S.last = ''; render(); }
 });
 document.addEventListener('keydown', e => {
   if (e.target.id === 'findq' && e.key === 'Enter' && e.target.value.trim()) { $('#findsug').innerHTML = ''; openFind(e.target.value.trim()); }
@@ -919,7 +1143,7 @@ const ACT = {
   'market-open': (el, e) => { e.preventDefault(); openMarket(el.dataset.slug); },
   rank: el => { S.rank = el.dataset.value === '' ? null : +el.dataset.value; S.marketData = null; S.last = ''; render(); },
   copy: el => copy(el.dataset.text, el.dataset.what),
-  'watch-add': el => player({ op: 'watch_add', slug: el.dataset.slug, below: $('#wbelow')?.value || null, rank: S.rank }).then(() => toast('Watching. You’ll get a note when it drops under your price.', 'good')),
+  'watch-add': el => player({ op: 'watch_add', slug: el.dataset.slug, below: $('#wbelow')?.value || null, rank: S.rank }).then(r => r && toast('Alert set. The coach checks now and every 5 minutes; in game the HUD tells you.', 'good')),
   'watch-remove': el => player({ op: 'watch_remove', slug: el.dataset.slug }),
   'relic-use': el => player({ op: 'relic', value: el.dataset.name }).then(() => toast('The HUD will show these prices on the reward screen.', 'good')),
   set: el => {
@@ -932,7 +1156,31 @@ const ACT = {
   avoid: el => { const a = new Set(S.st.settings.avoid || []); a.has(el.dataset.value) ? a.delete(el.dataset.value) : a.add(el.dataset.value); setSetting({ avoid: [...a] }); },
   toggle: el => { S[el.dataset.key] = !S[el.dataset.key]; S.last = ''; render(); },
   gfilter: el => { S.gfilter = el.dataset.value; S.last = ''; render(); },
-  fissure: el => { S.fissure = el.dataset.value; S.last = ''; render(); },
+  fissure: el => { S.fissure = el.dataset.value; S.relicQ = ''; S.last = ''; render(); },
+  'tier-cat': el => { S.tierCat = el.dataset.value; S.tierSel = null; S.last = ''; render(); },
+  'tier-for': el => { S.tierFor = el.dataset.value; S.last = ''; render(); },
+  'tier-sel': el => selectTier(el.dataset.name),
+  'tier-sel-any': el => {  // a cheaper option may sit in another list
+    const cat = Object.entries(S.tierData?.lists || {}).find(([, rs]) => rs.some(r => r.name === el.dataset.name))?.[0];
+    if (cat) { S.tierCat = cat; S.tierFor = 'All'; selectTier(el.dataset.name); } else openFind(el.dataset.name);
+  },
+  'build-track': el => trackLoadout(el.dataset.name),
+  'fb-find': el => findBuilds(el.dataset.name),
+  'fb-close': () => { S.fbName = null; S.fbData = null; S.last = ''; render(); },
+  'fb-track': el => {
+    const d = S.fbData, b = (+el.dataset.guide ? d?.guide : d?.starter)?.[+el.dataset.i];
+    if (!b) return;
+    player({ op: 'build_save', build: { item: d.item.name, name: `${d.item.name}: ${b.name}`, mods: b.mods, arcanes: b.arcanes || [],
+      from: +el.dataset.guide ? `${b.by} (${b.source}, ${b.date})` : 'a coach starter build' } }).then(r => { if (r?.id) { S.fbName = null; S.fbData = null; openBuild(r.id); } });
+  },
+  'build-new': el => { S.fbName = null; S.fbData = null; newBuild(el.dataset.name); },
+  'build-open': el => openBuild(el.dataset.id),
+  'build-close': () => { S.buildOpen = null; S.buildData = null; S.last = ''; render(); },
+  'build-have': el => player({ op: 'build_have', id: el.dataset.id, part: el.dataset.part, value: !!+el.dataset.value }).then(() => loadBuild(el.dataset.id)),
+  'build-goal': el => player({ op: 'goal_add', build: el.dataset.id }).then(r => r && toast('Added to your goals: it shows on the Coach page and the HUD.', 'good')),
+  'build-drop': el => editBuild(el.dataset.id, b => { b.mods = b.mods.filter(m => m !== el.dataset.part); b.arcanes = b.arcanes.filter(a => a !== el.dataset.part); }),
+  'build-reactor': el => editBuild(el.dataset.id, b => { b.reactor = !b.reactor; }),
+  'build-remove': el => { if (confirm('Delete this build? Its goal goes too.')) player({ op: 'build_remove', id: el.dataset.id }).then(() => { S.buildOpen = null; S.buildData = null; S.last = ''; render(); }); },
   refresh: el => api.post('/api/refresh', { what: el.dataset.what }).then(() => toast(el.dataset.what === 'game' ? 'Downloading fresh game data…' : 'Refreshing…')),
   'toggle-hud': () => api.post('/api/window', { action: 'hud' }).catch(() => toast('The HUD needs the coach window (Edge).', 'error')),
   'win-hide': () => api.post('/api/window', { action: 'hide' }),
@@ -956,7 +1204,7 @@ const ACT = {
   'tour-prev': () => { S.tour = Math.max(0, S.tour - 1); drawTour(); },
   'tour-end': () => endTour(),
   'upd-later': () => { closeOverlay(); toast('It installs by itself the next time the coach starts.', 'info', 3500); },
-  reset: () => { if (confirm('Clear your ticks, goals, guide steps, Mastery Rank and unlock switches? Settings and your price watchlist stay.')) player({ op: 'reset_all' }).then(() => toast('Progress cleared. The coach starts fresh from your game log.', 'good')); },
+  reset: () => { if (confirm('Clear your ticks, goals, guide steps, Mastery Rank and unlock switches? Settings, builds and your price watchlist stay.')) player({ op: 'reset_all' }).then(() => toast('Progress cleared. The coach starts fresh from your game log.', 'good')); },
   quit: () => { if (confirm('Quit Warframe Coach? The HUD closes too.')) api.post('/api/window', { action: 'quit' }); },
   noop: () => { },
 };
@@ -986,6 +1234,7 @@ document.addEventListener('change', e => {
   else if (act === 'scale') setSetting({ scale: +el.value });
   else if (act === 'hudop') setSetting({ hud: { opacity: +el.value } });
   else if (act === 'accent') setSetting({ accent: el.value });
+  else if (act === 'build-forma') editBuild(el.dataset.id, b => { b.forma = Math.max(0, Math.min(20, +el.value || 0)); });
 });
 document.addEventListener('keydown', e => {
   if (S.tour != null) {  // the tour: arrows step through it, Esc ends it

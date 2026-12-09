@@ -82,6 +82,7 @@ class GameData:
         self.market_by_name = {}
         self.search_list = []  # (lower, name, kind)
         self.node_drops = {}   # "node|planet" lower -> [{"item", "rotation", "chance"}] (star chart hover)
+        self.by_unique = {}    # the game's own path (/Lotus/...) -> lower name, for the loadout in EE.log
 
     # ---------- loading ----------
     def load(self, force=False):
@@ -113,7 +114,8 @@ class GameData:
 
     def _build(self, raw, slim, sol, wfm):
         items, drops, relics, part_relics, nodes, nodes_by_id = {}, {}, {}, {}, {}, {}
-        market, market_by_name = {}, {}
+        market, market_by_name, by_unique = {}, {}, {}
+        normal_mods = {_clean(x.get("name")).lower() for x in raw["Mods"] if x.get("name") and not _variant(x)}
 
         for x in (wfm.get("data") or []):
             name = ((x.get("i18n") or {}).get("en") or {}).get("name")
@@ -138,8 +140,15 @@ class GameData:
             slug = market_by_name.get(name.lower()) or market_by_name.get((name + " Set").lower())
             if slug:
                 rec["slug"] = slug
-            items.setdefault(name.lower(), rec)
-            for d in x.get("drops") or []:
+            # Common mods also exist as weaker starter copies with the same name (Serration +40% at rank 3):
+            # the normal one wins, and the copies' drop spots aren't the real mod's.
+            copy = kind == "Mod" and _variant(x) and name.lower() in normal_mods
+            if not copy and kind == "Mod" and items.get(name.lower(), {}).get("copy"):
+                items[name.lower()] = rec
+            items.setdefault(name.lower(), dict(rec, copy=True) if copy else rec)
+            if x.get("uniqueName"):
+                by_unique[x["uniqueName"]] = name.lower()
+            for d in [] if copy else x.get("drops") or []:
                 src = parse_place(d.get("location", ""))
                 if src["kind"] == "other":
                     src["kind"] = "enemy" if d.get("type") == name or not d.get("type") else "other"
@@ -148,12 +157,16 @@ class GameData:
 
         for cat in MASTERABLE:
             for x in raw[cat]:
-                if x.get("masterable"):
-                    add_item(x, cat.rstrip("s") if cat not in ("Arch-Gun", "Arch-Melee", "SentinelWeapons") else cat)
+                if x.get("masterable"):  # weapon numbers feed the Builds tab's starter builds
+                    add_item(x, cat.rstrip("s") if cat not in ("Arch-Gun", "Arch-Melee", "SentinelWeapons") else cat,
+                             wtype=x.get("type"), cc=x.get("criticalChance"), cd=x.get("criticalMultiplier"),
+                             sc=x.get("procChance"), ms=x.get("multishot"))
         for x in raw["Mods"]:
-            add_item(x, "Mod", rarity=x.get("rarity"), modtype=x.get("type"), maxRank=x.get("fusionLimit"))
+            add_item(x, "Mod", rarity=x.get("rarity"), modtype=x.get("type"), maxRank=x.get("fusionLimit"),
+                     compat=x.get("compatName"), effect=_effect(x))
         for x in raw["Arcanes"]:
-            add_item(x, "Arcane", rarity=x.get("rarity"))
+            add_item(x, "Arcane", rarity=x.get("rarity"), modtype=x.get("type"),
+                     maxRank=max(len(x.get("levelStats") or []) - 1, 0), effect=_effect(x))
         for x in raw["Resources"]:
             add_item(x, "Resource")
 
@@ -224,7 +237,7 @@ class GameData:
                         {"item": items.get(low, {}).get("name") or _title(low), "rotation": s.get("rotation"), "chance": s.get("chance")})
         return {"items": items, "drops": drops, "relics": relics, "part_relics": part_relics, "nodes": nodes,
                 "nodes_by_id": nodes_by_id, "market": market, "market_by_name": market_by_name,
-                "search_list": sorted(search.values()), "node_drops": node_drops}
+                "search_list": sorted(search.values()), "node_drops": node_drops, "by_unique": by_unique}
 
     # ---------- queries ----------
     def node(self, name, planet=None):
@@ -238,12 +251,14 @@ class GameData:
             hit = dict(hit, planet=planet)
         return hit
 
-    def search(self, q, limit=14):
+    def search(self, q, limit=14, kinds=None):
         q = _clean(q).lower()
         if len(q) < 2:
             return []
         starts, words, contains = [], [], []
         for low, name, kind in self.search_list:
+            if kinds and kind not in kinds:
+                continue
             if low.startswith(q):
                 starts.append((len(low), name, kind))
             elif f" {q}" in f" {low}":
@@ -319,6 +334,104 @@ class GameData:
                 ev += p * {"Common": c, "Uncommon": u, "Rare": r}.get(rw["rarity"], 0) / 100
             res[ref] = round(ev, 1)
         return res
+
+    # ---------- loadouts, builds and fissures ----------
+    def loadout(self, paths):
+        """The log's list of what you brought (see eelog) as [{name, kind, image, mods, arcanes}], Warframe first."""
+        out, cur = [], None
+        for p in paths or []:
+            low = self.by_unique.get(p)
+            rec = self.items.get(low) if low and "/Operator/" not in p else None  # the Operator's or Drifter's gear
+            if rec and rec["kind"] in ("Mod", "Arcane"):
+                if cur is not None and rec["name"] not in cur["mods"] + cur["arcanes"]:
+                    cur["arcanes" if rec["kind"] == "Arcane" else "mods"].append(rec["name"])
+            elif rec and rec["kind"] in LOADOUT_KINDS:
+                cur = {"name": rec["name"], "kind": rec["kind"], "image": rec.get("image"), "mods": [], "arcanes": []}
+                out.append(cur)
+            elif p.startswith(("/Lotus/Weapons/", "/Lotus/Powersuits/")):
+                cur = None  # gear the item data doesn't name (Parazon, amp...): skip what's fitted to it
+        return sorted(out, key=lambda x: LOADOUT_KINDS.index(x["kind"]))
+
+    def relic_overview(self, tier, resurgence=()):
+        """Which relics of one tier drop right now (and where best), and which are vaulted. `resurgence`: the Prime
+        items Varzia sells now; a vaulted relic with their parts is back through Prime Resurgence."""
+        tier = tier.strip().title()
+        back = tuple(n.lower() + " " for n in resurgence)
+        dropping, vaulted = [], []
+        for name, rel in self.relics.items():
+            if not name.startswith(tier + " "):
+                continue
+            row = {"name": name, "code": name[len(tier) + 1:], "rewards": [r["item"] for r in rel["rewards"]]}
+            farm = sorted((f for f in self.drops.get((name + " relic").lower(), []) if f["kind"] != "relic"),
+                          key=lambda f: -(f.get("chance") or 0))
+            if farm:
+                row["best"] = {k: farm[0].get(k) for k in ("label", "type", "rotation", "chance")}
+                row["places"] = len(farm)
+                dropping.append(row)
+            else:
+                row["resurgence"] = bool(back) and any(r.lower().startswith(back) for r in row["rewards"])
+                vaulted.append(row)
+        key = lambda r: _natural(r["code"])
+        return {"tier": tier, "dropping": sorted(dropping, key=key), "vaulted": sorted(vaulted, key=key)}
+
+    def node_relics(self, node_label, limit=8):
+        """Relics a node's own mission rewards can give, best chance first. `node_label` looks like 'Mot (Void)'."""
+        m = re.match(r"^(.*?) \((.*)\)$", node_label or "")
+        if not m:
+            return []
+        rows = [r for r in self.node_drops.get(f"{m.group(1)}|{m.group(2)}".lower(), []) if r["item"].endswith(" Relic")]
+        rows.sort(key=lambda r: -(r.get("chance") or 0))
+        return [{"relic": r["item"][:-6], "rotation": r.get("rotation"), "chance": r.get("chance")} for r in rows[:limit]]
+
+    def cheaper(self, name):
+        """A cheaper or easier version of a mod, weapon or Warframe that does the same job, if the game has one."""
+        n = _clean(name)
+        tries = [SWAPS.get(n)] + [n[len(p):] for p in ("Primed ", "Umbral ", "Archon ", "Amalgam ", "Kuva ", "Tenet ")
+                                  if n.startswith(p)] + [n[:-len(s)] for s in (" Prime", " Wraith", " Vandal") if n.endswith(s)]
+        for t in tries:
+            if t and t.lower() != n.lower() and t.lower() in self.items:
+                return self.items[t.lower()]["name"]
+        return None
+
+
+LOADOUT_KINDS = ["Warframe", "Primary", "Secondary", "Melee", "Arch-Gun", "Arch-Melee", "Archwing", "Pet", "Sentinel",
+                 "SentinelWeapons"]
+# Galvanized mods and a few others whose cheaper base mod has a different name (checked on the wiki, 2026-12-09).
+SWAPS = {"Galvanized Chamber": "Split Chamber", "Galvanized Aptitude": "Rifle Aptitude", "Galvanized Scope": "Argon Scope",
+         "Galvanized Hell": "Hell's Chamber", "Galvanized Savvy": "Shotgun Savvy", "Galvanized Diffusion": "Barrel Diffusion",
+         "Galvanized Shot": "Sure Shot", "Galvanized Crosshairs": "Hydraulic Crosshairs", "Galvanized Steel": "True Steel",
+         "Umbral Fiber": "Steel Fiber", "Amalgam Ripkas True Steel": "True Steel"}
+ENDO_BASE = {"Common": 10, "Uncommon": 20, "Rare": 30, "Legendary": 40}
+
+
+def endo_to_max(rec):
+    """Endo to take a mod from rank 0 to max: base by rarity x (2^rank - 1) (the wiki's Fusion formula)."""
+    base, rank = ENDO_BASE.get(rec.get("rarity")), rec.get("maxRank")
+    return base * (2 ** rank - 1) if base and rank else None
+
+
+def copies_to_max(rec):
+    """Copies of an arcane for max rank: 1 + 2 + ... + (rank + 1)."""
+    rank = rec.get("maxRank")
+    return (rank + 1) * (rank + 2) // 2 if rank else None
+
+
+def _effect(x):
+    """A mod's or arcane's effect at max rank, as one line of plain text."""
+    stats = ((x.get("levelStats") or [{}])[-1] or {}).get("stats") or []
+    text = " ".join(str(s) for s in stats).replace("\\n", " ").replace("\n", " ")
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", text)).strip() or None
+
+
+def _variant(x):
+    """Starter (Beginner/Intermediate) and Expert copies live in their own folders; Primed mods are Expert too."""
+    return any(s in (x.get("uniqueName") or "") for s in ("/Beginner/", "/Intermediate/", "/Expert/"))
+
+
+def _natural(code):
+    """Relic codes in reading order: A2 before A10."""
+    m = re.match(r"^([A-Za-z]+)(\d+)$", code)
+    return (m.group(1), int(m.group(2))) if m else (code, 0)
 
 
 _PART_LOW = {w.lower() for w in PART_WORDS}

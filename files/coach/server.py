@@ -71,9 +71,25 @@ def make_handler(app, port):
                 if url.path == "/api/events":
                     return self._events()
                 if url.path == "/api/search":
-                    return self._send(200, app.game.search(q.get("q", "")) if app.game.ready else [])
+                    kinds = set(filter(None, q.get("kinds", "").split(","))) or None
+                    return self._send(200, app.game.search(q.get("q", ""), kinds=kinds) if app.game.ready else [])
                 if url.path == "/api/info":
                     return self._send(200, app.game.info(q.get("name", "")) if app.game.ready else {"error": "Game data is still loading."})
+                if url.path == "/api/tierlist":
+                    return self._send(200, app.tierlist())
+                if url.path == "/api/fissure_relics":
+                    tier = q.get("tier", "")
+                    if tier not in ("Lith", "Meso", "Neo", "Axi", "Requiem"):
+                        return self._send(400, {"error": "Pick Lith, Meso, Neo, Axi or Requiem."})
+                    return self._send(200, app.fissure_relics(tier))
+                if url.path == "/api/build":
+                    rep = app.build_report(q.get("id", ""))
+                    return self._send(404 if rep.get("error") == "No such build." else 200, rep)
+                if url.path == "/api/builds_for":
+                    return self._send(200, app.find_builds(q.get("name", "")))
+                if url.path == "/api/prices":
+                    slugs = [s for s in q.get("slugs", "").split(",") if s]
+                    return self._send(200, app.lowest_prices(slugs) if app.game.ready else {})
                 if url.path == "/api/guide":
                     g = app.guide(q.get("id", ""))
                     return self._send(200 if g else 404, g or {"error": "No such guide."})

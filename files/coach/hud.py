@@ -161,6 +161,16 @@ class Hud:
             elif kind == "toast":
                 t = json.loads(data)
                 self.panels["alert"] = (time.time() + (25 if t.get("sticky") else 12), "Coach", [(t.get("text", ""), "", "")])
+            elif kind == "deal":  # a price alert hit: it stays up 2 minutes, or until the whisper is copied
+                d = json.loads(data)
+                if d.get("copied"):
+                    self.panels["deal"] = (time.time() + 12, "Whisper copied", [("Open chat, paste it (Ctrl+V) and send.", "", "")])
+                else:
+                    self.panels["deal"] = (time.time() + 120, f'Price alert: {d.get("name", "")}',
+                                           [(f'{d.get("price")}p from {d.get("seller")} (your alert: {d.get("target")}p)', "", ""),
+                                            (f'Press {d.get("key", "F10")} to copy their whisper', "", "")])
+                self.hidden = False
+                self.panels.pop("alert", None)  # the same news: show it once
             elif kind == "route":
                 r = json.loads(data)
                 self.panels["route"] = (time.time() + 30, "Where to go: " + r.get("title", ""), [(x, "", "") for x in r.get("lines", [])])
@@ -261,7 +271,7 @@ class Hud:
             c.create_text(pad + int(10 * k), y + int(8 * k), anchor="nw", text=title, fill=FG, font=self.f_small, width=inner - int(20 * k))
             y += int(28 * k)
             for left, right, extra in rows:
-                t = c.create_text(pad + int(10 * k), y, anchor="nw", text=left, fill=FG if right or key in ("route", "alert") else DIM,
+                t = c.create_text(pad + int(10 * k), y, anchor="nw", text=left, fill=FG if right or key in ("route", "alert", "deal") else DIM,
                                   font=self.f_row, width=inner - int((110 if right else 20) * k))
                 if right:
                     c.create_text(w - pad - int(10 * k), y, anchor="ne", text=f"{right}  {extra}".strip(), fill=accent2, font=self.f_row)

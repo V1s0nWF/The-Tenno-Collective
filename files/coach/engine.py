@@ -10,7 +10,7 @@ DB = Path(__file__).resolve().parent.parent / "db"
 
 def load_db():
     return {name: json.loads((DB / f"{name}.json").read_text("utf-8"))
-            for name in ("quests", "activities", "guides", "essentials")}
+            for name in ("quests", "activities", "guides", "essentials", "tierlists", "builds")}
 
 
 FOCUS_LABELS = {"balanced": "Balanced", "progress": "Story and unlocks", "power": "Get stronger", "mastery": "Mastery Rank",
@@ -287,12 +287,28 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
                      "minutes": 30, "focus": ["all"], "value": 10 if goal.get("pinned") else 0})
         elif goal.get("item") and gamedata and gamedata.ready:
             info = gamedata.info(goal["item"])
-            src = (info.get("sources") or [None])[0]
-            steps = [_source_text(src)] if src else ["Check the Market tab: it may be quicker to buy."]
-            if info.get("partSources"):
-                steps = [f'{p["part"]}: {_source_text(p["sources"][0]) if p["sources"] else "no known drop"}' for p in info["partSources"]][:4]
             add({"id": f"goal:{goal['id']}", "kind": "goal", "title": f"Get {info['name']}", "why": "Your goal.",
-                 "steps": steps, "item": info["name"], "minutes": 30, "focus": ["all"], "value": 10 if goal.get("pinned") else 0})
+                 "steps": where_lines(info) or ["Check the Market tab: it may be quicker to buy."], "item": info["name"],
+                 "minutes": 30, "focus": ["all"], "value": 10 if goal.get("pinned") else 0})
+        elif goal.get("build"):
+            b = next((x for x in player.get("builds") or [] if x["id"] == goal["build"]), None)
+            if not b:
+                continue
+            owned = set(b.get("have") or []) | set(player.get("_fitted") or [])
+            if owned & {"Orokin Reactor", "Orokin Catalyst"}:
+                owned.add("Orokin Reactor or Catalyst")
+            parts = ([b["item"]] + b["mods"] + b["arcanes"] + (["Forma"] if b.get("forma") else [])
+                     + (["Orokin Reactor or Catalyst"] if b.get("reactor") else []))
+            missing = [x for x in parts if x not in owned]
+            steps = []
+            for x in missing[:3]:
+                lines = where_lines(gamedata.info(x)) if x != "Forma" and gamedata and gamedata.ready else []
+                steps.append(f"{x}: {lines[0]}" if lines else f"{x}: check the Market tab")
+            add({"id": f"goal:{goal['id']}", "kind": "goal", "title": f"Build: {b['name']}",
+                 "why": f"Your build: {len(parts) - len(missing)} of {len(parts)} pieces ready." if missing
+                 else "Everything for this build is ready: fit it in your Arsenal.",
+                 "steps": steps or ["Fit the mods in your Arsenal, then tick this goal off on the Builds page."],
+                 "minutes": 30, "focus": ["all"], "value": 10 if goal.get("pinned") else 0})
 
     # 4. Big unlocks.
     unlocks = [
@@ -348,6 +364,14 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
     pinned = {f"goal:{g['id']}" for g in player.get("goals") or [] if g.get("pinned")}
     cards.sort(key=lambda c: (c["id"] != chosen, c["id"] not in pinned, -c["score"]))
     return cards
+
+
+def where_lines(info):
+    """Where to get an item, best first, as short lines: one per part for things built from parts."""
+    if info.get("partSources"):
+        return [f'{p["part"]}: {_source_text(p["sources"][0]) if p["sources"] else "no known drop"}'
+                for p in info["partSources"]][:4]
+    return [_source_text(s) for s in (info.get("sources") or [])[:2]]
 
 
 def _source_text(s):

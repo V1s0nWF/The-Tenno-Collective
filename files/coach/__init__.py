@@ -1,11 +1,11 @@
 """Warframe Coach: tells you what to do next in Warframe."""
 
-VERSION = "1.1.3"
+VERSION = "1.1.4"
 
 WHATS_NEW = [
-    "Travel macro (off until you turn it on in Settings): your where-to-go key opens Navigation and has the right planet under your pointer in about 3 seconds; you click the planet and it puts you on the node. Every planet's star chart is mapped (280 nodes), from Mercury to the Zariman.",
-    "The HUD follows you now: a goal you add or pin, or any step you pick under Up next, becomes your next step on the HUD and for the where-to-go key.",
-    "Every time you open the coach it looks for a newer version, downloads it, checks the publisher's signature and asks you before installing.",
-    "A one-minute tour of every page, the HUD and the hotkeys (Settings > Take the tour, or Ctrl+K).",
-    "The coach window is borderless, F9 brings it back over the game every time, and the HUD lists your hotkeys.",
+    "Builds tab: the coach reads your current loadout from the game's log (Warframe, weapons, companion, mods and arcanes). Track it, or Find builds for any Warframe or weapon: builds from credited guides plus starter builds made from the item's own numbers. Every missing piece shows where to farm it, its price, the Endo to max it and a cheaper swap; make a build a goal and the HUD follows it.",
+    "Price alerts: on the Market tab, set the price you'd pay and press Alert me. The coach checks every 5 minutes, even while you play; when someone sells it at your price the HUD tells you, and F10 copies their whisper so you can paste it in chat.",
+    "Tier lists tab: Warframes, primaries, secondaries, melee and mods, ranked from current tier lists (sources shown). Make anything a goal, see how to farm it, find builds, or buy it in the Market tab.",
+    "World > Void Fissures: pick a tier to see which relics drop right now and which are vaulted. Type a code like A21 for a straight answer; each fissure also lists the relics its own mission drops.",
+    "The tour glides from step to step instead of jumping, and Buy buttons open the coach's own Market tab.",
 ]
