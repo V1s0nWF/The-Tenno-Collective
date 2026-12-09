@@ -6,7 +6,7 @@ Warframe Coach sits in your tray and keeps one question answered: *what's the be
 out your next step from the live world state, your daily and weekly resets, your goals and what your game log says
 you've done. Then it shows that step on a small HUD over the game, with directions to the right node.
 
-Current version: **1.1.3**. Fan-made by a player; not affiliated with or endorsed by Digital Extremes.
+Current version: **1.1.3**. Fan-made by V1s0n; not affiliated with or endorsed by Digital Extremes.
 
 ## Features
 
