@@ -2,11 +2,31 @@
 
 **A free companion app for Warframe on Windows that always knows what you should do next.**
 
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.1.4_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
+
+**[Download Warframe Coach for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.1.4, 16 MB). This link always gives you the newest version.
+
 Warframe Coach sits in your tray and keeps one question answered: *what's the best thing to do right now?* It works
 out your next step from the live world state, your daily and weekly resets, your goals and what your game log says
 you've done. Then it shows that step on a small HUD over the game, with directions to the right node.
 
-Current version: **1.1.3**. Fan-made by V1s0n; not affiliated with or endorsed by Digital Extremes.
+Fan-made by V1s0n; not affiliated with or endorsed by Digital Extremes.
+
+## Set it up in a minute
+
+1. **Download** the zip with the button above.
+2. **Unzip it:** right-click `WarframeCoach-windows.zip`, choose **Extract All…**, then **Extract**. Any folder is
+   fine, for example Documents. Don't run it from inside the zip: it needs its folder.
+3. **Start it:** open the `Warframe Coach` folder and double-click **Warframe Coach.exe**.
+4. If Windows says **"Windows protected your PC"**, click **More info**, then **Run anyway**. Windows shows this for
+   small apps from publishers it doesn't know yet; it only asks the first time.
+5. **The coach opens** with a short setup. On its last page, press **Add shortcuts** to put it on your Desktop and in
+   the Start menu, and turn on **Start with Windows** if you'd like it waiting in the tray.
+
+That's it. Play Warframe: **F7** shows where to go, **F8** shows or hides the HUD, **F9** opens the coach and **F10**
+copies a price alert's whisper. New versions arrive inside the app, which asks before installing.
+
+Needs Windows 10 or 11 with Microsoft Edge (built into Windows).
 
 ## Features
 
@@ -16,48 +36,44 @@ Current version: **1.1.3**. Fan-made by V1s0n; not affiliated with or endorsed b
 - **Pick a focus** and everything re-ranks: Balanced, Story and unlocks, Get stronger, Mastery Rank, Make Platinum,
   Endgame, Chill or Achievements.
 - **Session plan:** say how long you're playing (15 minutes to 3 hours) and it fills the time with the best-value tasks.
-- **Skip what you don't enjoy:** keep activities like Netracells, Deep Archimedea or Kahl's Garrison out of your plan.
-- **Goals:** make any guide, item or achievement a goal and pin it to the top.
-- **Reads your game log** for your quests, your Mastery Rank and where you are. Your own ticks always win.
+- **Goals:** make any guide, item, achievement or build a goal and pin it to the top.
+- **Reads your game log** for your quests, your Mastery Rank, where you are and your loadout. Your own ticks always win.
 
 ### In-game HUD
-A small see-through overlay that never takes your clicks:
-- your next step, reset timers, a checklist, where you are, tips and your hotkeys;
-- **where to go (F7):** directions to the node for your next step;
-- **relic rewards:** pick the relic you're opening and the HUD prices its rewards when the reward screen comes up;
-- **star chart help:** hover a node and the HUD shows its mission, enemy level and what drops there;
-- every panel can be switched off, and the HUD can also run as a window on a second monitor.
-
+A small see-through overlay that never takes your clicks: your next step, reset timers, a checklist, where you are,
+**directions (F7)**, **relic reward prices** on the reward screen, **star chart node info** as you hover, and
+**price alerts**. Every panel can be switched off, and the HUD can also run as a window on a second monitor.
 Warframe writes its log about 10 seconds late, so the reward and star chart panels trail the game by that much.
 
-### Today
-29 daily, weekly and limited-time activities with their real reset times: Sortie, Archon Hunt, Steel Path
-Incursions, Nightwave, the Circuit, Netracells, Archimedea, syndicate standing, Baro Ki'Teer, Arbitration and more.
-Tick them off; the ticks clear themselves at reset.
+### Builds
+- **Your current loadout**, read from the game's log: Warframe, weapons, companion, mods and arcanes. Track it in one click.
+- **Find builds** for any Warframe or weapon: builds from credited guides, starter builds the coach makes from the
+  item's own crit and status numbers, and a link to more community builds on Overframe.
+- For every piece you're missing: **where to farm it**, its **warframe.market price**, the **Endo** to max it and a
+  **cheaper swap** (Primed Flow → Flow, Galvanized Chamber → Split Chamber, Kronen Prime → Kronen).
 
-### Guides
-26 step-by-step farm guides, including *Your first 20 hours*, *Unlock the Steel Path*, *Get the Helminth*,
-*Void Relics and Prime parts*, *Make Platinum without spending*, *Archon Shards*, *Arcanes and Vosfor*,
-*Level gear fast*, *Raise your Mastery Rank*, *Incarnon Genesis*, *Eidolon hunts* and *Farm any Warframe*.
-"Make this my goal" puts a guide at the top of your next steps and on the HUD.
+### Tier lists
+Warframes, primaries, secondaries, melee and mods, ranked from current community tier lists (sources shown). Make
+anything a goal, see how to farm it, find builds for it, or open it in the Market tab to buy it.
 
-### Find
-Type any item, mod, Warframe or resource and see where it drops, the best node to farm it, which relics have it
-and which vendor sells it.
-
-### Market
-- Live warframe.market prices for your platform.
+### Market and price alerts
+- Live warframe.market prices for your platform: who's selling in game right now, what it sold for, what to list at.
 - Copy a whisper or a trade-chat line in one click. The coach never signs in or trades for you.
-- A price watchlist with alerts.
+- **Price alerts:** set the price you'd pay and press *Alert me*. The coach checks every 5 minutes, even while you
+  play. When someone in game sells it at your price, the HUD tells you and **F10** copies their whisper for chat.
 
-### Achievements
-All 193 Warframe achievements on Steam, easiest first, with how to get each one and how many players have it. The
-coach reads Steam's own file on your PC, so there's nothing to log in to. Any achievement can become a goal.
+### Void Fissures
+Pick a relic tier to see which relics **drop right now**, which are vaulted, and which hold a Prime from Varzia's
+current Prime Resurgence. Type a code like **A21** for a straight answer with the best place to farm it.
 
-### Progress and World
-- **Progress:** 48 quests, unlocks and key gear, filled in from your game log.
-- **World:** live Sortie, Archon Hunt, Baro Ki'Teer, Void Fissures, Nightwave and the open-world day/night cycles,
-  with alerts for Baro, resets and your price watches.
+### And
+- **Today:** 29 daily, weekly and limited-time activities with their real reset times; ticks clear themselves at reset.
+- **Guides:** 26 step-by-step farm guides, from *Your first 20 hours* to *Archon Shards* and *Farm any Warframe*.
+- **Find:** where any item drops, the best node to farm it, which relics have it and which vendor sells it.
+- **Achievements:** all 193 on Steam, easiest first, with how to get each one.
+- **World:** Sortie, Archon Hunt, Baro Ki'Teer, Nightwave and the open-world cycles, live.
+- 8 themes, rebindable hotkeys, a borderless window that lives in the tray, **Ctrl+K** to search everything and a
+  one-minute tour.
 
 ### Travel macro (optional, off by default)
 Turn it on in Settings and F7 takes you there. It opens Navigation, zooms the star chart all the way out and puts
@@ -68,11 +84,6 @@ node. *Also start the mission* clicks the node for you too. All 19 planets are m
 > forbid automation that interacts with the game. Leave it off unless you accept that risk. Everything else in the
 > coach only reads.
 
-### Comfort
-- Hotkeys: **F7** where to go, **F8** HUD, **F9** coach window (you can change them).
-- 8 themes (Lotus, Tau, Orokin, Corpus, Grineer, Infested, 1999 and Daylight), plus motion, density and size options.
-- Lives in the tray, borderless window, **Ctrl+K** searches everything, a one-minute tour, optional start with Windows.
-
 ## Safe by design
 
 - **It reads** Warframe's log file (EE.log), Steam's achievement file on your PC, and public websites (world state,
@@ -80,37 +91,35 @@ node. *Also start the mission* clicks the node for you too. All 19 planets are m
 - **It never** reads the game's memory or network traffic, changes game files, looks at your screen, asks for a
   password, or sends anything about you anywhere. Your data stays in `C:\Users\<you>\.warframe_coach`, and the
   coach's page runs only on your own PC (127.0.0.1).
-- **It never presses keys or clicks for you**, except the travel macro, which you have to switch on yourself.
+- **It never presses keys or clicks for you**, except the travel macro, which you have to switch on yourself. The
+  clipboard is only written when you press a button or the copy key.
 - **Signed updates:** every update in this repository is signed. The app checks the signature and every file's
   fingerprint before using anything, and asks you before installing. If an update ever fails to start, the app goes
   back to the version it came with.
 
-## Install
+**Check the download yourself:** upload it to [VirusTotal](https://www.virustotal.com) (a generic flag from one or
+two scanners is a common false positive for packaged Python apps), or compare its fingerprint in PowerShell:
 
-1. Unzip `WarframeCoach-1.1.3-windows.zip` anywhere and run `Warframe Coach.exe`.
-2. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**. Windows shows this for
-   small apps from publishers it doesn't know yet.
-3. Check you have the real file. In PowerShell:
-   ```powershell
-   Get-FileHash .\WarframeCoach-1.1.3-windows.zip
-   ```
-   It should show `F664961A1E063C79593F5769A3514FD9C298426F085CACF0484D15154AC82DB0`.
-4. New versions arrive inside the app, which asks you first.
+```powershell
+Get-FileHash "$env:USERPROFILE\Downloads\WarframeCoach-windows.zip"
+```
 
-Needs Windows 10 or 11 with Microsoft Edge (built into Windows).
+For version 1.1.4 it should show `B5945446649A148BD1CC7367CE024C28F4415D0B30BBAC3626D7D90C996D1EC8`.
 
 ## What's in this repository
 
-The signed update files the app downloads: `manifest.json` (the version, what's new and every file's fingerprint),
-`manifest.sig` (its signature) and `files/`. They're published with the project's release tool. A file changed by
-hand no longer matches the signature, and the app refuses it.
+- `download/WarframeCoach-windows.zip`: the app for Windows (the Download button).
+- The signed update files the app downloads: `manifest.json` (the version, what's new and every file's fingerprint),
+  `manifest.sig` (its signature) and `files/`. They're published with the project's release tool. A file changed by
+  hand no longer matches the signature, and the app refuses it.
 
 ## Credits
 
 World state and drop tables from [warframestat.us](https://warframestat.us) and the [WFCD](https://github.com/WFCD)
 community data, prices from [warframe.market](https://warframe.market), achievement rates from Steam, and game facts
-from the [Warframe Wiki](https://wiki.warframe.com). The guides are written in our own words, and each one credits its
-sources in the app.
+from the [Warframe Wiki](https://wiki.warframe.com). Guide builds come from DE's Community Build Guides and are
+credited to their creators in the app. The farm guides are written in our own words, and each one credits its sources
+in the app.
 
 Warframe and its logos are trademarks of Digital Extremes Ltd. This project is not affiliated with or endorsed by
 Digital Extremes.
