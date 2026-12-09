@@ -1,4 +1,4 @@
-/* Warframe Coach - look and motion. Themes set a few colors; everything else is mixed from them. */
+/* The Tenno Collective - look and motion. Themes set a few colors; everything else is mixed from them. */
 @property --spin { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 
 :root, body[data-theme="lotus"] { --accent: #4fd1c5; --accent2: #e6c27a; --bg: #06080c; --bg2: #0b1018; --hue1: #0d3b45; --hue2: #2b2140; --hue3: #3a2c10; }

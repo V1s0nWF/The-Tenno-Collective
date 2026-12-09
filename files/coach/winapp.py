@@ -14,7 +14,7 @@ import webbrowser
 from ctypes import wintypes as W
 from pathlib import Path
 
-from . import store
+from . import APP_NAME, store
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -71,7 +71,8 @@ kernel32.CloseHandle.argtypes = [W.HANDLE]
 kernel32.GetCurrentThreadId.restype = W.DWORD
 EnumWindowsProc = ctypes.WINFUNCTYPE(W.BOOL, W.HWND, W.LPARAM)
 
-MAIN_TITLE, HUD_TITLE = "Warframe Coach", "Warframe Coach HUD"
+OLD_NAME = "Warframe Coach"  # the app's name up to 1.1.5: old shortcuts, and a page that hasn't reloaded yet
+MAIN_TITLE, HUD_TITLE = APP_NAME, f"{APP_NAME} HUD"
 
 
 CODE = Path(os.environ.get("WARFRAME_COACH_CODE") or Path(__file__).resolve().parent.parent)
@@ -84,22 +85,47 @@ def _target():
     return str(pyw if pyw.exists() else (shutil.which("pyw") or sys.executable)), f'"{CODE / "wf_coach.py"}"', str(CODE)
 
 
+def shortcut_dirs():
+    """Where the coach's shortcuts go: the Desktop (wherever Windows keeps it), the Start menu and its Startup folder."""
+    apps = Path(os.environ.get("APPDATA", "")) / "Microsoft" / "Windows" / "Start Menu" / "Programs"
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as k:
+            desktop = Path(os.path.expandvars(winreg.QueryValueEx(k, "Desktop")[0]))
+    except OSError:
+        desktop = Path.home() / "Desktop"
+    return desktop, apps, apps / "Startup"
+
+
+def rename_shortcuts():
+    """Shortcuts made under the app's old name take the new one. Renaming keeps what each one starts."""
+    for folder in shortcut_dirs():
+        old, new = folder / f"{OLD_NAME}.lnk", folder / f"{APP_NAME}.lnk"
+        try:
+            if old.exists() and new.exists():
+                old.unlink()
+            elif old.exists():
+                old.rename(new)
+        except OSError:
+            pass  # a file in use or a locked folder: the old name stays, and it still works
+
+
 def startup_shortcut(on):
     """Start the coach quietly in the tray when Windows starts (a shortcut in the Startup folder)."""
-    folder = Path(os.environ.get("APPDATA", "")) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
-    link = folder / "Warframe Coach.lnk"
+    folder = shortcut_dirs()[2]
+    (folder / f"{OLD_NAME}.lnk").unlink(missing_ok=True)
     if not on:
-        link.unlink(missing_ok=True)
+        (folder / f"{APP_NAME}.lnk").unlink(missing_ok=True)
         return []
     return create_shortcuts(folders=[str(folder)], extra_args="--hidden")
 
 
 def startup_enabled():
-    return (Path(os.environ.get("APPDATA", "")) / "Microsoft/Windows/Start Menu/Programs/Startup/Warframe Coach.lnk").exists()
+    return any((shortcut_dirs()[2] / f"{name}.lnk").exists() for name in (APP_NAME, OLD_NAME))
 
 
 def create_shortcuts(folders=None, extra_args=""):
-    """Desktop and Start menu shortcuts called 'Warframe Coach' (no console window). Returns their paths."""
+    """Desktop and Start menu shortcuts with the app's name (no console window). Returns their paths."""
     target, args, workdir = _target()
     args = f"{args} {extra_args}".strip()
     # Every value travels in an environment variable, so no path (an apostrophe in a user name...) is ever parsed as code.
@@ -107,10 +133,10 @@ def create_shortcuts(folders=None, extra_args=""):
             "@([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))")
     ps = ("$ws = New-Object -ComObject WScript.Shell; "
           f"foreach ($d in {dirs}) {{ "
-          "$p = Join-Path $d 'Warframe Coach.lnk'; $s = $ws.CreateShortcut($p); $s.TargetPath = $env:WFC_TARGET; "
+          "$p = Join-Path $d ($env:WFC_NAME + '.lnk'); $s = $ws.CreateShortcut($p); $s.TargetPath = $env:WFC_TARGET; "
           "$s.Arguments = $env:WFC_ARGS; $s.WorkingDirectory = $env:WFC_DIR; $s.IconLocation = $env:WFC_ICON + ',0'; "
-          "$s.Description = 'Warframe Coach'; $s.Save(); Write-Output $p }")
-    env = dict(os.environ, WFC_TARGET=target, WFC_ARGS=args, WFC_DIR=workdir, WFC_ICON=str(CODE / "assets" / "coach.ico"),
+          "$s.Description = $env:WFC_NAME; $s.Save(); Write-Output $p }")
+    env = dict(os.environ, WFC_NAME=APP_NAME, WFC_TARGET=target, WFC_ARGS=args, WFC_DIR=workdir, WFC_ICON=str(CODE / "assets" / "coach.ico"),
                WFC_DIRS="|".join(folders or []))
     r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps], env=env,
                        capture_output=True, text=True, timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -199,7 +225,7 @@ def clear_old_profiles(home):
 
 def browser_tab(title):
     """Without Edge the coach opens as a tab in the player's browser: the window showing it, if that tab is the one
-    in front ("Warframe Coach - Google Chrome", "Warframe Coach — Mozilla Firefox")."""
+    in front ("The Tenno Collective - Google Chrome", "The Tenno Collective — Mozilla Firefox")."""
     found = []
 
     def cb(hwnd, _):
@@ -211,10 +237,12 @@ def browser_tab(title):
 
 
 def find_window(title):
+    """The coach's Edge window: a Chrome-class window with exactly this title (or one of these titles)."""
+    titles = (title,) if isinstance(title, str) else tuple(title)
     found = []
 
     def cb(hwnd, _):
-        if window_text(hwnd) == title:
+        if window_text(hwnd) in titles:
             cls = ctypes.create_unicode_buffer(64)
             user32.GetClassNameW(hwnd, cls, 64)
             if cls.value.startswith("Chrome_WidgetWin"):
@@ -474,7 +502,7 @@ class Windows:
         subprocess.Popen(args, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), close_fds=True)
 
     def open_main(self):
-        hwnd = find_window(MAIN_TITLE)
+        hwnd = find_window((MAIN_TITLE, OLD_NAME))
         if hwnd:
             self.main = hwnd
             return self.focus_main()
@@ -492,6 +520,7 @@ class Windows:
 
     def start(self, open_main=True):
         threading.Thread(target=clear_old_profiles, args=(store.HOME,), name="old-edge-folders", daemon=True).start()
+        rename_shortcuts()  # a few file checks: shortcuts from when it was called Warframe Coach
         if open_main:
             self.open_main()
         threading.Thread(target=self._loop, daemon=True).start()
@@ -660,7 +689,7 @@ class Windows:
             if n % 4 == 1:  # about 8 times a second: what's in front, and the coach window's trim
                 if not (self.main and user32.IsWindow(self.main)) and (
                         n % 32 == 1 or time.monotonic() - self._launched < 10):  # once a second; often just after opening
-                    self.main = find_window(MAIN_TITLE)
+                    self.main = find_window((MAIN_TITLE, OLD_NAME))
                 fg = user32.GetForegroundWindow()
                 active = bool(fg) and (fg == self.main or process_name(fg).startswith("warframe"))
                 self._sync_keys(active)

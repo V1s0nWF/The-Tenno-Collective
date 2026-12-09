@@ -1,16 +1,18 @@
-# Warframe Coach
+# The Tenno Collective
+
+*Formerly Warframe Coach: same app, new name.*
 
 **A free companion app for Warframe on Windows that always knows what you should do next.**
 
-[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.1.5_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.1.6_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
 
-**[Download Warframe Coach for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.1.5, 16 MB). This link always gives you the newest version.
+**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.1.6, 16 MB). This link always gives you the newest version.
 
-Warframe Coach sits in your tray and keeps one question answered: *what's the best thing to do right now?* It works
+The Tenno Collective sits in your tray and keeps one question answered: *what's the best thing to do right now?* It works
 out your next step from the live world state, your daily and weekly resets, your goals and what your game log says
 you've done. Then it shows that step on a small HUD over the game, with directions to the right node.
 
-**Not a cheat, in any way.** Warframe Coach is not a boosting, modding, AFK or exploit tool. It never changes the
+**Not a cheat, in any way.** The Tenno Collective is not a boosting, modding, AFK or exploit tool. It never changes the
 game or its files, never reads the game's memory or network traffic, never plays or farms for you, and can't get you
 anything you couldn't get by playing. It reads the log file Warframe writes on your PC and public websites, then
 tells you what to do next. You play every mission yourself.
@@ -22,7 +24,7 @@ Fan-made by V1s0n; not affiliated with or endorsed by Digital Extremes.
 1. **Download** the zip with the button above.
 2. **Unzip it:** right-click `WarframeCoach-windows.zip`, choose **Extract All…**, then **Extract**. Any folder is
    fine, for example Documents. Don't run it from inside the zip: it needs its folder.
-3. **Start it:** open the `Warframe Coach` folder and double-click **Warframe Coach.exe**.
+3. **Start it:** open the `The Tenno Collective` folder and double-click **The Tenno Collective.exe**.
 4. If Windows says **"Windows protected your PC"**, click **More info**, then **Run anyway**. Windows shows this for
    small apps from publishers it doesn't know yet; it only asks the first time.
 5. **The coach opens** with a short setup. On its last page, press **Add shortcuts** to put it on your Desktop and in
@@ -109,7 +111,7 @@ two scanners is a common false positive for packaged Python apps), or compare it
 Get-FileHash "$env:USERPROFILE\Downloads\WarframeCoach-windows.zip"
 ```
 
-For version 1.1.5 it should show `7D78A3B641C70A2A74FF01C90B1328BC84D913C18CF5A10D2C29BFA35059A1DC`.
+For version 1.1.6 it should show `66262F7934311A5FBC524195AE7D5D3AFE0DC1D0C6B3E276402BA0EAA6BA525E`.
 
 ## What's in this repository
 

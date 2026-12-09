@@ -1,10 +1,10 @@
-// Warframe Coach - the window and the in-game HUD (same page, ?hud=1).
+// The Tenno Collective - the window and the in-game HUD (same page, ?hud=1).
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const HUD = new URLSearchParams(location.search).has('hud');
 const APP = new URLSearchParams(location.search).has('app');  // the coach's own window, not a browser tab
-if (HUD) document.title = 'Warframe Coach HUD';
+if (HUD) document.title = 'The Tenno Collective HUD';
 
 const ICONS = {
   spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
@@ -882,7 +882,7 @@ VIEW_RENDER.settings = () => {
       ${sw('notify', S.st.settings.notify?.baro !== false, "Tell me when Baro Ki'Teer arrives", '', 'baro')}
       <p class="small dim">Version ${esc(S.st.app)}. Updates are signed by the publisher and checked file by file before they're used.</p>
     </div>
-    <div class="card reveal" style="--i:6"><h3>About and safety</h3><p class="small muted">Warframe Coach ${esc(S.st.app)}. It only reads the EE.log text file the game writes, plus public data: DE's world state (via warframestat.us), community item and drop-table data (WFCD) and warframe.market's public prices. It never reads game memory or network traffic and never changes game files. It presses keys for you only if you turn on the travel macro. DE's rule: third-party tools are used at your own risk.</p>
+    <div class="card reveal" style="--i:6"><h3>About and safety</h3><p class="small muted">The Tenno Collective ${esc(S.st.app)}. It only reads the EE.log text file the game writes, plus public data: DE's world state (via warframestat.us), community item and drop-table data (WFCD) and warframe.market's public prices. It never reads game memory or network traffic and never changes game files. It presses keys for you only if you turn on the travel macro. DE's rule: third-party tools are used at your own risk.</p>
       <p class="small dim">This product isn't affiliated with or endorsed by Digital Extremes. Warframe is a trademark of Digital Extremes Ltd.</p>
       <button class="small" data-act="quit">${icon('x')} Quit the coach</button></div>
   </div></div>`;
@@ -898,7 +898,7 @@ function updateText(u) {
 // ---------------- HUD ----------------
 function renderHud() {
   const st = S.st, h = st.settings.hud || {}, c = st.next.find(x => x.kind !== 'info') || st.next[0];
-  document.title = 'Warframe Coach HUD';
+  document.title = 'The Tenno Collective HUD';
   const daily = st.tasks.filter(t => (t.period === 'daily' || t.period === 'sortie') && !t.locked);
   const w = st.world || {};
   const timers = [['Daily', st.tasks.find(t => t.period === 'daily')?.resets], ['Weekly', st.tasks.find(t => t.period === 'weekly')?.resets], ['Sortie', w.sortie?.expiry],
@@ -906,7 +906,7 @@ function renderHud() {
   const panels = Object.values(S.hudPanels).filter(p => p.until > Date.now()).map(p => p.html).join('');
   const html = `<div class="hudbox">
     <div class="hudbar" id="hudgrip"><svg viewBox="0 0 64 64" class="logo"><path d="M32 4 58 20v24L32 60 6 44V20z"/><path class="core" d="M32 16 46 24v16l-14 8-14-8V24z"/></svg>
-      <span class="t">${h.location && st.log?.place ? esc(st.log.place) : 'Warframe Coach'}</span>
+      <span class="t">${h.location && st.log?.place ? esc(st.log.place) : 'The Tenno Collective'}</span>
       <button data-act="hud-open" title="Open the coach (${esc(key('panel'))})">${icon('ext')}</button></div>
     ${panels}
     ${h.next !== false && c ? `<div class="hudnext"><b>${esc(c.title)}</b><span>${esc(c.steps?.find(Boolean) || c.why || '')}</span></div>` : ''}
@@ -972,7 +972,7 @@ function showOnboarding() {
   const o = $('#overlay');
   const st = S.st, v = st.view, log = st.log || {};
   const steps = [
-    () => `<h2>Welcome to Warframe Coach</h2><p class="muted">It always tells you what to do next, based on your progress, your goals and today's world state.</p>
+    () => `<h2>Welcome to The Tenno Collective</h2><p class="muted">It always tells you what to do next, based on your progress, your goals and today's world state.</p>
       <div class="card flat small" style="margin-top:14px"><b>What it reads</b><ul class="muted"><li>Your game log (EE.log): name, quests the game checks, Mastery band, where you are, the relic reward screen.</li><li>Public data: world state, drop tables, warframe.market prices.</li></ul>
       <b>What it never does</b><ul class="muted"><li>Read game memory or network traffic, change game files, or play for you. It only presses keys if you switch on the travel macro in Settings.</li></ul><span class="dim">DE's rule: third-party tools are used at your own risk.</span></div>`,
     () => `<h2>Your progress</h2><p class="muted">${log.found ? `Found your log${log.name ? ` for <b>${esc(log.name)}</b>` : ''}.` : 'No game log yet: start Warframe once and the coach fills this in.'}
@@ -1198,7 +1198,7 @@ const ACT = {
   'win-close': () => api.post('/api/window', { action: 'close' }),
   'hud-open': () => api.post('/api/window', { action: 'show' }),
   route: () => api.post('/api/route').then(() => toast(`Directions are on the HUD (${key('route')} shows them in game).`, 'good', 3000)),
-  shortcuts: () => api.post('/api/window', { action: 'shortcuts' }).then(r => toast(r.paths?.length ? 'Added Warframe Coach to your Desktop and Start menu.' : (r.error || 'Done.'), r.paths?.length ? 'good' : 'info')).catch(e => toast(e.message, 'error')),
+  shortcuts: () => api.post('/api/window', { action: 'shortcuts' }).then(r => toast(r.paths?.length ? 'Added The Tenno Collective to your Desktop and Start menu.' : (r.error || 'Done.'), r.paths?.length ? 'good' : 'info')).catch(e => toast(e.message, 'error')),
   startup: el => { el.classList.toggle('on'); api.post('/api/window', { action: 'startup', value: el.dataset.value === '1' }).catch(e => toast(e.message, 'error')); },
   'update-check': () => api.post('/api/update', { action: 'check' }).then(() => toast('Checking for updates…', 'info', 2000)),
   'update-restart': () => api.post('/api/update', { action: 'restart' }),
@@ -1215,7 +1215,7 @@ const ACT = {
   'tour-end': () => endTour(),
   'upd-later': () => { closeOverlay(); toast('It installs by itself the next time the coach starts.', 'info', 3500); },
   reset: () => { if (confirm('Clear your ticks, goals, guide steps, Mastery Rank and unlock switches? Settings, builds and your price watchlist stay.')) player({ op: 'reset_all' }).then(() => toast('Progress cleared. The coach starts fresh from your game log.', 'good')); },
-  quit: () => { if (confirm('Quit Warframe Coach? The HUD closes too.')) api.post('/api/window', { action: 'quit' }); },
+  quit: () => { if (confirm('Quit The Tenno Collective? The HUD closes too.')) api.post('/api/window', { action: 'quit' }); },
   noop: () => { },
 };
 document.addEventListener('click', e => {

@@ -7,7 +7,7 @@ import threading
 from ctypes import wintypes as W
 from pathlib import Path
 
-from . import store
+from . import APP_NAME, store
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 shell32 = ctypes.WinDLL("shell32", use_last_error=True)
@@ -97,7 +97,7 @@ class Tray:
         nid.uCallbackMessage = CALLBACK
         nid.hIcon = self.icon
         hk = self.app.settings.get("hotkeys") or {}
-        nid.szTip = f"Warframe Coach ({hk.get('panel', 'F9')} coach, {hk.get('hud', 'F8')} HUD)"
+        nid.szTip = f"{APP_NAME} ({hk.get('panel', 'F9')} coach, {hk.get('hud', 'F8')} HUD)"
         shell32.Shell_NotifyIconW(NIM_ADD, ctypes.byref(nid))
 
     def _run(self):
@@ -109,7 +109,7 @@ class Tray:
             wc.hInstance = hinst
             wc.lpszClassName = "WarframeCoachTray"
             user32.RegisterClassExW(ctypes.byref(wc))
-            self.hwnd = user32.CreateWindowExW(0, "WarframeCoachTray", "Warframe Coach tray", 0, 0, 0, 0, 0, None, None, hinst, None)
+            self.hwnd = user32.CreateWindowExW(0, "WarframeCoachTray", f"{APP_NAME} tray", 0, 0, 0, 0, 0, None, None, hinst, None)
             self.icon = user32.LoadImageW(None, str(ICON), 1, 0, 0, 0x10 | 0x40) if ICON.exists() else None
             self._add()
             msg = W.MSG()
@@ -124,7 +124,7 @@ class Tray:
         hud_on = self.app.hud and not self.app.hud.hidden
         hk = self.app.settings.get("hotkeys") or {}
         for cid, text in ((1, f"Open the coach\t{hk.get('panel', 'F9')}"), (2, ("Hide" if hud_on else "Show") + f" the HUD\t{hk.get('hud', 'F8')}"),
-                          (5, "Move the HUD"), (0, None), (3, "Check for updates"), (0, None), (4, "Quit Warframe Coach")):
+                          (5, "Move the HUD"), (0, None), (3, "Check for updates"), (0, None), (4, f"Quit {APP_NAME}")):
             user32.AppendMenuW(menu, MF_SEPARATOR if text is None else MF_STRING, cid, text)
         pt = W.POINT()
         user32.GetCursorPos(ctypes.byref(pt))

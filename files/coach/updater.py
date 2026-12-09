@@ -17,7 +17,7 @@ import time
 import urllib.error
 from pathlib import Path
 
-from . import VERSION, ed25519, net, store
+from . import APP_NAME, VERSION, ed25519, net, store
 
 CODE = Path(os.environ.get("WARFRAME_COACH_CODE") or Path(__file__).resolve().parent.parent)
 ALLOWED = re.compile(r"^(wf_coach\.py|launcher\.py|update\.json|coach/[A-Za-z0-9_]+\.py|web/[A-Za-z0-9_.-]+\.(js|css|html|png|svg|ico)"
@@ -131,7 +131,7 @@ class Updater:
             self.app.toast(note, "good", True)
             tray = getattr(self.app, "tray", None)
             if tray:
-                tray.notify("Warframe Coach update ready", note)
+                tray.notify(f"{APP_NAME} update ready", note)
         except (OSError, ValueError, urllib.error.URLError) as e:
             self._set(state="error", error=str(e))
             store.log_error(f"update check failed: {e}")

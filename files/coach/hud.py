@@ -11,7 +11,7 @@ import time
 import tkinter as tk
 import tkinter.font as tkfont
 
-from . import store, winapp
+from . import APP_NAME, store, winapp
 
 THEMES = {"lotus": ("#4fd1c5", "#e6c27a"), "tau": ("#a78bfa", "#f0abfc"), "orokin": ("#e3b95b", "#f4ecd8"),
           "corpus": ("#43b8ff", "#b6f0ff"), "grineer": ("#f06b47", "#d9c27a"), "infested": ("#8be35a", "#d0a6ff"),
@@ -263,7 +263,7 @@ class Hud:
         r = 7 * k
         c.create_polygon(hx, y, hx + r, y + r * .5, hx + r, y + r * 1.5, hx, y + 2 * r, hx - r, y + r * 1.5, hx - r, y + r * .5,
                          outline=accent, fill="", width=max(1, int(1.6 * k)))
-        c.create_text(pad + int(22 * k), y + r, anchor="w", text=(m["place"] or "Warframe Coach").upper(), fill=DIM, font=self.f_small)
+        c.create_text(pad + int(22 * k), y + r, anchor="w", text=(m["place"] or APP_NAME).upper(), fill=DIM, font=self.f_small)
         if m["moving"]:
             c.create_text(w - pad, y + r, anchor="e", text="DRAG · RIGHT-CLICK TO FINISH", fill=accent, font=self.f_small)
         y += int(26 * k)

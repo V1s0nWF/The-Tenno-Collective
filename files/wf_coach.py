@@ -1,4 +1,4 @@
-"""Warframe Coach: run this to start the coach window and the in-game HUD.
+"""The Tenno Collective: run this to start the coach window and the in-game HUD.
 
     py -3 wf_coach.py              # coach window + HUD
     py -3 wf_coach.py --no-window  # server only; open http://127.0.0.1:43117 yourself
@@ -12,7 +12,7 @@ import threading
 import time
 import urllib.request
 
-from coach import VERSION, store
+from coach import APP_NAME, VERSION, store
 from coach.app import App
 from coach.server import serve
 
@@ -30,7 +30,7 @@ def tell_running_copy(port):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Warframe Coach")
+    ap = argparse.ArgumentParser(description=APP_NAME)
     ap.add_argument("--port", type=int, default=PORT)
     ap.add_argument("--no-window", action="store_true", help="only run the local server")
     ap.add_argument("--hidden", action="store_true", help="start in the tray without opening the coach window")
@@ -48,7 +48,7 @@ def main():
             if winapp.single_instance():
                 break
         else:
-            print("Warframe Coach is already running.")
+            print(f"{APP_NAME} is already running.")
             return
 
     app = App()
@@ -74,7 +74,7 @@ def main():
         app.tray.start()
     signal.signal(signal.SIGINT, lambda *_: app.stop())
     if sys.stdout:
-        print(f"Warframe Coach {VERSION} running at http://127.0.0.1:{args.port}  (F8 HUD, F9 coach, Ctrl+C to quit)")
+        print(f"{APP_NAME} {VERSION} running at http://127.0.0.1:{args.port}  (F8 HUD, F9 coach, Ctrl+C to quit)")
     try:
         while not app._stop.wait(0.5):
             pass
