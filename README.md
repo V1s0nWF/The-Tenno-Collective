@@ -10,6 +10,11 @@ Warframe Coach sits in your tray and keeps one question answered: *what's the be
 out your next step from the live world state, your daily and weekly resets, your goals and what your game log says
 you've done. Then it shows that step on a small HUD over the game, with directions to the right node.
 
+**Not a cheat, in any way.** Warframe Coach is not a boosting, modding, AFK or exploit tool. It never changes the
+game or its files, never reads the game's memory or network traffic, never plays or farms for you, and can't get you
+anything you couldn't get by playing. It reads the log file Warframe writes on your PC and public websites, then
+tells you what to do next. You play every mission yourself.
+
 Fan-made by V1s0n; not affiliated with or endorsed by Digital Extremes.
 
 ## Set it up in a minute
