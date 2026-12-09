@@ -63,6 +63,7 @@ class Updater:
         self.ch = channel()
         self.status = {"state": "off" if not self.enabled() else "idle", "current": VERSION}
         self._busy = threading.Lock()
+        self._last = -1e9  # when we last asked GitHub (monotonic)
 
     def enabled(self):
         return bool(self.ch.get("url") and self.ch.get("pubkey")) and not is_dev_checkout()
@@ -77,12 +78,17 @@ class Updater:
     def run(self):
         if not self.enabled():
             return
-        if self.app._stop.wait(30):
+        if self.app._stop.wait(5):  # right after start, then every 3 hours (and whenever the window opens)
             return
         while True:
             self.check()
             if self.app._stop.wait(3 * 3600):
                 return
+
+    def check_soon(self):
+        """The coach window just opened: look for a newer version unless we looked in the last 10 minutes."""
+        if self.enabled() and time.monotonic() - self._last > 600:
+            threading.Thread(target=self.check, daemon=True).start()
 
     def _set(self, **kw):
         self.status = {**self.status, **kw}
@@ -95,6 +101,7 @@ class Updater:
             return
         if not self._busy.acquire(blocking=False):
             return
+        self._last = time.monotonic()
         try:
             self._set(state="checking", error=None)
             base = self.ch["url"].rstrip("/") + "/"
@@ -120,7 +127,7 @@ class Updater:
             target = self._stage(base, m)
             (store.HOME / "app" / "current.json").write_text(json.dumps({"dir": target.name, "version": m["version"]}), "utf-8")
             self._set(state="ready", version=m["version"], notes=m.get("notes", []))
-            note = f"Update {m['version']} is ready: it applies the next time the coach starts."
+            note = f"Update {m['version']} is downloaded: open the coach and press Update now, or it applies next time."
             self.app.toast(note, "good", True)
             tray = getattr(self.app, "tray", None)
             if tray:

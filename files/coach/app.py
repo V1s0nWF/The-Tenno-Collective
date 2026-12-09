@@ -3,6 +3,7 @@ import copy
 import datetime as dt
 import json
 import queue
+import re
 import threading
 import time
 import uuid
@@ -25,18 +26,20 @@ DEFAULT_SETTINGS = {
     "theme": "lotus", "accent": None, "motion": "full", "density": "comfortable", "scale": 1.0, "glass": True,
     "particles": True, "images": True, "focus": "balanced", "session_minutes": 60, "avoid": [], "spoilers": False,
     "hud": {"enabled": True, "top": True, "opacity": 0.94, "next": True, "timers": True, "checklist": True,
-            "location": True, "rewards": True, "hover": True, "tips": True},
+            "location": True, "rewards": True, "hover": True, "tips": True, "keys": True},
+    "frameless": True,
+    "travel": {"enabled": False, "start": False},  # the macro: off until the player turns it on
     "hotkeys": {"hud": "F8", "panel": "F9", "route": "F7"},
     "platform": "pc", "crossplay": True, "read_log": True, "eelog_path": None,
     "notify": {"baro": True, "watch": True, "resets": True, "sound": False}, "clock24": True,
 }
 DEFAULT_PLAYER = {"mr": None, "quests": {}, "flags": {}, "standing": {}, "owned": {}, "goals": [], "done": {}, "ach": {},
                   "guide_progress": {}, "dismissed": {}, "watch": [], "relic": None, "onboarded": False,
-                  "seen_version": None}
+                  "seen_version": None, "next_id": None}
 SETTING_TYPES = {"theme": str, "accent": (str, type(None)), "motion": str, "density": str, "scale": (int, float),
                  "glass": bool, "particles": bool, "images": bool, "focus": str, "session_minutes": int, "avoid": list,
                  "spoilers": bool, "hud": dict, "hotkeys": dict, "platform": str, "crossplay": bool, "read_log": bool,
-                 "eelog_path": (str, type(None)), "notify": dict, "clock24": bool}
+                 "eelog_path": (str, type(None)), "notify": dict, "clock24": bool, "frameless": bool, "travel": dict}
 
 
 def _merge(defaults, saved):
@@ -69,6 +72,7 @@ class App:
         self.tray = None
         self.updater = None
         self.relaunch = None  # set by "Restart to update": the command wf_coach runs after shutting down
+        self.travel = None    # the travel macro, made on first use (Windows only)
         self._baro = None
         self.prices = {}    # slug -> (time, lowest price)
 
@@ -183,6 +187,9 @@ class App:
                     lines.append(f"Farm the relic at {farm['label']}, then open it in a Void Fissure.")
             elif src:
                 lines = [src["label"]]
+                # farm spots read "Zeugma (Phobos), Survival" or "Assur or Ophelia (Uranus)": the first we can find
+                spots = [s for s in self.game.sources(c["item"]) if s["kind"] == "farm"]
+                node = next((n for s in spots for n in [self._farm_node(s["label"])] if n), None)
         elif c.get("achievement"):
             a = next((a for a in self.achievement_list()["items"] if a["api"] == c["achievement"]), {})
             if a.get("node") and self.game.ready:
@@ -195,13 +202,48 @@ class App:
             lv = node.get("levels") or [None, None]
             lines = [f"Esc > Navigation > {node.get('planet')} > {node.get('name')}",
                      " · ".join(x for x in (node.get("type"), node.get("faction"), f"lv {lv[0]}-{lv[1]}" if lv[0] else "") if x)] + lines
-        return {"title": c["title"], "lines": [x for x in lines if x][:5]}
+        target = {"planet": node.get("planet"), "node": node.get("name"), "id": node.get("id")} if node else None
+        return {"title": c["title"], "lines": [x for x in lines if x][:5], "target": target}
+
+    def _chart_planets(self):
+        if not hasattr(self, "_planets"):
+            try:
+                chart = json.loads((engine.DB / "starchart.json").read_text("utf-8"))
+                self._planets = sorted(chart.get("planets") or {})
+            except (OSError, ValueError):
+                self._planets = []
+        return self._planets
+
+    def _farm_node(self, label):
+        m = re.match(r"^(.+?) \(([^)]+)\)", label or "")
+        if not m:
+            return None
+        for name in re.split(r",| or ", m.group(1)):
+            n = self.game.node(name.strip(), m.group(2).strip())
+            if n:
+                return n
+        return None
 
     def show_route(self):
         r = self.route()
         self.broadcast("route", r)
         if self.hud:
             self.hud.show()
+        tr = self.settings.get("travel") or {}
+        if tr.get("enabled") and r.get("target"):
+            if (self.log.snapshot().get("place") or "") != "Orbiter":
+                self.toast("The travel macro starts from your Orbiter: follow the HUD directions from here.", "info")
+                return r
+            res = self.travel_to(r["target"], start=bool(tr.get("start")))
+            self.toast(res["text"], "good" if res["ok"] else "info")
+        return r
+
+    def travel_to(self, target, start=False, skip_esc=False):
+        if self.travel is None:
+            from .travel import Travel
+            self.travel = Travel(self)
+        return self.travel.go(target.get("planet"), target.get("node"), target.get("id"), start=start, skip_esc=skip_esc,
+                              say=lambda text: self.toast(text, "info"))
 
     # ---------- log events ----------
     def on_log(self, kind, data):
@@ -212,9 +254,12 @@ class App:
                 if self.hud:
                     self.hud.show()
             threading.Thread(target=rewards, daemon=True).start()
-        elif kind == "hover" and self.settings["hud"].get("hover", True):
+        elif kind == "hover":
             st = self.log.snapshot().get("hover") or {}
-            self.broadcast("hover", self.node_report(st.get("id"), st.get("name")))
+            if self.travel:
+                self.travel.on_hover(st.get("id"), st.get("at") or 0)
+            if self.settings["hud"].get("hover", True):
+                self.broadcast("hover", self.node_report(st.get("id"), st.get("name")))
         if kind in ("login", "quest", "mr", "starxp", "level", "loaded", "restart", "rewards", "end", "arcanes"):
             self.changed("log")
 
@@ -253,6 +298,8 @@ class App:
             "update": dict(self.updater.status, off=self.updater.why_off()) if self.updater else {"state": "off"},
             "startup": _startup_enabled(),
             "hotkeysTaken": sorted(getattr(self.window, "taken", ())),
+            "lastHotkey": getattr(self.window, "last_key", None),
+            "travel": {"planets": self._chart_planets(), "last": getattr(self.travel, "last", None)},
             "goalLabels": {g["id"]: (next((x["title"] for x in self.db["guides"]["guides"] if x["id"] == g.get("guide")), None)
                                      or (f'Achievement: {achs[g["achievement"]]["name"]}' if g.get("achievement") in achs else None)
                                      or g.get("item") or "Goal") for g in player.get("goals") or []},
@@ -382,10 +429,11 @@ class App:
                     goal["item"] = str(op["item"])[:120]
                 else:
                     return {"error": "Nothing to add."}
-                if any(g.get("guide") == goal.get("guide") and g.get("item") == goal.get("item")
-                       and g.get("achievement") == goal.get("achievement") for g in p["goals"]):
-                    return {"ok": True}
-                p["goals"].append(goal)
+                same = next((g for g in p["goals"] if g.get("guide") == goal.get("guide") and g.get("item") == goal.get("item")
+                             and g.get("achievement") == goal.get("achievement")), None)
+                if not same:
+                    p["goals"].append(goal)
+                p["next_id"] = f"goal:{(same or goal)['id']}"  # a goal you just chose becomes your next step
             elif kind == "ach":
                 api = str(op.get("id"))[:40]
                 if op.get("value"):
@@ -413,7 +461,11 @@ class App:
                     steps.remove(idx)
             elif kind == "guide_reset":
                 p["guide_progress"].pop(str(op.get("guide")), None)
+            elif kind == "next":  # "make this my next step": the HUD and F7 follow it too
+                p["next_id"] = str(op["id"])[:200] if op.get("id") else None
             elif kind == "dismiss":
+                if p.get("next_id") == op.get("id"):
+                    p["next_id"] = None
                 hours = op.get("hours")
                 p["dismissed"][str(op.get("id"))[:200]] = ("forever" if hours is None else
                                                            iso(now + dt.timedelta(hours=max(0.0, min(8760.0, float(hours))))))

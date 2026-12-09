@@ -18,20 +18,20 @@ from . import store
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+gdi32 = ctypes.WinDLL("gdi32", use_last_error=True)
 
 LONG_PTR = ctypes.c_ssize_t
 GWL_STYLE, GWL_EXSTYLE = -16, -20
-WS_CAPTION, WS_THICKFRAME, WS_SYSMENU = 0x00C00000, 0x00040000, 0x00080000
-WS_MINIMIZEBOX, WS_MAXIMIZEBOX = 0x00020000, 0x00010000
 WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_APPWINDOW = 0x80, 0x8, 0x40000
 WS_EX_LAYERED, WS_EX_TRANSPARENT, WS_EX_NOACTIVATE = 0x80000, 0x20, 0x08000000
 HWND_TOPMOST, HWND_NOTOPMOST = W.HWND(-1), W.HWND(-2)
-SWP_NOSIZE, SWP_NOMOVE, SWP_NOACTIVATE, SWP_FRAMECHANGED, SWP_SHOWWINDOW = 0x1, 0x2, 0x10, 0x20, 0x40
-SW_HIDE, SW_SHOWNOACTIVATE, SW_RESTORE, SW_MINIMIZE = 0, 4, 9, 6
+SWP_NOSIZE, SWP_NOMOVE, SWP_NOZORDER, SWP_NOACTIVATE = 0x1, 0x2, 0x4, 0x10
+SW_HIDE, SW_SHOW, SW_RESTORE = 0, 5, 9
 WM_HOTKEY, WM_CLOSE = 0x0312, 0x0010
 MOD_NOREPEAT = 0x4000
-LWA_ALPHA = 0x2
 VK = {f"F{i}": 0x6F + i for i in range(1, 13)}
+MODIFIERS = (0x10, 0x11, 0x12, 0x5B, 0x5C)  # Shift, Ctrl, Alt, Windows keys: Alt+F9 isn't our F9
+RENDER_CLASS = "Chrome_RenderWidgetHostHWND"  # the child window that holds the page inside an Edge window
 
 user32.GetWindowLongPtrW.restype = LONG_PTR
 user32.GetWindowLongPtrW.argtypes = [W.HWND, ctypes.c_int]
@@ -54,9 +54,20 @@ user32.PeekMessageW.argtypes = [ctypes.POINTER(W.MSG), W.HWND, W.UINT, W.UINT, W
 user32.SetLayeredWindowAttributes.argtypes = [W.HWND, W.COLORREF, ctypes.c_ubyte, W.DWORD]
 user32.IsIconic.argtypes = [W.HWND]
 user32.GetCursorPos.argtypes = [ctypes.POINTER(W.POINT)]
+user32.SetWindowRgn.argtypes = [W.HWND, W.HRGN, W.BOOL]
+user32.GetWindowRgn.argtypes = [W.HWND, W.HRGN]
+user32.GetAsyncKeyState.argtypes = [ctypes.c_int]
+user32.GetAsyncKeyState.restype = ctypes.c_short
+user32.AttachThreadInput.argtypes = [W.DWORD, W.DWORD, W.BOOL]
+user32.BringWindowToTop.argtypes = [W.HWND]
+gdi32.CreateRectRgn.argtypes = [ctypes.c_int] * 4
+gdi32.CreateRectRgn.restype = W.HRGN
+gdi32.GetRgnBox.argtypes = [W.HRGN, ctypes.POINTER(W.RECT)]
+gdi32.DeleteObject.argtypes = [W.HGDIOBJ]
 kernel32.OpenProcess.restype = W.HANDLE
 kernel32.QueryFullProcessImageNameW.argtypes = [W.HANDLE, W.DWORD, W.LPWSTR, ctypes.POINTER(W.DWORD)]
 kernel32.CloseHandle.argtypes = [W.HANDLE]
+kernel32.GetCurrentThreadId.restype = W.DWORD
 EnumWindowsProc = ctypes.WINFUNCTYPE(W.BOOL, W.HWND, W.LPARAM)
 
 MAIN_TITLE, HUD_TITLE = "Warframe Coach", "Warframe Coach HUD"
@@ -205,6 +216,86 @@ def rect(hwnd):
     return r.left, r.top, r.right - r.left, r.bottom - r.top
 
 
+def cursor():
+    pt = W.POINT()
+    return (pt.x, pt.y) if user32.GetCursorPos(ctypes.byref(pt)) else None
+
+
+def dpi(hwnd):
+    try:
+        return user32.GetDpiForWindow(hwnd) or 96
+    except AttributeError:  # before Windows 10
+        return 96
+
+
+def content_box(hwnd):
+    """Where the page sits inside an Edge window, in window coordinates (l, t, r, b), or None before it exists.
+
+    Edge paints its title bar itself, above the page, so trimming the window to this box hides the title bar
+    and Windows' border while the page stays untouched."""
+    wl, wt, _, _ = rect(hwnd)
+    found = []
+
+    def cb(child, _):
+        cls = ctypes.create_unicode_buffer(64)
+        user32.GetClassNameW(child, cls, 64)
+        if cls.value == RENDER_CLASS and user32.IsWindowVisible(child):
+            found.append(rect(child))
+        return True
+    user32.EnumChildWindows(hwnd, EnumWindowsProc(cb), 0)
+    if not found:
+        return None
+    cl, ct, cw, ch = max(found, key=lambda r: r[2] * r[3])
+    return cl - wl, ct - wt, cl - wl + cw, ct - wt + ch
+
+
+def region_box(hwnd):
+    """The part of the window Windows shows, as (l, t, r, b), or None when it shows all of it."""
+    rgn = gdi32.CreateRectRgn(0, 0, 0, 0)
+    try:
+        if not user32.GetWindowRgn(hwnd, rgn):  # ERROR: the window has no region
+            return None
+        r = W.RECT()
+        gdi32.GetRgnBox(rgn, ctypes.byref(r))
+        return r.left, r.top, r.right, r.bottom
+    finally:
+        gdi32.DeleteObject(rgn)
+
+
+def set_region(hwnd, box):
+    """Show only `box` of the window; None shows all of it again. Windows owns the region once it's set."""
+    rgn = gdi32.CreateRectRgn(*box) if box else None
+    if not user32.SetWindowRgn(hwnd, rgn, True) and rgn:
+        gdi32.DeleteObject(rgn)
+
+
+def bring_to_front(hwnd, keep_top=False):
+    """Show the window above a borderless game and give it the keyboard.
+
+    Windows often refuses to let one program pull its window over the app in front: lifting it to the top of
+    the stack makes it visible regardless, and briefly sharing the front window's input queue (no keys or
+    clicks are sent) lets it take the keyboard."""
+    if user32.IsIconic(hwnd):
+        user32.ShowWindow(hwnd, SW_RESTORE)
+    elif not user32.IsWindowVisible(hwnd):
+        user32.ShowWindow(hwnd, SW_SHOW)
+    flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE
+    user32.SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, flags)
+    if not keep_top:
+        user32.SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, flags)  # still above the game, just not pinned
+    if user32.SetForegroundWindow(hwnd):
+        return True
+    front = user32.GetWindowThreadProcessId(user32.GetForegroundWindow(), None)
+    me = kernel32.GetCurrentThreadId()
+    if front and front != me and user32.AttachThreadInput(me, front, True):
+        try:
+            user32.BringWindowToTop(hwnd)
+            return bool(user32.SetForegroundWindow(hwnd))
+        finally:
+            user32.AttachThreadInput(me, front, False)
+    return False
+
+
 class Win32:
     """The few window calls the HUD needs (same approach as the PoE2 coach's overlay)."""
 
@@ -240,7 +331,7 @@ class Win32:
 
 
 class Windows:
-    """Opens and manages the coach window; F8 toggles the HUD, F9 the coach."""
+    """Opens and manages the borderless coach window; F9 shows/hides it, F8 toggles the HUD, F7 shows directions."""
 
     def __init__(self, app, port):
         self.app = app
@@ -248,10 +339,16 @@ class Windows:
         self.edge = find_edge()
         self.profile = str(store.HOME / "edge-profile")
         self.main = None
+        self.pinned = False   # "On top" in the coach's side bar
         self._stop = threading.Event()
         self._keys = {}
-        self._failed = {}    # hotkey id -> (key, when we last tried it)
-        self.taken = set()   # keys another program holds: Settings says so
+        self._failed = {}     # hotkey id -> (key, when we last tried it)
+        self.taken = set()    # keys another program holds: Settings says so
+        self._fired = {}      # hotkey id -> when it last fired (one press can arrive both ways)
+        self._held = set()    # hotkey ids whose key is down right now
+        self._down = lambda vk: user32.GetAsyncKeyState(vk) & 0x8000
+        self.last_key = None  # the last hotkey and how it arrived, for troubleshooting (/api/state)
+        self._launched = 0.0
 
     def _launch(self, path, size, pos=None):
         url = f"http://127.0.0.1:{self.port}{path}"
@@ -269,7 +366,14 @@ class Windows:
         if hwnd:
             self.main = hwnd
             return self.focus_main()
-        self._launch("/", (1360, 880))
+        self._launched = time.monotonic()  # the loop looks for the new window often, to trim it quickly
+        self._launch("/?app=1", (1360, 880))  # ?app=1: the page shows its own move/hide/close controls
+        self._check_updates()
+
+    def _check_updates(self):
+        """Opening the coach looks for a newer version (at most every 10 minutes)."""
+        if getattr(self.app, "updater", None):
+            self.app.updater.check_soon()
 
     def start(self, open_main=True):
         if open_main:
@@ -278,6 +382,7 @@ class Windows:
 
     def apply_settings(self, settings):
         self._register_keys(settings.get("hotkeys", {}))
+        self._frame(force=True)
 
     def command(self, action, body):
         if action == "show":
@@ -289,9 +394,15 @@ class Windows:
         elif action == "hud-window":  # the same HUD as a normal window, e.g. for a second monitor
             self._launch("/?hud=1", (400, 320))
         elif action == "top" and self.main and user32.IsWindow(self.main):
-            on = bool(body.get("value"))
-            user32.SetWindowPos(self.main, HWND_TOPMOST if on else HWND_NOTOPMOST, 0, 0, 0, 0,
+            self.pinned = bool(body.get("value"))
+            user32.SetWindowPos(self.main, HWND_TOPMOST if self.pinned else HWND_NOTOPMOST, 0, 0, 0, 0,
                                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE)
+        elif action == "drag":  # the page's top bar or corner was pressed: follow the mouse until it's released
+            threading.Thread(target=self._drag, args=(body.get("mode") == "resize",), daemon=True).start()
+        elif action == "hide" and self.main and user32.IsWindow(self.main):
+            user32.ShowWindow(self.main, SW_HIDE)
+        elif action == "close":
+            self.close_all()
         elif action == "route":
             self.app.show_route()
         elif action == "shortcuts":
@@ -313,15 +424,50 @@ class Windows:
         if not self.main or not user32.IsWindow(self.main):
             self.main = None
             return self.open_main()
-        if user32.IsIconic(self.main):
-            user32.ShowWindow(self.main, SW_RESTORE)
-        user32.SetForegroundWindow(self.main)
+        bring_to_front(self.main, self.pinned)
+        self._frame(force=True)
+        self._check_updates()
 
     def toggle_main(self):
-        if self.main and user32.IsWindow(self.main) and user32.GetForegroundWindow() == self.main:
-            user32.ShowWindow(self.main, SW_MINIMIZE)
+        h = self.main
+        if h and user32.IsWindow(h) and user32.IsWindowVisible(h) and user32.GetForegroundWindow() == h:
+            user32.ShowWindow(h, SW_HIDE)  # hidden, not minimized: it comes back without its frame flashing
         else:
             self.focus_main()
+
+    def _frame(self, force=False):
+        """Borderless: trim the Edge window to the page. Edge clears the trim when the window changes size, so
+        the loop checks it a few times a second."""
+        h = self.main
+        if not (h and user32.IsWindow(h)) or user32.IsIconic(h):
+            return
+        if self.app.settings.get("frameless", True):
+            want = content_box(h)
+            if want and (force or region_box(h) != want):
+                set_region(h, want)
+        elif force:
+            set_region(h, None)
+
+    def _drag(self, resize):
+        """Move (or resize) the borderless window while the mouse button stays down."""
+        h, start = self.main, cursor()
+        if not (h and start and user32.IsWindow(h)):
+            return
+        button = 0x02 if user32.GetSystemMetrics(23) else 0x01  # the physical left button, even if swapped
+        x, y, w, hh = rect(h)
+        least = dpi(h) / 96
+        t0 = time.monotonic()
+        while self._down(button) and time.monotonic() - t0 < 120:
+            now = cursor() or start
+            dx, dy = now[0] - start[0], now[1] - start[1]
+            if resize:
+                user32.SetWindowPos(h, None, 0, 0, max(int(760 * least), w + dx), max(int(520 * least), hh + dy),
+                                    SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE)
+                self._frame()
+            else:
+                user32.SetWindowPos(h, None, x + dx, y + dy, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE)
+            time.sleep(0.008)
+        self._frame(force=True)
 
     def close_all(self):
         if self.main and user32.IsWindow(self.main):
@@ -358,25 +504,50 @@ class Windows:
                     store.log_error(f"Hotkey {key} is taken by another program; pick another in Settings.")
                     self.app.changed("hotkeys")
 
+    def _fire(self, hid, via):
+        now = time.monotonic()
+        if now - self._fired.get(hid, 0) < 0.35:
+            return  # the same press, seen both as a Windows hotkey and by the key check
+        self._fired[hid] = now
+        self.last_key = {"key": getattr(self, "_wanted", {}).get(hid), "via": via, "at": time.time()}
+        if hid == 1 and getattr(self.app, "hud", None):
+            self.app.hud.toggle()
+        elif hid == 2:
+            self.toggle_main()
+        elif hid == 3:
+            threading.Thread(target=self.app.show_route, daemon=True).start()
+
+    def _poll_keys(self):
+        """Some games keep Windows hotkeys from firing while they're in front, so the keys' up/down state is read
+        too. This only reads; nothing is ever sent to the game."""
+        mods = any(self._down(vk) for vk in MODIFIERS)
+        for hid, key in getattr(self, "_wanted", {}).items():
+            down = key in VK and bool(self._down(VK[key]))
+            if down and hid not in self._held and not mods:
+                self._fire(hid, "key check")
+            (self._held.add if down else self._held.discard)(hid)
+
     def _loop(self):
-        """Own thread: tracks the coach window and handles the hotkeys."""
+        """Own thread: tracks the coach window, keeps it borderless and handles the hotkeys."""
         self._register_keys(self.app.settings.get("hotkeys", {}))
         msg = W.MSG()
-        n = 0
+        n, active = 0, False
         while not self._stop.is_set() and not self.app._stop.is_set():
             n += 1
-            if not (self.main and user32.IsWindow(self.main)) and n % 8 == 1:  # look for it about once a second
-                self.main = find_window(MAIN_TITLE)
-            fg = user32.GetForegroundWindow()
-            active = bool(fg) and (fg == self.main or process_name(fg).startswith("warframe"))
-            self._sync_keys(active)
+            if n % 4 == 1:  # about 8 times a second: what's in front, and the coach window's trim
+                if not (self.main and user32.IsWindow(self.main)) and (
+                        n % 32 == 1 or time.monotonic() - self._launched < 10):  # once a second; often just after opening
+                    self.main = find_window(MAIN_TITLE)
+                fg = user32.GetForegroundWindow()
+                active = bool(fg) and (fg == self.main or process_name(fg).startswith("warframe"))
+                self._sync_keys(active)
+                self._frame()
             while user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 1):
                 if msg.message == WM_HOTKEY:
-                    if msg.wParam == 1 and getattr(self.app, "hud", None):
-                        self.app.hud.toggle()
-                    elif msg.wParam == 2:
-                        self.toggle_main()
-                    elif msg.wParam == 3:
-                        threading.Thread(target=self.app.show_route, daemon=True).start()
-            time.sleep(0.12)
+                    self._fire(msg.wParam, "hotkey")
+            if active:
+                self._poll_keys()
+            else:
+                self._held.clear()
+            time.sleep(0.03)
         self._sync_keys(False)

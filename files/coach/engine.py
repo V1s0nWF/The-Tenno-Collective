@@ -343,7 +343,10 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
              "steps": [e["from"]], "item": e["name"] if e.get("kind") is None else None, "minutes": 20,
              "focus": ["power"], "value": 4})
 
-    cards.sort(key=lambda c: -c["score"])
+    # Your own choices come first: the step you picked, then your pinned goals, then the coach's ranking.
+    chosen = player.get("next_id")
+    pinned = {f"goal:{g['id']}" for g in player.get("goals") or [] if g.get("pinned")}
+    cards.sort(key=lambda c: (c["id"] != chosen, c["id"] not in pinned, -c["score"]))
     return cards
 
 

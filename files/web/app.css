@@ -85,6 +85,15 @@ kbd { font: 600 .7rem/1 var(--font); padding: 4px 6px; border-radius: 6px; borde
 .chip.live::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 0 var(--good); animation: live 2s infinite; }
 .chip.live span { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
 @keyframes live { 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+/* borderless window: the page draws its own hide/close buttons and resize corner */
+#winctl { display: flex; gap: 2px; margin-left: 4px; }
+#winctl button { padding: 7px; border-radius: 8px; color: var(--fg3); }
+#winctl button:hover { color: var(--fg); }
+#winctl button.close:hover { background: color-mix(in srgb, var(--bad) 24%, transparent); }
+body.frameless #top, body.frameless .brand { user-select: none; }
+#grip { position: fixed; right: 0; bottom: 0; z-index: 70; width: 18px; height: 18px; cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 52%, color-mix(in srgb, var(--fg) 28%, transparent) 52% 60%, transparent 60% 70%,
+    color-mix(in srgb, var(--fg) 28%, transparent) 70% 78%, transparent 78%); }
 #banner { margin: 12px 26px 0; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--warn) 14%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); font-size: .88rem; }
 #view { flex: 1; overflow: auto; padding: 24px 26px 60px; outline: none; scroll-behavior: smooth; }
 
@@ -300,7 +309,17 @@ table.orders .price { font: 700 1rem/1 var(--head); color: var(--accent2); font-
 .palette .res .k { margin-left: auto; }
 .palette .res.sel { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .palette .sec { padding: 10px 12px 4px; }
-.onb { padding: 26px 28px; overflow: auto; }
+.onb, .upd { padding: 26px 28px; overflow: auto; }
+.upd .foot { display: flex; justify-content: space-between; margin-top: 22px; }
+.upd h2 { display: flex; align-items: center; gap: 10px; }
+/* quick tour: a spotlight on one part of the page and a bubble that explains it */
+#tour { position: fixed; inset: 0; z-index: 80; }
+#tour .spot { position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0,0,0,.62); outline: 2px solid var(--accent); transition: all .4s var(--ease); pointer-events: none; }
+#tour .spot.none { left: 50%; top: 50%; width: 0; height: 0; outline: 0; }
+#tour .bubble { position: fixed; width: min(360px, 90vw); padding: 18px 20px; border-radius: 14px; background: var(--panel-solid); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); box-shadow: 0 24px 60px rgba(0,0,0,.6); animation: rise .35s var(--spring); }
+#tour .bubble h3 { margin: 6px 0 6px; }
+#tour .bubble p { margin: 0; color: var(--fg2); font-size: .92rem; }
+#tour .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
 .onb .dots { display: flex; gap: 6px; margin-bottom: 18px; }
 .onb .dots i { width: 22px; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--fg) 15%, transparent); transition: background .4s, width .4s var(--spring); }
 .onb .dots i.on { background: var(--accent); width: 36px; }
@@ -338,6 +357,7 @@ body.hud #hud { display: block; }
 .hudnext span { display: block; font-size: .8rem; color: var(--fg2); margin-top: 3px; }
 .hudtimers { display: flex; gap: 6px; flex-wrap: wrap; }
 .hudtimers .chip { padding: 4px 8px; font-size: .72rem; }
+.hudkeys { font-size: .72rem; color: var(--fg3); }
 .hudpanel { padding: 9px 10px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 9%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); font-size: .8rem; animation: rise .4s var(--spring); }
 .hudpanel h4 { margin-bottom: 6px; }
 .hudpanel .r { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }

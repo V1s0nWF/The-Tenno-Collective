@@ -3,6 +3,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const HUD = new URLSearchParams(location.search).has('hud');
+const APP = new URLSearchParams(location.search).has('app');  // the coach's own window, not a browser tab
 if (HUD) document.title = 'Warframe Coach HUD';
 
 const ICONS = {
@@ -19,7 +20,7 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   pin: '<path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"/>',
   hud: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M14 8h4M14 11h3M7 20h10"/>',
-  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>', min: '<path d="M6 12h12"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
   ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   quest: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
@@ -146,6 +147,10 @@ function applySettings() {
   document.documentElement.style.setProperty('--scale', st.scale || 1);
   if (st.accent) b.style.setProperty('--accent', st.accent); else b.style.removeProperty('--accent');
   b.style.setProperty('--hud-op', st.hud?.opacity ?? .94);
+  const frameless = APP && st.frameless !== false;  // no Windows title bar: the page moves, hides and closes it
+  b.classList.toggle('frameless', frameless);
+  $('#winctl').hidden = $('#grip').hidden = !frameless;
+  $('[data-act="win-hide"]').title = `Hide (${key('panel')} brings it back)`;
 }
 
 // ---------------- navigation ----------------
@@ -212,6 +217,8 @@ function render(nav = false) {
   const onb = $('#overlay .onb');
   if (onb && S.onbDraw && !onb.contains(document.activeElement)) S.onbDraw();
   if (!S.st.player.onboarded && !onb && !S.skipOnb) showOnboarding();
+  const u = S.st.update;  // a downloaded, signature-checked update waits for your OK
+  if (u?.state === 'ready' && S.updAsked !== u.version && $('#overlay').hidden && S.st.player.onboarded) showUpdatePrompt(u);
 }
 
 const tags = (arr) => arr.filter(Boolean).join('');
@@ -276,7 +283,7 @@ VIEW_RENDER.coach = () => {
     return `<div class="row between" style="padding:6px 0"><span class="row" style="min-width:0">${icon(g.pinned ? 'star' : 'goal')}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(label)}</span></span>
       ${pct != null ? `<span class="tiny dim">${pct}%</span>` : ''}<button class="icon ghost small" data-act="goal-remove" data-id="${g.id}" title="Remove goal">${icon('x')}</button></div>`;
   }).join('') || '<div class="dim small">No goals yet. Open a guide or search an item and press “Add goal”.</div>';
-  const wn = st.whatsNew.length ? `<div class="card reveal" style="--i:0;margin-bottom:var(--gap)"><div class="row between"><h3>${icon('spark')} What’s new in ${esc(st.app)}</h3><button class="small" data-act="seen">Got it</button></div><ul class="small muted">${st.whatsNew.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+  const wn = st.whatsNew.length ? `<div class="card reveal" style="--i:0;margin-bottom:var(--gap)"><div class="row between"><h3>${icon('spark')} What’s new in ${esc(st.app)}</h3><span class="row"><button class="small ghost" data-act="tour">${icon('play')} Take the tour</button><button class="small" data-act="seen">Got it</button></span></div><ul class="small muted">${st.whatsNew.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
   return `${wn}
   <div class="hello reveal" style="--i:0">
     <div><div class="eyebrow">${log.found ? 'Reading your game log' : st.settings.read_log === false ? 'Game log reading is off (Settings)' : 'Game log not found yet: start Warframe once'}</div><h1>Welcome back, <span>${name}</span></h1></div>
@@ -642,10 +649,18 @@ VIEW_RENDER.settings = () => {
       <div class="setting"><div><div>Background</div><div class="d">${Math.round((h.opacity ?? .94) * 100)}% solid</div></div><input type="range" min="0.3" max="1" step="0.02" value="${h.opacity ?? .94}" data-act="hudop" style="width:180px"></div>
       ${sw('hud', h.next, 'Next step', '', 'next')}${sw('hud', h.timers, 'Timers', '', 'timers')}${sw('hud', h.checklist, 'Daily checklist count', '', 'checklist')}
       ${sw('hud', h.tips !== false, 'Why it matters (tip line)', '', 'tips')}${sw('hud', h.location, 'Where you are', '', 'location')}${sw('hud', h.rewards, 'Relic prices on the reward screen', '', 'rewards')}${sw('hud', h.hover, 'Node info when you hover the star chart', '', 'hover')}
+      ${sw('hud', h.keys !== false, 'Hotkey reminder', 'A line at the bottom of the HUD with your keys.', 'keys')}
       <div class="setting"><div><div>Hotkeys</div><div class="d">Work only while Warframe or the coach is in front. Picking a key another action uses swaps the two.</div></div><span class="row small">HUD ${segSet('hotkeys', key('hud'), fkeys, 'hud')}</span></div>
       <div class="setting"><div></div><span class="row small">Coach ${segSet('hotkeys', key('panel'), fkeys, 'panel')}</span></div>
       <div class="setting"><div></div><span class="row small">Where to go ${segSet('hotkeys', key('route'), fkeys, 'route')}</span></div>
-      ${(S.st.hotkeysTaken || []).filter(k => Object.values(s.hotkeys || {}).includes(k)).map(k => `<div class="nodechip warnchip">${icon('bell')} ${esc(k)} is taken by another program (an overlay or recorder?), so it does nothing. Pick another key above.</div>`).join('')}
+      ${(S.st.hotkeysTaken || []).filter(k => Object.values(s.hotkeys || {}).includes(k)).map(k => `<div class="nodechip warnchip">${icon('bell')} ${esc(k)} is also used by another program (an overlay or recorder?), so pressing it may do two things. Pick another key above.</div>`).join('')}
+    </div>
+    <div class="card reveal" style="--i:4"><h3>${icon('route')} Travel macro</h3>
+      <div class="nodechip warnchip">${icon('bell')} This one presses keys and moves the mouse in the game for you. DE's rules forbid automation that interacts with the game "in any way", so it's off unless you turn it on, and any risk to your account is yours.</div>
+      ${sw('travel', s.travel?.enabled, `Take me there with ${esc(key('route'))}`, 'From your Orbiter: opens Navigation, zooms out and waits on the right planet. You click the planet; it puts you on the node. Move away to stop it.', 'enabled')}
+      ${sw('travel', s.travel?.start, 'Also start the mission', 'After your planet click it clicks the node too; the game gives you a few seconds to cancel.', 'start')}
+      <div class="setting"><div><div>Star chart mapped</div><div class="d">${esc((S.st.travel?.planets || []).join(', ') || 'none yet')}. Other planets get directions on the HUD instead.</div></div><button class="small" data-act="travel-test" title="Opens Navigation now and goes to your next step's node">${icon('play')} Try it</button></div>
+      ${S.st.travel?.last ? `<div class="tiny dim">Last run: ${esc(S.st.travel.last.name)} (${esc(S.st.travel.last.planet)}) ready in ${S.st.travel.last.seconds}s (not counting your click)${S.st.travel.last.result ? ` · ${S.st.travel.last.result === 'ok' ? 'landed on the right node' : esc(S.st.travel.last.result)}` : ''}</div>` : ''}
     </div>
     <div class="card reveal" style="--i:4"><h3>Market and data</h3>
       <div class="setting"><div><div>Platform</div></div>${segSet('platform', s.platform, [['pc', 'PC'], ['ps4', 'PlayStation'], ['xbox', 'Xbox'], ['switch', 'Switch'], ['mobile', 'Mobile']])}</div>
@@ -655,6 +670,7 @@ VIEW_RENDER.settings = () => {
       <div class="setting"><div><div>Game data</div><div class="d">${S.st.game.updated ? `Updated ${new Date(S.st.game.updated * 1000).toLocaleString()}` : 'Loading…'}</div></div><button class="small" data-act="refresh" data-what="game">${icon('refresh')} Refresh now</button></div>
       <div class="setting"><div><div>Hidden suggestions</div><div class="d">Bring back everything you snoozed or hid.</div></div><button class="small" data-act="undismiss">Show again</button></div>
       <div class="setting"><div><div>Run setup again</div></div><button class="small" data-act="onboarding">Open setup</button></div>
+      <div class="setting"><div><div>Quick tour</div><div class="d">One minute around every page, the HUD and the hotkeys.</div></div><button class="small" data-act="tour">${icon('play')} Take the tour</button></div>
       <div class="setting"><div><div>Reset my progress</div><div class="d">Clears ticks, goals, guide steps, your Mastery Rank and unlock switches. Settings and your price watchlist stay.</div></div><button class="small" data-act="reset">Reset…</button></div>
     </div>
     <div class="card reveal" style="--i:5"><h3>App and updates</h3>
@@ -662,10 +678,11 @@ VIEW_RENDER.settings = () => {
       <div class="setting"><div><div>Start with Windows</div><div class="d">Waits quietly in the tray; ${key('panel')} or the tray icon opens it.</div></div><button class="switch ${S.st.startup ? 'on' : ''}" data-act="startup" data-value="${S.st.startup ? 0 : 1}" aria-label="Start with Windows"></button></div>
       <div class="setting"><div><div>Updates</div><div class="d">${esc(updateText(S.st.update))}</div></div>
         <span class="row">${S.st.update?.state === 'ready' ? `<button class="small primary" data-act="update-restart">${icon('refresh')} Restart to update</button>` : ''}${S.st.update?.off ? '' : `<button class="small" data-act="update-check">${icon('refresh')} Check now</button>`}</span></div>
+      ${sw('frameless', s.frameless !== false, 'Borderless window', 'No Windows title bar or border. Drag the top bar to move it and the bottom-right corner to resize it.')}
       ${sw('notify', S.st.settings.notify?.baro !== false, "Tell me when Baro Ki'Teer arrives", '', 'baro')}
       <p class="small dim">Version ${esc(S.st.app)}. Updates are signed by the publisher and checked file by file before they're used.</p>
     </div>
-    <div class="card reveal" style="--i:6"><h3>About and safety</h3><p class="small muted">Warframe Coach ${esc(S.st.app)}. It only reads the EE.log text file the game writes, plus public data: DE's world state (via warframestat.us), community item and drop-table data (WFCD) and warframe.market's public prices. It never reads game memory or network traffic, never changes game files and never presses keys for you. DE's rule: third-party tools are used at your own risk.</p>
+    <div class="card reveal" style="--i:6"><h3>About and safety</h3><p class="small muted">Warframe Coach ${esc(S.st.app)}. It only reads the EE.log text file the game writes, plus public data: DE's world state (via warframestat.us), community item and drop-table data (WFCD) and warframe.market's public prices. It never reads game memory or network traffic and never changes game files. It presses keys for you only if you turn on the travel macro. DE's rule: third-party tools are used at your own risk.</p>
       <p class="small dim">This product isn't affiliated with or endorsed by Digital Extremes. Warframe is a trademark of Digital Extremes Ltd.</p>
       <button class="small" data-act="quit">${icon('x')} Quit the coach</button></div>
   </div>`;
@@ -690,11 +707,12 @@ function renderHud() {
   const html = `<div class="hudbox">
     <div class="hudbar" id="hudgrip"><svg viewBox="0 0 64 64" class="logo"><path d="M32 4 58 20v24L32 60 6 44V20z"/><path class="core" d="M32 16 46 24v16l-14 8-14-8V24z"/></svg>
       <span class="t">${h.location && st.log?.place ? esc(st.log.place) : 'Warframe Coach'}</span>
-      <button data-act="hud-open" title="Open the coach (F9)">${icon('ext')}</button></div>
+      <button data-act="hud-open" title="Open the coach (${esc(key('panel'))})">${icon('ext')}</button></div>
     ${panels}
     ${h.next !== false && c ? `<div class="hudnext"><b>${esc(c.title)}</b><span>${esc(c.steps?.find(Boolean) || c.why || '')}</span></div>` : ''}
     ${h.checklist !== false ? `<div class="row small"><span class="dim">Today</span><div class="bar" style="flex:1"><i style="--p:${daily.length ? Math.round(daily.filter(t => t.done).length / daily.length * 100) : 0}%"></i></div><span class="dim">${daily.filter(t => t.done).length}/${daily.length}</span></div>` : ''}
     ${h.timers !== false ? `<div class="hudtimers">${timers.map(([l, iso]) => `<span class="chip">${l} ${until(iso)}</span>`).join('')}</div>` : ''}
+    ${h.keys !== false ? `<div class="hudkeys">${esc(key('route'))} where to go · ${esc(key('hud'))} hide HUD · ${esc(key('panel'))} coach</div>` : ''}
   </div>`;
   const box = $('#hud');
   box.hidden = false;
@@ -719,6 +737,7 @@ function openPalette() {
     { label: 'Show or hide the HUD', k: key('hud'), run: () => api.post('/api/window', { action: 'hud' }), ic: 'hud' },
     { label: 'Where do I go? (directions on the HUD)', k: key('route'), run: () => ACT.route(), ic: 'route' },
     { label: 'Refresh world state', run: () => api.post('/api/refresh', { what: 'world' }), ic: 'refresh' },
+    { label: 'Take the quick tour', run: () => startTour(), ic: 'play' },
     ...THEMES.map(t => ({ label: `Theme: ${t[1]}`, run: () => setSetting({ theme: t[0] }), ic: 'spark' })),
     ...Object.entries(FOCUS).map(([k, v]) => ({ label: `Focus: ${v[0]}`, run: () => setSetting({ focus: k }), ic: 'target' })),
   ];
@@ -778,6 +797,61 @@ function showOnboarding() {
   draw();
 }
 
+// ---------------- update prompt ----------------
+function showUpdatePrompt(u) {
+  S.updAsked = u.version;
+  const o = $('#overlay');
+  o.hidden = false;
+  o.innerHTML = `<div class="dialog" role="dialog" aria-label="Update ready"><div class="upd">
+    <h2>${icon('refresh')} Update ${esc(u.version)} is ready</h2>
+    <p class="muted">Downloaded and checked against the publisher's signature, so it's the real thing. Updating restarts the coach in a few seconds.</p>
+    ${(u.notes || []).length ? `<ul class="small muted">${u.notes.slice(0, 6).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+    <div class="foot"><button class="ghost" data-act="upd-later">Later</button><button class="primary" data-act="update-restart">${icon('refresh')} Update now</button></div>
+  </div></div>`;
+}
+
+// ---------------- quick tour ----------------
+const TOUR = [
+  { view: 'coach', title: 'A one-minute tour', text: 'Every page, the in-game HUD and the hotkeys. Arrow keys or the buttons move through it; Esc ends it.' },
+  { view: 'coach', sel: '.hero', title: 'Do this next', text: 'Your next step, why it matters and how to do it. “Where do I go?” puts directions on the in-game HUD, “Later” hides it for 2 hours.' },
+  { view: 'coach', sel: '.upnext', title: 'Up next', text: 'Click any of these to make it your next step. The HUD and the “where to go” key follow your pick.' },
+  { view: 'coach', sel: '.hello .seg', title: 'Your focus', text: 'Tell the coach what you’re after (story, power, mastery, platinum, endgame…) and it re-ranks everything.' },
+  { view: 'today', sel: '#view', title: 'Today', text: 'Every daily and weekly task you can do, with real reset times. Tick them off; the ticks clear themselves at reset.' },
+  { view: 'guides', sel: '#view', title: 'Guides', text: 'Step-by-step farms. “Make this my goal” puts a guide at the top of your next steps and on the HUD.' },
+  { view: 'find', sel: '.bigsearch', title: 'Find', text: 'Type any item, mod, Warframe or resource: where it drops, the best node, which relics, which vendor.' },
+  { view: 'market', sel: '#view', title: 'Market', text: 'Live warframe.market prices. Copy a whisper or a trade-chat line, and pick the relic you’re opening so the HUD prices its rewards.' },
+  { view: 'achievements', sel: '#view', title: 'Achievements', text: 'Your Steam achievements, easiest first, with how to get each one. Make any of them a goal.' },
+  { view: 'progress', sel: '#view', title: 'Progress', text: 'Quests, unlocks and key gear. The coach fills in what your game log shows; your own ticks always win.' },
+  { view: 'world', sel: '#view', title: 'World', text: 'Live sortie, Archon Hunt, Baro, fissures, Nightwave and open-world cycles.' },
+  { view: 'settings', sel: '#view', title: 'Settings', text: 'Themes, HUD options, hotkeys, the travel macro and updates all live here.' },
+  { view: 'coach', sel: '#top', title: 'Search and the window', text: 'Ctrl+K searches everything. Drag this bar to move the window and its bottom-right corner to resize it; – hides it, × closes it (the coach keeps running in the tray).' },
+  { view: 'coach', title: 'In game', text: () => `${key('panel')} opens or hides the coach, ${key('hud')} shows or hides the HUD, and ${key('route')} shows where to go (or takes you there if you turn on the travel macro in Settings). The HUD also prices relic rewards and describes star chart nodes as you hover them.` },
+];
+function startTour(i = 0) { closeOverlay(); S.tour = i; drawTour(); }
+function endTour() { S.tour = null; $('#tour')?.remove(); }
+function drawTour() {
+  const t = TOUR[S.tour];
+  if (!t) return endTour();
+  if (S.view !== t.view) go(t.view, t.view === 'guides' ? { guide: null } : {});
+  clearTimeout(S.tourT);
+  S.tourT = setTimeout(() => {  // after the page has drawn
+    let box = $('#tour');
+    if (!box) { box = document.createElement('div'); box.id = 'tour'; document.body.append(box); }
+    const target = t.sel && $(t.sel), r = target?.getBoundingClientRect();
+    const text = typeof t.text === 'function' ? t.text() : t.text;
+    box.innerHTML = `<div class="spot ${r ? '' : 'none'}" ${r ? `style="left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px"` : ''}></div>
+      <div class="bubble" role="dialog" aria-label="${esc(t.title)}"><div class="eyebrow">${S.tour + 1} / ${TOUR.length}</div><h3>${esc(t.title)}</h3><p>${esc(text)}</p>
+      <div class="foot"><button class="ghost small" data-act="tour-end">Skip</button><span class="row"><button class="small" data-act="tour-prev" ${S.tour ? '' : 'disabled'}>Back</button><button class="small primary" data-act="tour-next">${S.tour === TOUR.length - 1 ? 'Done' : 'Next'}</button></span></div></div>`;
+    const b = $('.bubble', box), w = b.offsetWidth, h = b.offsetHeight;
+    let x = innerWidth / 2 - w / 2, y = innerHeight / 2 - h / 2;
+    if (r && r.height > innerHeight * .55) { x = r.right - w - 24; y = r.top + 24; }  // a whole page: sit inside it
+    else if (r) { x = r.left; y = r.bottom + 16 + h < innerHeight ? r.bottom + 16 : r.top - 16 - h; }
+    b.style.left = `${Math.max(12, Math.min(innerWidth - w - 12, x))}px`;
+    b.style.top = `${Math.max(12, Math.min(innerHeight - h - 12, y))}px`;
+  }, S.view === t.view && $('#tour') ? 30 : 420);
+}
+addEventListener('resize', () => { if (S.tour != null) drawTour(); });
+
 // ---------------- search boxes (find, market, relic) ----------------
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 function suggestBox(target, items, onPick) {
@@ -819,7 +893,10 @@ document.addEventListener('keydown', e => {
 const ACT = {
   nav: el => go(el.dataset.view, el.dataset.view === 'guides' ? { guide: null } : {}),
   palette: () => openPalette(),
-  promote: el => { S.promoted = el.dataset.id; S.last = ''; render(); $('#view').scrollTo({ top: 0, behavior: 'smooth' }); },
+  promote: el => {
+    S.promoted = el.dataset.id; S.last = ''; render(); $('#view').scrollTo({ top: 0, behavior: 'smooth' });
+    player({ op: 'next', id: el.dataset.id }).then(() => toast('Your next step now. The HUD and F7 follow it too.', 'good', 2600));
+  },
   task: el => { el.classList.toggle('on', el.dataset.on === '1'); el.classList.add('pop'); el.closest('.task')?.classList.toggle('done', el.dataset.on === '1'); player({ op: 'task', id: el.dataset.id, key: el.dataset.key, value: el.dataset.on === '1' }); if (el.dataset.on === '1') toast('Nice. Ticked off.', 'good', 1800); },
   quest: el => player({ op: 'quest', id: el.dataset.id, value: el.dataset.value === '1' }),
   flag: el => player({ op: 'flag', id: el.dataset.id, value: el.dataset.value === '1' }),
@@ -858,6 +935,9 @@ const ACT = {
   fissure: el => { S.fissure = el.dataset.value; S.last = ''; render(); },
   refresh: el => api.post('/api/refresh', { what: el.dataset.what }).then(() => toast(el.dataset.what === 'game' ? 'Downloading fresh game data…' : 'Refreshing…')),
   'toggle-hud': () => api.post('/api/window', { action: 'hud' }).catch(() => toast('The HUD needs the coach window (Edge).', 'error')),
+  'win-hide': () => api.post('/api/window', { action: 'hide' }),
+  'travel-test': () => { toast('Switch to Warframe in your Orbiter: going in 3 seconds…', 'info', 3000); setTimeout(() => api.post('/api/travel', {}).then(r => toast(r.text, r.ok ? 'good' : 'info')), 3000); },
+  'win-close': () => api.post('/api/window', { action: 'close' }),
   'hud-open': () => api.post('/api/window', { action: 'show' }),
   route: () => api.post('/api/route').then(() => toast(`Directions are on the HUD (${key('route')} shows them in game).`, 'good', 3000)),
   shortcuts: () => api.post('/api/window', { action: 'shortcuts' }).then(r => toast(r.paths?.length ? 'Added Warframe Coach to your Desktop and Start menu.' : (r.error || 'Done.'), r.paths?.length ? 'good' : 'info')).catch(e => toast(e.message, 'error')),
@@ -870,7 +950,12 @@ const ACT = {
   seen: () => player({ op: 'seen_version' }),
   onboarding: () => { S.onb = 0; S.skipOnb = false; showOnboarding(); },
   'onb-prev': () => { S.onb = Math.max(0, S.onb - 1); S.onbDraw(); },
-  'onb-next': () => { if (S.onb < S.onbSteps - 1) { S.onb++; S.onbDraw(); } else { closeOverlay(); S.skipOnb = true; player({ op: 'onboarded' }); player({ op: 'seen_version' }); toast('All set. Your next step is on the Coach page.', 'good'); } },
+  'onb-next': () => { if (S.onb < S.onbSteps - 1) { S.onb++; S.onbDraw(); } else { closeOverlay(); S.skipOnb = true; player({ op: 'onboarded' }); player({ op: 'seen_version' }); startTour(); } },
+  tour: () => startTour(),
+  'tour-next': () => { if (S.tour >= TOUR.length - 1) { endTour(); toast('That’s everything. Your next step is on the Coach page.', 'good'); } else { S.tour++; drawTour(); } },
+  'tour-prev': () => { S.tour = Math.max(0, S.tour - 1); drawTour(); },
+  'tour-end': () => endTour(),
+  'upd-later': () => { closeOverlay(); toast('It installs by itself the next time the coach starts.', 'info', 3500); },
   reset: () => { if (confirm('Clear your ticks, goals, guide steps, Mastery Rank and unlock switches? Settings and your price watchlist stay.')) player({ op: 'reset_all' }).then(() => toast('Progress cleared. The coach starts fresh from your game log.', 'good')); },
   quit: () => { if (confirm('Quit Warframe Coach? The HUD closes too.')) api.post('/api/window', { action: 'quit' }); },
   noop: () => { },
@@ -886,6 +971,14 @@ document.addEventListener('click', e => {
   if (!el || el.tagName === 'SELECT' || el.tagName === 'INPUT') return;
   ACT[el.dataset.act]?.(el, e);
 });
+// Borderless window: press the top bar (or the logo) to move it, the bottom-right corner to resize it.
+document.addEventListener('mousedown', e => {
+  if (e.button !== 0 || !document.body.classList.contains('frameless')) return;
+  const grip = e.target.closest('#grip');
+  if (!grip && (!e.target.closest('#top, #nav .brand') || e.target.closest('button, a, input, select'))) return;
+  e.preventDefault();
+  api.post('/api/window', { action: 'drag', mode: grip ? 'resize' : 'move' }).catch(() => { });
+});
 document.addEventListener('change', e => {
   const el = e.target, act = el.dataset.act;
   if (act === 'mr') player({ op: 'set_mr', value: el.value === '' ? null : +el.value });
@@ -895,6 +988,13 @@ document.addEventListener('change', e => {
   else if (act === 'accent') setSetting({ accent: el.value });
 });
 document.addEventListener('keydown', e => {
+  if (S.tour != null) {  // the tour: arrows step through it, Esc ends it
+    if (e.key === 'Escape') endTour();
+    else if (e.key === 'ArrowRight' || e.key === 'Enter') ACT['tour-next']();
+    else if (e.key === 'ArrowLeft') ACT['tour-prev']();
+    e.preventDefault();
+    return;
+  }
   const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
   if ((e.ctrlKey && e.key.toLowerCase() === 'k') || (!typing && e.key === '/')) { e.preventDefault(); openPalette(); return; }
   if (e.key === 'Escape') { if (!$('#overlay').hidden && !$('#overlay .onb')) closeOverlay(); else if (S.guide) go('guides', { guide: null }); return; }
@@ -931,6 +1031,7 @@ function connect() {
     const first = !S.st, next = JSON.parse(e.data);
     if (S.st && next.app !== S.st.app) { location.reload(); return; }  // the coach updated: load the new page too
     S.st = next;
+    S.promoted = null;  // the coach's own order now includes your pick
     if (first) { document.body.classList.remove('booting'); }
     render(first);
   });

@@ -212,7 +212,11 @@ class Hud:
             timers.append(("Baro", w["baro"]["expiry"]))
         now = time.time()
         panels = [(k, p[1], tuple(p[2])) for k, p in sorted(self.panels.items()) if p[0] > now]
+        hk = st["settings"].get("hotkeys") or {}
+        keys = tuple(f"{hk.get(a, d)} {label}" for a, d, label in
+                     (("route", "F7", "where to go"), ("hud", "F8", "hide HUD"), ("panel", "F9", "coach")))
         return {
+            "keys": keys if hud.get("keys", True) else (),
             "theme": st["settings"].get("theme", "lotus"), "accent": st["settings"].get("accent"),
             "place": (st.get("log") or {}).get("place") if hud.get("location", True) else None,
             "title": c["title"] if c and hud.get("next", True) else None,
@@ -295,6 +299,9 @@ class Hud:
             if x > w - int(90 * k):
                 x, y = pad, y + int(20 * k)
         y += int(26 * k) if m["timers"] else int(6 * k)
+        if m["keys"]:  # the hotkey reminder
+            t = c.create_text(pad, y - int(2 * k), anchor="nw", text="   ".join(m["keys"]), fill=DIM, font=self.f_row, width=inner)
+            y = c.bbox(t)[3] + int(10 * k)
         h = int(y)
         c.create_rectangle(0, 0, w - 1, h - 1, outline=accent, width=1)
         c.tag_lower(c.create_rectangle(1, 1, w - 2, h - 2, outline="", fill=BG))

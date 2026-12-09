@@ -173,6 +173,14 @@ def make_handler(app, port):
                     else:
                         threading.Thread(target=app.updater.check, kwargs={"manual": True}, daemon=True).start()
                     return self._send(200, {"ok": True})
+                if url.path == "/api/travel":  # run the travel macro to a node now (Settings' test button)
+                    target = {k: str(body[k]) for k in ("planet", "node", "id") if body.get(k)}
+                    if not target.get("planet"):
+                        target = (app.route().get("target") or {})
+                    if not target:
+                        return self._send(200, {"ok": False, "text": "Your next step has no star chart node."})
+                    return self._send(200, app.travel_to(target, start=bool(body.get("start")),
+                                                         skip_esc=bool(body.get("skip_esc"))))
                 if url.path == "/api/route":
                     threading.Thread(target=app.show_route, daemon=True).start()
                     return self._send(200, {"ok": True})

@@ -32,6 +32,10 @@
         <span data-icon="search"></span><span>Find an item, guide or action…</span><kbd>Ctrl K</kbd>
       </button>
       <div id="chips"></div>
+      <div id="winctl" hidden>
+        <button class="ghost icon" data-act="win-hide" title="Hide (F9 brings it back)"><span data-icon="min"></span></button>
+        <button class="ghost icon close" data-act="win-close" title="Close (the coach keeps running in the tray)"><span data-icon="x"></span></button>
+      </div>
     </header>
     <div id="banner" hidden></div>
     <section id="view" tabindex="-1"></section>
@@ -41,6 +45,7 @@
 <div id="hud" hidden></div>
 <div id="toasts" aria-live="polite"></div>
 <div id="overlay" hidden></div>
+<div id="grip" hidden title="Drag to resize"></div>
 <noscript>The coach needs JavaScript.</noscript>
 <script src="/app.js" type="module"></script>
 </body>
