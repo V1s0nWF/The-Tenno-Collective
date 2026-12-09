@@ -231,7 +231,7 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
             continue
         tau_chain = q.get("arc") == "Tau"
         add({"id": f"quest:{q['id']}", "kind": "quest", "title": f"Play {q['name']}",
-             "why": f"It unlocks: {q['unlocks']}." + (" Needed for the Tau update." if tau_chain else ""),
+             "why": f"Unlocks {q['unlocks']}." + (" Needed for the Tau update." if tau_chain else ""),
              "steps": [q.get("start", "Codex > Quests")], "where": "Codex > Quests", "minutes": q.get("minutes"),
              "quest": q["id"], "focus": ["progress", "all"] if tau_chain else ["progress"],
              "value": 18 if tau_chain else 8, "urgency": 10 if tau_chain else 0})
@@ -244,7 +244,7 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
             continue
         ok, _ = check({"quests": q.get("requires", []), "mr": q.get("mr")}, pv, db)
         if ok:
-            add({"id": f"quest:{qid}", "kind": "quest", "title": f"Play {q['name']}", "why": f"It unlocks: {q['unlocks']}.",
+            add({"id": f"quest:{qid}", "kind": "quest", "title": f"Play {q['name']}", "why": f"Unlocks {q['unlocks']}.",
                  "steps": [q.get("start", "Codex > Quests"), "Already done it? Press 'I finished it' so the coach knows."],
                  "where": "Codex > Quests", "minutes": q.get("minutes"), "quest": qid, "focus": ["progress", "power"], "value": 0})
             break

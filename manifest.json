@@ -1,15 +1,15 @@
 {
  "files": {
   "assets/coach.ico": "364556bdac2de432bcc580694a7d9044219ed861f03ea12dabe380bda156c2c7",
-  "coach/__init__.py": "7323fb07fe4c592b8f46ecf9ff50caa5a0b8a5d1ef60212f9d8a99c843eca46c",
+  "coach/__init__.py": "b5d364185e33b51e1322e57b6217526921a707cc4e9b49120ef6c319c32ed372",
   "coach/achievements.py": "39173f1489744f9572c9a237126c6dae96159a30baafe6623d310605dbc29186",
-  "coach/app.py": "3b8d3618bc7888a83f38956717000cc1d82fae8a9ff82cc0bda863dfddedd575",
-  "coach/builds.py": "f92108b14af13aecf54448dbb8630bb41e2999bc6bd2f22640238457fa72abca",
+  "coach/app.py": "7fbacc7790534135087b1767c7966faf351b8572e14d827a28f8c92b4bc8975e",
+  "coach/builds.py": "ee68c2eaede045bad96785e0e67ed987e22d7735edbc6c03c957d4ff97c0e03c",
   "coach/ed25519.py": "7934d5c34043acb53dd06cff9ed7db3887d5f83da14b1094cbfa4ba98de283e6",
   "coach/eelog.py": "313b6256c9a7222073f2793cb270125f51ef15ff8f333b86d678b34cc9c27efd",
-  "coach/engine.py": "f8b606e8ccb5eac7aed1958bddbd92e3e15520a737aa2fd9521d22f0667b2210",
-  "coach/gamedata.py": "58d0d39105de6224066db8f61240a9520052cca8a39808173c52ff4fcf0db453",
-  "coach/hud.py": "edb0e3b82f796f834fa2c73fde81dd5e5bcea3aa9f4114706281e9d7eb003100",
+  "coach/engine.py": "45d046be0e736518bb43fdff9b15a57d2baaf4fe0502198eb7edf08e423ef6cc",
+  "coach/gamedata.py": "9a68ea4840c71b8ca6283c1d2904f072bb75b1f466759c41f9044aa4b1f2fc4c",
+  "coach/hud.py": "b46b259b4e7eff0e40e01e99673fb870587d9b145e610357f9ba1f3b9f453770",
   "coach/market.py": "6446902f1fc68d065a2325f14276fe3244cf6658618c15193ac52e3b7d3e09b3",
   "coach/net.py": "f82c1ce2726b141f5e842c92c1b8a55ac2250155bbb3d2ddf33cfa89ebf6f265",
   "coach/server.py": "482d1e8acb817f7f036b7375963e01fe9cb21c72a4ccc1fcc1514a975e980537",
@@ -17,7 +17,7 @@
   "coach/travel.py": "a031cf67886a9f20e28366a402703ea776aad82a2e2c8be8c886b9e0e9022e10",
   "coach/tray.py": "6cb7b428794a12fd9db21dc170833fdbb656f9844f345ab5dd7273a072760183",
   "coach/updater.py": "b827b82f3dfc31961c1fac5827a72969c2980752c1014875875b39f1e80c31e5",
-  "coach/winapp.py": "37c7d81ba6493dcc97fa2d32e26efd5d114e73e10ee45b28ab6b3d74451e179a",
+  "coach/winapp.py": "43827b8a63c55461f7609c8f63f439f5e4ef55d8e1a350c2527fa2d849501660",
   "coach/world.py": "3ae83e3123d4f2ce36c67d3febb1b08e7a4b3c1e1f807b438cbe62eaf55b0035",
   "db/achievement_tips.json": "2ad217ea7c77dc1ba5eb4bb7cc7b6d3f90e2ac73066b893b90e73996585b1f07",
   "db/achievements_list.json": "8f9f96b02a5c9dac8a7c19b241dcdd28d0ebcb4805a67f00102a05f80bcafd44",
@@ -31,20 +31,20 @@
   "db/tierlists.json": "a4e030696efd3cce78455a736ba710478e18d939b66cb3c7a2fb28ff0c50fa15",
   "launcher.py": "5507ec0fb01ff0c57e10c116f18e5ba093b7fb29ed4160c9c03011b840b866b7",
   "update.json": "cc3a8ed4ef701c7397c3f1aaa17fe93838615d7f08b1f4803c94587c3fc0319f",
-  "web/app.css": "916012271be5e75c59f5d299450fb19917cb681c56bc1cd9a44353ae2c5fa1b2",
-  "web/app.js": "c06a3d3062e75976bdfc38f12a0bfda77373198158b7f5e883bae9b3b986a61b",
+  "web/app.css": "b16d390bf54ca1878922a9ac1751983968b0fa058611b579f655890aaac778bd",
+  "web/app.js": "c0dbbe974521dfbb35f910f4143bab2a5b0e7406eb3de4ef34ea88e3b2416327",
   "web/icon-64.png": "6c6d2a56d2c071dfa33e07d44cb9e8d2a1881d246964a2204415f37e885813a7",
   "web/icon.png": "f3729cc966d2265ee816291ebde7d4964c6f81644f434e9018ba737aedc669d7",
   "web/index.html": "61dfdfad2c2c51dc0e275c2feb422afb413b47e91ac6cc05d7a9183325164b50",
   "wf_coach.py": "b9294218e15c5dcbc7693e064fb063de8abae0022b787e0717f3d069a0abb411"
  },
  "notes": [
-  "Builds tab: the coach reads your current loadout from the game's log (Warframe, weapons, companion, mods and arcanes). Track it, or Find builds for any Warframe or weapon: builds from credited guides plus starter builds made from the item's own numbers. Every missing piece shows where to farm it, its price, the Endo to max it and a cheaper swap; make a build a goal and the HUD follows it.",
-  "Price alerts: on the Market tab, set the price you'd pay and press Alert me. The coach checks every 5 minutes, even while you play; when someone sells it at your price the HUD tells you, and F10 copies their whisper so you can paste it in chat.",
-  "Tier lists tab: Warframes, primaries, secondaries, melee and mods, ranked from current tier lists (sources shown). Make anything a goal, see how to farm it, find builds, or buy it in the Market tab.",
-  "World > Void Fissures: pick a tier to see which relics drop right now and which are vaulted. Type a code like A21 for a straight answer; each fissure also lists the relics its own mission drops.",
-  "The tour glides from step to step instead of jumping, and Buy buttons open the coach's own Market tab."
+  "No more grey frame around the coach window: Windows 11 was painting Edge's backdrop and border around the page.",
+  "A lighter coach window: Edge had signed the coach's own window into your Microsoft account and copied your add-ons and bookmarks into it, plus its own downloads (close to 1 GB). The window now runs without add-ons, sync or background downloads, and the coach deletes that old folder.",
+  "Builds: pressing Track again no longer saves another copy (copies already saved are merged, keeping every part you ticked), and pieces you've tracked say Tracked.",
+  "Price alerts only go off again when the price gets better, not every time it wobbles under your line.",
+  "Fixes: times follow your 24-hour clock setting, small windows no longer cut off the page, the tour scrolls to what it shows, Settings cards no longer stretch into empty boxes, tier list sources are links, Esc closes Run setup again, and DE's placeholder text and untranslated items (like \"Ashensetmod\") are gone. Without Edge the coach opens as a normal browser tab."
  ],
- "published": "2026-12-09T04:24:26+00:00",
- "version": "1.1.4"
+ "published": "2026-12-09T05:57:52+00:00",
+ "version": "1.1.5"
 }

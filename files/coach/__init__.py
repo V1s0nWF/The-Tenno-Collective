@@ -1,11 +1,11 @@
 """Warframe Coach: tells you what to do next in Warframe."""
 
-VERSION = "1.1.4"
+VERSION = "1.1.5"
 
 WHATS_NEW = [
-    "Builds tab: the coach reads your current loadout from the game's log (Warframe, weapons, companion, mods and arcanes). Track it, or Find builds for any Warframe or weapon: builds from credited guides plus starter builds made from the item's own numbers. Every missing piece shows where to farm it, its price, the Endo to max it and a cheaper swap; make a build a goal and the HUD follows it.",
-    "Price alerts: on the Market tab, set the price you'd pay and press Alert me. The coach checks every 5 minutes, even while you play; when someone sells it at your price the HUD tells you, and F10 copies their whisper so you can paste it in chat.",
-    "Tier lists tab: Warframes, primaries, secondaries, melee and mods, ranked from current tier lists (sources shown). Make anything a goal, see how to farm it, find builds, or buy it in the Market tab.",
-    "World > Void Fissures: pick a tier to see which relics drop right now and which are vaulted. Type a code like A21 for a straight answer; each fissure also lists the relics its own mission drops.",
-    "The tour glides from step to step instead of jumping, and Buy buttons open the coach's own Market tab.",
+    "No more grey frame around the coach window: Windows 11 was painting Edge's backdrop and border around the page.",
+    "A lighter coach window: Edge had signed the coach's own window into your Microsoft account and copied your add-ons and bookmarks into it, plus its own downloads (close to 1 GB). The window now runs without add-ons, sync or background downloads, and the coach deletes that old folder.",
+    "Builds: pressing Track again no longer saves another copy (copies already saved are merged, keeping every part you ticked), and pieces you've tracked say Tracked.",
+    "Price alerts only go off again when the price gets better, not every time it wobbles under your line.",
+    "Fixes: times follow your 24-hour clock setting, small windows no longer cut off the page, the tour scrolls to what it shows, Settings cards no longer stretch into empty boxes, tier list sources are links, Esc closes Run setup again, and DE's placeholder text and untranslated items (like \"Ashensetmod\") are gone. Without Edge the coach opens as a normal browser tab.",
 ]

@@ -130,7 +130,7 @@ class GameData:
 
         def add_item(x, kind, **extra):
             name = _clean(x.get("name"))
-            if not name:
+            if not name or _placeholder(x):
                 return
             rec = {"name": name, "kind": kind, "mr": x.get("masteryReq", 0), "prime": bool(x.get("isPrime")),
                    "tradable": bool(x.get("tradable")), "wiki": x.get("wikiaUrl"),
@@ -421,6 +421,13 @@ def _effect(x):
     stats = ((x.get("levelStats") or [{}])[-1] or {}).get("stats") or []
     text = " ".join(str(s) for s in stats).replace("\\n", " ").replace("\n", " ")
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", text)).strip() or None
+
+
+def _placeholder(x):
+    """Things DE never named: the data falls back to the internal id squashed into one word ("AshenSetMod" shows
+    as "Ashensetmod"), which is no use in a search."""
+    tail = (x.get("uniqueName") or "").rsplit("/", 1)[-1]
+    return tail != tail.capitalize() and (x.get("name") or "") == tail.capitalize()
 
 
 def _variant(x):

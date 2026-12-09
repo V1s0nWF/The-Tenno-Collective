@@ -111,6 +111,8 @@ function clock(iso) {
   const h24 = S.st?.settings?.clock24 !== false;
   return new Date(iso).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: !h24 });
 }
+const timeOf = (secs, withDate) => new Date(secs * 1000).toLocaleString([], { ...(withDate ? { month: 'short', day: 'numeric' } : {}), hour: '2-digit', minute: '2-digit', hour12: S.st?.settings?.clock24 === false });
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const until = (iso, cls = '', short = false) => iso ? `<b class="${cls}" data-until="${esc(iso)}"${short ? ' data-short' : ''}></b>` : '';
 const key = name => S.st?.settings?.hotkeys?.[name] || { hud: 'F8', panel: 'F9', route: 'F7', copy: 'F10' }[name];
 function tick() {
@@ -164,7 +166,7 @@ function go(view, extra = {}) {
   const swap = () => { Object.assign(S, extra); S.view = view; S.last = ''; render(true); $('#view').scrollTop = 0; };
   if (location.hash !== `#${view}`) history.replaceState(null, '', `#${view}`);
   const motion = S.st?.settings?.motion;
-  if (document.startViewTransition && motion === 'full') document.startViewTransition(swap); else swap();
+  if (document.startViewTransition && motion === 'full') document.startViewTransition(swap).ready.catch(() => { }); else swap();
 }
 function renderNav() {
   const n = $('#navlinks'); if (!n) return;
@@ -613,7 +615,7 @@ VIEW_RENDER.world = () => {
   if (w.archonHunt) tiles.push(tile('Archon Hunt', 'target', ul(w.archonHunt.missions.map(m => `${esc(m.type)} · ${esc(m.node)}`)), 2, `<span class="tag">${until(w.archonHunt.expiry)}</span>`));
   if (w.teshin) tiles.push(tile("Teshin's weekly item", 'coin', `<p class="small"><b>${esc(w.teshin.item)}</b> for ${w.teshin.cost} Steel Essence</p>`, 3, `<span class="tag">${until(w.teshin.expiry)}</span>`));
   if (w.circuit && (w.circuit.normal || w.circuit.hard)) tiles.push(tile('The Circuit this week', 'refresh', ul([w.circuit.normal && `Warframes: ${w.circuit.normal.map(esc).join(', ')}`, w.circuit.hard && `Steel Path Incarnons: ${w.circuit.hard.map(esc).join(', ')}`].filter(Boolean)), 4));
-  if (w.nightwave) tiles.push(tile(`Nightwave (season ${esc(w.nightwave.season)})`, 'bell', ul(w.nightwave.challenges.map(c => `${c.elite ? '<span class="tag warn">elite</span> ' : c.daily ? '<span class="tag">daily</span> ' : '<span class="tag info">weekly</span> '}<b>${esc(c.title)}</b> <span class="dim">· ${esc(c.desc)}</span>`)), 5));
+  if (w.nightwave) tiles.push(tile(`Nightwave (season ${esc(w.nightwave.season)})`, 'bell', ul(w.nightwave.challenges.map(c => `${c.elite ? '<span class="tag warn">elite</span> ' : c.daily ? '<span class="tag">daily</span> ' : '<span class="tag info">weekly</span> '}<b>${esc(c.title)}</b>${c.desc && !c.desc.startsWith('[PH]') ? ` <span class="dim">· ${esc(c.desc)}</span>` : ''}`)), 5));
   if (w.varzia) tiles.push(tile('Prime Resurgence (Varzia)', 'relic', `<p class="small muted">${w.varzia.items.slice(0, 18).map(esc).join(', ')}</p>`, 6, `<span class="tag">${until(w.varzia.expiry)}</span>`));
   if (w.events?.length) tiles.push(tile('Events', 'event', ul(w.events.map(e => `<b>${esc(e.name)}</b> ${e.rewards.length ? `<span class="dim">· ${e.rewards.map(esc).join(', ')}</span>` : ''} · ${until(e.expiry)}`)), 7));
   if (w.invasions?.length) tiles.push(tile('Invasions', 'globe', ul(w.invasions.slice(0, 8).map(v => `${esc(v.node)} <span class="dim">· ${esc([v.attacker.reward, v.defender.reward].filter(Boolean).join(' / '))}</span>`)), 8));
@@ -630,7 +632,7 @@ VIEW_RENDER.world = () => {
     ${fs.map(f => `<div class="fiss"><span class="tag accent">${esc(f.tier)}</span><span>${esc(f.type)} · ${esc(f.node)} <span class="dim">· ${esc(f.faction)}</span> ${f.hard ? '<span class="tag warn">Steel Path</span>' : ''}${f.storm ? '<span class="tag info">Void Storm</span>' : ''}${here(f)}</span>${until(f.expiry)}</div>`).join('') || '<div class="dim small">None.</div>'}
     ${RELIC_TIERS.includes(S.fissure) ? relicPanel(S.fissure) : `<div class="tiny dim" style="margin-top:10px">${S.fissure === 'Omnia' ? 'Omnia fissures take a relic of any tier.' : 'Pick a tier to see which of its relics are dropping right now.'}</div>`}</div>`;
   const news = w.news?.length ? `<div class="card reveal" style="--i:12"><h3>News</h3>${w.news.map(n => `<a class="row small" style="padding:6px 0" href="${esc(n.link)}" target="_blank" rel="noopener">${icon('ext')} ${esc(n.message)}</a>`).join('')}</div>` : '';
-  return `<div class="pagehead"><div><h1>World</h1><p>Live from DE's world state (via warframestat.us), refreshed every minute${S.st.worldFetched ? ` · last ${new Date(S.st.worldFetched * 1000).toLocaleTimeString()}` : ''}.</p></div><button class="small" data-act="refresh" data-what="world">${icon('refresh')} Refresh</button></div>
+  return `<div class="pagehead"><div><h1>World</h1><p>Live from DE's world state (via warframestat.us), refreshed every minute${S.st.worldFetched ? ` · last ${timeOf(S.st.worldFetched)}` : ''}.</p></div><button class="small" data-act="refresh" data-what="world">${icon('refresh')} Refresh</button></div>
   <div class="masonry">${tiles.join('')}</div><div class="cols">${fiss}${news}</div>`;
 };
 const RELIC_TIERS = ['Lith', 'Meso', 'Neo', 'Axi', 'Requiem'];
@@ -686,7 +688,11 @@ VIEW_RENDER.tiers = () => {
   ${S.tierCat === 'mods' ? `<div class="seg" style="margin-bottom:var(--gap)">${MOD_FOR.map(f => `<button class="${f === S.tierFor ? 'on' : ''}" data-act="tier-for" data-value="${f}">${f}</button>`).join('')}</div>` : ''}
   <div class="cols"><div class="stack">${groups.map(([t, rs], i) => `<div class="card tierrow reveal" style="--i:${i}"><div class="tierletter t${t}">${t}</div><div><div class="tiny dim" style="margin-bottom:8px">${TIER_HINT[t]} · ${rs.length}</div><div class="row wrap">${rs.map(chip).join('')}</div></div></div>`).join('')}</div>
   <div class="stack">${sel ? tierDetail(sel) : `<div class="card reveal" style="--i:1"><h3>${icon('tiers')} Pick one</h3><p class="small muted">Click any entry to see why it's there, how to farm it, a cheaper option and where to buy it. Entries marked "yours" are in your current loadout.</p></div>`}
-    <div class="card flat reveal" style="--i:2"><h4 class="label">Sources</h4>${S.tierCat === 'mods' ? '<div class="tiny dim" style="margin-top:4px">Mods most builds use, picked by the coach and checked against the wiki. Effects come from the game data.</div>' : ''}${Object.entries(d.about.sources).filter(([k]) => S.tierCat === 'mods' ? false : (S.tierCat === 'warframes') === ['Timesaver', 'Pocket Tactics'].includes(k)).map(([k, v]) => `<div class="tiny dim" style="margin-top:4px">${esc(k)}: ${esc(v)}</div>`).join('')}</div></div></div>`;
+    <div class="card flat reveal sources" style="--i:2"><h4 class="label">Sources</h4>${S.tierCat === 'mods' ? '<div class="tiny dim" style="margin-top:4px">Mods most builds use, picked by the coach and checked against the wiki. Effects come from the game data.</div>' : ''}${Object.entries(d.about.sources).filter(([k]) => S.tierCat === 'mods' ? false : (S.tierCat === 'warframes') === ['Timesaver', 'Pocket Tactics'].includes(k)).map(([k, v]) => {
+      const [, url, note] = v.match(/^(https?:\/\/\S+)\s*\(?(.*?)\)?$/) || [];
+      return url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${icon('ext')} <span>${esc(k)}${note ? ` <span class="dim">· ${esc(note)}</span>` : ''}</span></a>`
+        : `<div class="tiny dim" style="margin-top:4px">${esc(k)}: ${esc(v)}</div>`;
+    }).join('')}</div></div></div>`;
 };
 function tierDetail(r) {
   const info = S.tierInfo?.name?.toLowerCase() === r.name.toLowerCase() ? S.tierInfo : null;
@@ -727,11 +733,12 @@ VIEW_RENDER.builds = () => {
   const loCard = lo?.items?.length ? `<div class="card reveal" style="--i:2"><h3>${icon('user')} Your current loadout</h3><div class="tiny dim">What you took into your last mission, read from the game's log.</div>
       ${lo.items.map(it => `<div class="loitem row top">${it.image ? `<img class="thumb" src="${esc(it.image)}" alt="" loading="lazy">` : ''}<div style="flex:1"><div><b>${esc(it.name)}</b> <span class="tag">${esc(kindLabel(it.kind))}</span></div>
         <div class="tiny dim" style="margin-top:4px">${it.mods.length ? it.mods.map(esc).join(' · ') : 'No mods seen'}${it.arcanes.length ? ` · <b>${it.arcanes.map(esc).join(' · ')}</b>` : ''}</div></div>
-        <button class="small" data-act="build-track" data-name="${esc(it.name)}">${icon('build')} Track</button></div>`).join('')}</div>`
+        ${(t => t ? `<button class="small" data-act="build-open" data-id="${t.id}" title="Open the build">${icon('check')} Tracked</button>`
+          : `<button class="small" data-act="build-track" data-name="${esc(it.name)}">${icon('build')} Track</button>`)(builds.find(b => b.name === `${it.name} (my loadout)` && `${b.mods}|${b.arcanes}` === `${it.mods}|${it.arcanes}`))}</div>`).join('')}</div>`
     : `<div class="card reveal" style="--i:2"><h3>${icon('user')} Your current loadout</h3><p class="small muted">Play one mission and the coach reads your Warframe, weapons, companion, mods and arcanes from the game's log.</p></div>`;
   const plan = `<div class="card reveal" style="--i:3"><h3>${icon('build')} Plan a build</h3><p class="small muted">Pick any Warframe or weapon: the coach shows builds for it from guides plus its own starter builds, or start an empty one and add mods yourself.</p>
     <div class="bigsearch" style="margin-top:10px">${icon('search')}<input id="planq" type="search" autocomplete="off" placeholder="e.g. Saryn Prime, Torid, Kronen Prime" value="${esc(S.planq || '')}" data-input="planq"><div id="plansug"></div></div></div>`;
-  const list = builds.length ? `<div class="card reveal" style="--i:4"><h3>Your builds</h3>${builds.map(b => `<button class="buildrow ${b.id === S.buildOpen ? 'on' : ''}" data-act="build-open" data-id="${b.id}"><span>${esc(b.name)}</span><span class="tiny dim">${b.mods.length} mods${b.arcanes.length ? ` · ${b.arcanes.length} arcanes` : ''}</span></button>`).join('')}</div>` : '';
+  const list = builds.length ? `<div class="card reveal" style="--i:4"><h3>Your builds</h3>${builds.map(b => `<button class="buildrow ${b.id === S.buildOpen ? 'on' : ''}" data-act="build-open" data-id="${b.id}"><span>${esc(b.name)}</span><span class="tiny dim">${plural(b.mods.length, 'mod')}${b.arcanes.length ? ` · ${plural(b.arcanes.length, 'arcane')}` : ''}</span></button>`).join('')}</div>` : '';
   return `<div class="pagehead"><div><h1>Builds</h1><p>Track a build you use or one you want: what it needs, where to farm each piece, warframe.market prices and cheaper swaps.</p></div></div>
   <div class="cols"><div class="stack">${open ? buildCard(open) : S.fbName ? finderCard() : loCard + plan}</div><div class="stack">${list}${open || S.fbName ? loCard + plan : ''}</div></div>`;
 };
@@ -813,7 +820,7 @@ VIEW_RENDER.settings = () => {
   const fkeys = ['F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11'].map(k => [k, k]);
   const themeAccent = (THEMES.find(t => t[0] === s.theme) || THEMES[0])[2];
   return `<div class="pagehead"><div><h1>Settings</h1><p>Make it yours. Changes apply instantly.</p></div></div>
-  <div class="grid g2">
+  <div class="cols even"><div class="stack">
     <div class="card reveal" style="--i:1"><h3>Look</h3>
       <div class="setting" style="grid-template-columns:1fr"><div class="swatches">${THEMES.map(([id, label, a, b]) => `<button class="swatch ${s.theme === id ? 'on' : ''}" style="background:linear-gradient(135deg,${b},${a})" data-act="set" data-key="theme" data-value="${id}" title="${label}"><span>${label}</span></button>`).join('')}</div></div>
       <div class="setting"><div><div>Accent color</div><div class="d">Override the theme's main color.</div></div><span class="row"><input type="color" id="accent" value="${esc(s.accent || themeAccent)}" data-act="accent">${s.accent ? `<button class="small ghost" data-act="set" data-key="accent" data-value="null">Reset</button>` : ''}</span></div>
@@ -833,6 +840,18 @@ VIEW_RENDER.settings = () => {
         <div class="row wrap" style="margin-top:8px">${AVOID.map(([k, l]) => `<button class="small ${avoid.has(k) ? 'primary' : ''}" data-act="avoid" data-value="${k}">${esc(l)}</button>`).join('')}</div></div>
       ${sw('spoilers', s.spoilers, 'Show story spoilers', 'Show what late quests unlock before you play them.')}
     </div>
+    <div class="card reveal" style="--i:4"><h3>Market and data</h3>
+      <div class="setting"><div><div>Platform</div></div>${segSet('platform', s.platform, [['pc', 'PC'], ['ps4', 'PlayStation'], ['xbox', 'Xbox'], ['switch', 'Switch'], ['mobile', 'Mobile']])}</div>
+      ${sw('crossplay', s.crossplay, 'Include cross-play traders')}
+      ${sw('read_log', s.read_log, 'Read the game log (EE.log)', 'Your name, quests, location and the relic reward screen come from it.')}
+      ${sw('notify', s.notify?.watch, 'Price alerts', '', 'watch')}
+      <div class="setting"><div><div>Game data</div><div class="d">${S.st.game.updated ? `Updated ${timeOf(S.st.game.updated, true)}` : 'Loading…'}</div></div><button class="small" data-act="refresh" data-what="game">${icon('refresh')} Refresh now</button></div>
+      <div class="setting"><div><div>Hidden suggestions</div><div class="d">Bring back everything you snoozed or hid.</div></div><button class="small" data-act="undismiss">Show again</button></div>
+      <div class="setting"><div><div>Run setup again</div></div><button class="small" data-act="onboarding">Open setup</button></div>
+      <div class="setting"><div><div>Quick tour</div><div class="d">One minute around every page, the HUD and the hotkeys.</div></div><button class="small" data-act="tour">${icon('play')} Take the tour</button></div>
+      <div class="setting"><div><div>Reset my progress</div><div class="d">Clears ticks, goals, guide steps, your Mastery Rank and unlock switches. Settings, builds and your price watchlist stay.</div></div><button class="small" data-act="reset">Reset…</button></div>
+    </div>
+  </div><div class="stack">
     <div class="card reveal" style="--i:3"><h3>In-game HUD</h3>
       <div class="dim small">A small see-through overlay with your next step, timers, relic prices on the reward screen and star chart node info. It shows only while Warframe or the coach is in front, never takes clicks, and fades when your mouse is over it. Warframe must run in Borderless Fullscreen.</div>
       <div class="row wrap" style="margin:10px 0 4px"><button class="small" data-act="hud-move">${icon('map')} Move the HUD</button><button class="small ghost" data-act="hud-window">${icon('ext')} Open it as a window (second screen)</button></div>
@@ -854,17 +873,6 @@ VIEW_RENDER.settings = () => {
       <div class="setting"><div><div>Star chart mapped</div><div class="d">${esc((S.st.travel?.planets || []).join(', ') || 'none yet')}. Other planets get directions on the HUD instead.</div></div><button class="small" data-act="travel-test" title="Opens Navigation now and goes to your next step's node">${icon('play')} Try it</button></div>
       ${S.st.travel?.last ? `<div class="tiny dim">Last run: ${esc(S.st.travel.last.name)} (${esc(S.st.travel.last.planet)}) ready in ${S.st.travel.last.seconds}s (not counting your click)${S.st.travel.last.result ? ` · ${S.st.travel.last.result === 'ok' ? 'landed on the right node' : esc(S.st.travel.last.result)}` : ''}</div>` : ''}
     </div>
-    <div class="card reveal" style="--i:4"><h3>Market and data</h3>
-      <div class="setting"><div><div>Platform</div></div>${segSet('platform', s.platform, [['pc', 'PC'], ['ps4', 'PlayStation'], ['xbox', 'Xbox'], ['switch', 'Switch'], ['mobile', 'Mobile']])}</div>
-      ${sw('crossplay', s.crossplay, 'Include cross-play traders')}
-      ${sw('read_log', s.read_log, 'Read the game log (EE.log)', 'Your name, quests, location and the relic reward screen come from it.')}
-      ${sw('notify', s.notify?.watch, 'Price alerts', '', 'watch')}
-      <div class="setting"><div><div>Game data</div><div class="d">${S.st.game.updated ? `Updated ${new Date(S.st.game.updated * 1000).toLocaleString()}` : 'Loading…'}</div></div><button class="small" data-act="refresh" data-what="game">${icon('refresh')} Refresh now</button></div>
-      <div class="setting"><div><div>Hidden suggestions</div><div class="d">Bring back everything you snoozed or hid.</div></div><button class="small" data-act="undismiss">Show again</button></div>
-      <div class="setting"><div><div>Run setup again</div></div><button class="small" data-act="onboarding">Open setup</button></div>
-      <div class="setting"><div><div>Quick tour</div><div class="d">One minute around every page, the HUD and the hotkeys.</div></div><button class="small" data-act="tour">${icon('play')} Take the tour</button></div>
-      <div class="setting"><div><div>Reset my progress</div><div class="d">Clears ticks, goals, guide steps, your Mastery Rank and unlock switches. Settings, builds and your price watchlist stay.</div></div><button class="small" data-act="reset">Reset…</button></div>
-    </div>
     <div class="card reveal" style="--i:5"><h3>App and updates</h3>
       <div class="setting"><div><div>Desktop and Start menu</div><div class="d">Start the coach like any app: no console window.</div></div><button class="small" data-act="shortcuts">${icon('pin')} Add shortcuts</button></div>
       <div class="setting"><div><div>Start with Windows</div><div class="d">Waits quietly in the tray; ${key('panel')} or the tray icon opens it.</div></div><button class="switch ${S.st.startup ? 'on' : ''}" data-act="startup" data-value="${S.st.startup ? 0 : 1}" aria-label="Start with Windows"></button></div>
@@ -877,7 +885,7 @@ VIEW_RENDER.settings = () => {
     <div class="card reveal" style="--i:6"><h3>About and safety</h3><p class="small muted">Warframe Coach ${esc(S.st.app)}. It only reads the EE.log text file the game writes, plus public data: DE's world state (via warframestat.us), community item and drop-table data (WFCD) and warframe.market's public prices. It never reads game memory or network traffic and never changes game files. It presses keys for you only if you turn on the travel macro. DE's rule: third-party tools are used at your own risk.</p>
       <p class="small dim">This product isn't affiliated with or endorsed by Digital Extremes. Warframe is a trademark of Digital Extremes Ltd.</p>
       <button class="small" data-act="quit">${icon('x')} Quit the coach</button></div>
-  </div>`;
+  </div></div>`;
 };
 
 function updateText(u) {
@@ -966,7 +974,7 @@ function showOnboarding() {
   const steps = [
     () => `<h2>Welcome to Warframe Coach</h2><p class="muted">It always tells you what to do next, based on your progress, your goals and today's world state.</p>
       <div class="card flat small" style="margin-top:14px"><b>What it reads</b><ul class="muted"><li>Your game log (EE.log): name, quests the game checks, Mastery band, where you are, the relic reward screen.</li><li>Public data: world state, drop tables, warframe.market prices.</li></ul>
-      <b>What it never does</b><ul class="muted"><li>Read game memory or network traffic, change game files, or press keys for you.</li></ul><span class="dim">DE's rule: third-party tools are used at your own risk.</span></div>`,
+      <b>What it never does</b><ul class="muted"><li>Read game memory or network traffic, change game files, or play for you. It only presses keys if you switch on the travel macro in Settings.</li></ul><span class="dim">DE's rule: third-party tools are used at your own risk.</span></div>`,
     () => `<h2>Your progress</h2><p class="muted">${log.found ? `Found your log${log.name ? ` for <b>${esc(log.name)}</b>` : ''}.` : 'No game log yet: start Warframe once and the coach fills this in.'}
       ${v.mr_source === 'steam' ? ` Your Steam achievements say Mastery Rank ${v.mr}.` : v.mr_band ? ` Your Mastery icon says rank ${v.mr_band[0]}-${v.mr_band[1]}.` : ''}</p>
       <div class="setting"><div>Mastery Rank</div><input id="onbmr" type="number" min="0" max="40" value="${st.player.mr ?? (v.mr_known ? v.mr : '')}" style="width:90px" data-act="mr"></div>
@@ -1050,7 +1058,9 @@ function drawTour() {
   $('p', b).textContent = typeof t.text === 'function' ? t.text() : t.text;
   $('[data-act="tour-prev"]', b).disabled = !S.tour;
   $('[data-act="tour-next"]', b).textContent = S.tour === TOUR.length - 1 ? 'Done' : 'Next';
-  const target = t.sel && $(t.sel), r = target?.getBoundingClientRect();  // reading it lays the new page out now
+  const target = t.sel && $(t.sel);
+  if (target && target.offsetHeight < innerHeight * .8) target.scrollIntoView({ block: 'center', behavior: 'instant' });
+  const r = target?.getBoundingClientRect();  // reading it lays the new page out now
   if (r) Object.assign(spot.style, { left: `${r.left - 6}px`, top: `${r.top - 6}px`, width: `${r.width + 12}px`, height: `${r.height + 12}px` });
   else spot.removeAttribute('style');
   spot.classList.toggle('none', !r);
@@ -1246,7 +1256,7 @@ document.addEventListener('keydown', e => {
   }
   const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
   if ((e.ctrlKey && e.key.toLowerCase() === 'k') || (!typing && e.key === '/')) { e.preventDefault(); openPalette(); return; }
-  if (e.key === 'Escape') { if (!$('#overlay').hidden && !$('#overlay .onb')) closeOverlay(); else if (S.guide) go('guides', { guide: null }); return; }
+  if (e.key === 'Escape') { if (!$('#overlay').hidden && (!$('#overlay .onb') || S.st?.player?.onboarded)) closeOverlay(); else if (S.guide) go('guides', { guide: null }); return; }
   if (typing || e.ctrlKey || e.altKey || !$('#overlay').hidden) return;
   const v = VIEWS.find(v => v.key === e.key); if (v) go(v.id, v.id === 'guides' ? { guide: null } : {});
 });

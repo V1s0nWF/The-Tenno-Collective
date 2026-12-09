@@ -42,6 +42,39 @@ SETTING_TYPES = {"theme": str, "accent": (str, type(None)), "motion": str, "dens
                  "eelog_path": (str, type(None)), "notify": dict, "clock24": bool, "frameless": bool, "travel": dict}
 
 
+BUILD_ID_FIELDS = ("item", "name", "mods", "arcanes", "from")
+
+
+def _same_build(a, b):
+    return all(a.get(k) == b.get(k) for k in BUILD_ID_FIELDS)
+
+
+def _fold_builds(p):
+    """Pressing Track twice used to save the same build twice: keep the first copy, with every part ticked in any
+    copy, the most Forma and a Reactor if any copy had one, and point goals at it."""
+    keep = []
+    for b in p.get("builds") or []:
+        twin = next((k for k in keep if _same_build(k, b)), None)
+        if not twin:
+            keep.append(b)
+            continue
+        twin["have"] = sorted(set(twin.get("have") or []) | set(b.get("have") or []))
+        twin["forma"] = max(twin.get("forma") or 0, b.get("forma") or 0)
+        twin["reactor"] = bool(twin.get("reactor") or b.get("reactor"))
+        for g in p.get("goals") or []:
+            if g.get("build") == b.get("id"):
+                g["build"] = twin["id"]
+    p["builds"] = keep
+
+
+def _price_news(w, p):
+    """(over the player's line, worth telling them): the first price over the line, or a better one than last time,
+    so a price wobbling under the line (49, 48, 49...) doesn't alert every check."""
+    hit = bool((w.get("below") and p <= w["below"]) or (w.get("above") and p >= w["above"]))
+    was = w.get("last_hit")
+    return hit, hit and (was is None or (p < was if w.get("below") else p > was))
+
+
 def _merge(defaults, saved):
     out = copy.deepcopy(defaults)
     for k, v in (saved or {}).items():
@@ -58,6 +91,7 @@ class App:
         self.db = engine.load_db()
         self.settings = _merge(DEFAULT_SETTINGS, store.load("settings.json", {}))
         self.player = _merge(DEFAULT_PLAYER, store.load("player.json", {}))
+        _fold_builds(self.player)
         self._lo_cache = (None, None)  # (log time, game data version) -> named loadout
         self.lock = threading.RLock()
         self.game = GameData()
@@ -503,8 +537,8 @@ class App:
                     p, seller = seen.get(w["slug"], (None, None))
                     if p is None:
                         continue
-                    hit = (w.get("below") and p <= w["below"]) or (w.get("above") and p >= w["above"])
-                    if hit and w.get("last_hit") != p:
+                    hit, news = _price_news(w, p)
+                    if news:
                         w["last_hit"] = p
                         hits.append((dict(w, last=p), seller))
                     elif not hit:
@@ -576,9 +610,12 @@ class App:
                        "reactor": bool(b.get("reactor")), "from": str(b.get("from") or "").strip()[:160] or None}
                 parts = set([item, "Forma", "Orokin Reactor", "Orokin Catalyst"] + rec["mods"] + rec["arcanes"])
                 old = next((x for x in p["builds"] if x["id"] == b.get("id")), None)
+                same = None if b.get("id") else next((x for x in p["builds"] if _same_build(x, rec)), None)
                 if old:
                     old.update(rec)
                     old["have"] = [h for h in old.get("have", []) if h in parts]
+                elif same:
+                    old = same
                 else:
                     if len(p["builds"]) >= 40:
                         return {"error": "That's a lot of builds: remove one first."}

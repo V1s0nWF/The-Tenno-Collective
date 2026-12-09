@@ -105,7 +105,9 @@ def guide_builds(db, name):
 
 
 def find(game, db, name):
-    rec = game.items.get(name.lower()) if game.ready else None
+    if not game.ready:
+        return {"error": "Game data is still loading. Try again in a moment."}
+    rec = game.items.get(name.lower())
     if not rec:
         return {"error": f"The coach doesn't know {name}."}
     return {"item": {k: rec.get(k) for k in ("name", "kind", "image")}, "guide": guide_builds(db, rec["name"]),

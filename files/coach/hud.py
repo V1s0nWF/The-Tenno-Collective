@@ -65,6 +65,7 @@ class Hud:
             self.sub = self.app.subscribe()
             self.root = tk.Tk()
             self.root.withdraw()
+            self.root.title(winapp.HUD_TITLE)  # what capture tools like OBS list it as (Tk calls it "tk")
             self.root.overrideredirect(True)
             self.root.attributes("-topmost", True)
             self.root.attributes("-alpha", 0.0)

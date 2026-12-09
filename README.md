@@ -2,9 +2,9 @@
 
 **A free companion app for Warframe on Windows that always knows what you should do next.**
 
-[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.1.4_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.1.5_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
 
-**[Download Warframe Coach for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.1.4, 16 MB). This link always gives you the newest version.
+**[Download Warframe Coach for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.1.5, 16 MB). This link always gives you the newest version.
 
 Warframe Coach sits in your tray and keeps one question answered: *what's the best thing to do right now?* It works
 out your next step from the live world state, your daily and weekly resets, your goals and what your game log says
@@ -109,7 +109,7 @@ two scanners is a common false positive for packaged Python apps), or compare it
 Get-FileHash "$env:USERPROFILE\Downloads\WarframeCoach-windows.zip"
 ```
 
-For version 1.1.4 it should show `B5945446649A148BD1CC7367CE024C28F4415D0B30BBAC3626D7D90C996D1EC8`.
+For version 1.1.5 it should show `7D78A3B641C70A2A74FF01C90B1328BC84D913C18CF5A10D2C29BFA35059A1DC`.
 
 ## What's in this repository
 

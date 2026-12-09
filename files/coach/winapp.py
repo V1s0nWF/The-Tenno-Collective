@@ -25,7 +25,8 @@ GWL_STYLE, GWL_EXSTYLE = -16, -20
 WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_APPWINDOW = 0x80, 0x8, 0x40000
 WS_EX_LAYERED, WS_EX_TRANSPARENT, WS_EX_NOACTIVATE = 0x80000, 0x20, 0x08000000
 HWND_TOPMOST, HWND_NOTOPMOST = W.HWND(-1), W.HWND(-2)
-SWP_NOSIZE, SWP_NOMOVE, SWP_NOZORDER, SWP_NOACTIVATE = 0x1, 0x2, 0x4, 0x10
+SWP_NOSIZE, SWP_NOMOVE, SWP_NOZORDER, SWP_NOACTIVATE, SWP_FRAMECHANGED = 0x1, 0x2, 0x4, 0x10, 0x20
+FRAME_STYLES = 0x00C00000 | 0x00040000  # WS_CAPTION | WS_THICKFRAME
 SW_HIDE, SW_SHOW, SW_RESTORE = 0, 5, 9
 WM_HOTKEY, WM_CLOSE = 0x0312, 0x0010
 MOD_NOREPEAT = 0x4000
@@ -171,6 +172,44 @@ def window_text(hwnd):
     return buf.value
 
 
+# The coach's window only ever shows its own page: no add-ons, account sync or background downloads. Without these,
+# Edge signed the window's private profile in, synced the player's extensions and bookmarks into it and grew it to
+# ~900 MB. (Edge still marks the profile signed in: only system-wide policies stop that, and nothing syncs.)
+EDGE_QUIET = ["--disable-extensions", "--disable-sync", "--disable-component-update", "--disable-background-networking"]
+
+
+OLD_PROFILES = ("edge-profile",)  # up to 1.1.4: Edge filled it with synced add-ons and its own downloads (~900 MB)
+
+
+def clear_old_profiles(home):
+    """Delete the Edge folders older coaches used. One that Edge still has open can't be renamed, so it waits for a
+    later start, and a delete cut short is finished then too. True when none is left."""
+    for name in OLD_PROFILES:
+        old, trash = home / name, home / f"{name}.delete"
+        try:
+            if old.exists():
+                if trash.exists():
+                    shutil.rmtree(trash, ignore_errors=True)
+                old.rename(trash)
+        except OSError:
+            continue  # Edge is still running with it
+        shutil.rmtree(trash, ignore_errors=True)
+    return not any((home / n).exists() or (home / f"{n}.delete").exists() for n in OLD_PROFILES)
+
+
+def browser_tab(title):
+    """Without Edge the coach opens as a tab in the player's browser: the window showing it, if that tab is the one
+    in front ("Warframe Coach - Google Chrome", "Warframe Coach — Mozilla Firefox")."""
+    found = []
+
+    def cb(hwnd, _):
+        if window_text(hwnd).startswith((f"{title} - ", f"{title} — ")) and user32.IsWindowVisible(hwnd):
+            found.append(hwnd)
+        return True
+    user32.EnumWindows(EnumWindowsProc(cb), 0)
+    return found[0] if found else None
+
+
 def find_window(title):
     found = []
 
@@ -298,6 +337,43 @@ def region_box(hwnd):
         gdi32.DeleteObject(rgn)
 
 
+def set_frame(hwnd, on):
+    """Give the window its Windows title bar and border back (on) or take them away. Windows 11 draws the title
+    bar and a 1px border outside any window region, so trimming alone left a grey frame around the page.
+    Returns True when the style changed."""
+    style = user32.GetWindowLongPtrW(hwnd, GWL_STYLE)
+    new = style | FRAME_STYLES if on else style & ~FRAME_STYLES
+    if new == style:
+        return False
+    user32.SetWindowLongPtrW(hwnd, GWL_STYLE, new)
+    user32.SetWindowPos(hwnd, None, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED)
+    return True
+
+
+DWMWA_SYSTEMBACKDROP_TYPE = 38  # Windows 11 22H2+: 1 none, 2 Mica (what Edge picks for its windows)
+
+
+def backdrop(hwnd):
+    """The window's Windows 11 backdrop type, or None where Windows has no such setting."""
+    now = W.DWORD()
+    try:
+        hr = ctypes.windll.dwmapi.DwmGetWindowAttribute(W.HWND(hwnd), DWMWA_SYSTEMBACKDROP_TYPE, ctypes.byref(now), 4)
+    except (OSError, AttributeError):
+        return None
+    return now.value if hr == 0 else None
+
+
+def set_backdrop(hwnd, on):
+    """Give the window Edge's Mica backdrop back (on) or switch it off. Windows paints the backdrop over the whole
+    window rectangle, outside any window region, so with the frame trimmed off it showed as a dark grey band around
+    the page. Returns True when it changed."""
+    want = 2 if on else 1
+    if backdrop(hwnd) in (None, want):
+        return False
+    v = W.DWORD(want)
+    return ctypes.windll.dwmapi.DwmSetWindowAttribute(W.HWND(hwnd), DWMWA_SYSTEMBACKDROP_TYPE, ctypes.byref(v), 4) == 0
+
+
 def set_region(hwnd, box):
     """Show only `box` of the window; None shows all of it again. Windows owns the region once it's set."""
     rgn = gdi32.CreateRectRgn(*box) if box else None
@@ -373,7 +449,7 @@ class Windows:
         self.app = app
         self.port = port
         self.edge = find_edge()
-        self.profile = str(store.HOME / "edge-profile")
+        self.profile = str(store.HOME / "edge-window")  # its own Edge folder, started with EDGE_QUIET from day one
         self.main = None
         self.pinned = False   # "On top" in the coach's side bar
         self._stop = threading.Event()
@@ -388,11 +464,11 @@ class Windows:
 
     def _launch(self, path, size, pos=None):
         url = f"http://127.0.0.1:{self.port}{path}"
-        if not self.edge:
-            webbrowser.open(url)
+        if not self.edge:  # a plain browser tab: no use for the borderless window's own move/hide/close bar
+            webbrowser.open(url.removesuffix("?app=1"))
             return
         args = [self.edge, f"--app={url}", f"--user-data-dir={self.profile}", f"--window-size={size[0]},{size[1]}",
-                "--no-first-run", "--no-default-browser-check", "--disable-features=Translate,msEdgeSidebarV2"]
+                "--no-first-run", "--no-default-browser-check", "--disable-features=Translate,msEdgeSidebarV2"] + EDGE_QUIET
         if pos:
             args.append(f"--window-position={pos[0]},{pos[1]}")
         subprocess.Popen(args, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), close_fds=True)
@@ -402,6 +478,9 @@ class Windows:
         if hwnd:
             self.main = hwnd
             return self.focus_main()
+        tab = None if self.edge else browser_tab(MAIN_TITLE)
+        if tab:  # never self.main: that would trim the player's browser window
+            return bring_to_front(tab)
         self._launched = time.monotonic()  # the loop looks for the new window often, to trim it quickly
         self._launch("/?app=1", (1360, 880))  # ?app=1: the page shows its own move/hide/close controls
         self._check_updates()
@@ -412,6 +491,7 @@ class Windows:
             self.app.updater.check_soon()
 
     def start(self, open_main=True):
+        threading.Thread(target=clear_old_profiles, args=(store.HOME,), name="old-edge-folders", daemon=True).start()
         if open_main:
             self.open_main()
         threading.Thread(target=self._loop, daemon=True).start()
@@ -478,10 +558,14 @@ class Windows:
         if not (h and user32.IsWindow(h)) or user32.IsIconic(h):
             return
         if self.app.settings.get("frameless", True):
+            set_frame(h, False)  # Edge may put these back (e.g. after a theme change): take them away again
+            set_backdrop(h, False)
             want = content_box(h)
             if want and (force or region_box(h) != want):
                 set_region(h, want)
         elif force:
+            set_frame(h, True)
+            set_backdrop(h, True)
             set_region(h, None)
 
     def _drag(self, resize):
