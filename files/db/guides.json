@@ -6,7 +6,7 @@
    "summary": "Update 45: Tau is live. Play the Tau quest (about 2 hours), then Fornax and Perita: Brysko, three new weapons, Prime Legends and the Tau Steel Path.",
    "requires": {},
    "steps": [
-    {"text": "Finish what the Tau quest needs: The Hex, The Old Peace, Rising Tide and the three Prologue to Tau missions (Lua, Vessel, Eris Mortem). Progress > Quests shows which ones you still need.", "quests": ["the_hex", "old_peace", "rising_tide", "prologue_tau_lua", "prologue_tau_vessel", "prologue_tau_eris"]},
+    {"text": "Finish what the Tau quest needs: The Hex, The Old Peace, Rising Tide (with Cephalon Cy built and the Reliquary Drive installed, which a bought Railjack lacks) and the three Prologue to Tau missions (Lua, Vessel, Eris Mortem). Progress > Quests shows which ones you still need.", "quests": ["the_hex", "old_peace", "rising_tide", "prologue_tau_lua", "prologue_tau_vessel", "prologue_tau_eris"]},
     {"text": "Play the Tau quest from your Codex (about 2 hours). It gives you Brysko's blueprint and opens the Tau System. Tau's star chart opens from the Dark Refractory in the Sanctum Anatomica.", "quests": ["tau"]},
     {"text": "Fornax: run bounties in its three hubs for Fornax Alliance standing and Brysko's parts: Neuroptics from Lastbloom Lounge, Systems from Manifold 90-BF, Chassis from Elder Rustgarden (about 13% from the higher-level bounties).", "items": ["Brysko"]},
     {"text": "Or buy Brysko with standing from Takkatamma in Lastbloom Lounge: each part costs 20,000 Fornax Alliance standing (rank 2, Feature), the main blueprint 50,000 (rank 4, Celebrity).", "items": ["Brysko"]},

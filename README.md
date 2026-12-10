@@ -4,9 +4,9 @@
 
 **A free companion app for Warframe on Windows that always knows what you should do next.**
 
-[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.1_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.2_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
 
-**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.1, 16 MB). This link always gives you the newest version.
+**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.2, 16 MB). This link always gives you the newest version.
 
 The Tenno Collective sits in your tray and keeps one question answered: *what's the best thing to do right now?* It works
 out your next step from the live world state, your daily and weekly resets, your goals and what your game log says
@@ -115,7 +115,7 @@ two scanners is a common false positive for packaged Python apps), or compare it
 Get-FileHash "$env:USERPROFILE\Downloads\WarframeCoach-windows.zip"
 ```
 
-For version 1.2.1 it should show `AA9D97E0296581F2AA3989EC539DBA9E721E21732C7911E6F651FF86CF097564`.
+For version 1.2.2 it should show `D6B3AADB2D31CD3B78D59EC40C414E6C69A7575575718D3A4658E16834D8A518`.
 
 ## What's in this repository
 

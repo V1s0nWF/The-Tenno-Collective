@@ -1,7 +1,7 @@
 {
  "files": {
   "assets/coach.ico": "364556bdac2de432bcc580694a7d9044219ed861f03ea12dabe380bda156c2c7",
-  "coach/__init__.py": "251f723ab4b5ac07fd5e013f95fece03f74399a4924343c431a8a8aeb0ea3a81",
+  "coach/__init__.py": "65b9973e8ab154c08228ed3295157305656a5a67b04a22877d491bea453a13a5",
   "coach/achievements.py": "39173f1489744f9572c9a237126c6dae96159a30baafe6623d310605dbc29186",
   "coach/app.py": "38db143e4249b844f65f493645d215aab99fe06c1a5e2059f6a02f68e0eb67e4",
   "coach/builds.py": "ee68c2eaede045bad96785e0e67ed987e22d7735edbc6c03c957d4ff97c0e03c",
@@ -9,7 +9,7 @@
   "coach/eelog.py": "3817f45c235b8bb9b68a7dd40df353fc15dc580f50f63c850fe074cf02dfabfc",
   "coach/engine.py": "d274be421861016dee0b6657156822b105a81ac18ba481480a7b09ee3d9a99ab",
   "coach/gamedata.py": "329860660935d7b56266bc2c8cebfeea0315ab2187f1f163b526eea582b8d131",
-  "coach/hud.py": "825b399d2f4683a205272737822f0103fb2c35df0facd3abacb59f5d0d71342a",
+  "coach/hud.py": "90e572dc0e7c6bf35aac98018687f6660aa989ebf592b61c0a444a3c48a7e2e9",
   "coach/market.py": "01569f9d1d6ed81e790025340a252c4ba13f20844788ef9a50eb013da05b5518",
   "coach/net.py": "f82c1ce2726b141f5e842c92c1b8a55ac2250155bbb3d2ddf33cfa89ebf6f265",
   "coach/server.py": "270342af92afc348f6222f8cebbf309adb7d740c26f47cf6a0587002fbb73f4a",
@@ -24,8 +24,8 @@
   "db/activities.json": "7d5ae132313ad95f7fe507db7a8952f20ec8de06b402770da480ffaadc196383",
   "db/builds.json": "c821d53462dcd68385e3a11667710fda89d224c11254f5c6d85f8278a144dbe3",
   "db/essentials.json": "5d6ba4a0f842df9cb9df1100ad40d4ac1c26cfe78a5014e0d3f3916cb59ff680",
-  "db/guides.json": "4218bddac8e9472fd73a2d98d266f8e5282af02c1117f3c4f33d16ac3eb4dd9e",
-  "db/quests.json": "1a7acd8640e90b960b768df492cf898f359b51cd465fb818d4de4976b328e58d",
+  "db/guides.json": "8408981c9359a7982d281f354917c929a0758461b3035be6e1fce7b07de52ed2",
+  "db/quests.json": "5a449dbe452473c10aed86f65d0aab0ef7f80372b3bd05b4557bbe546c228f16",
   "db/resources.json": "666a532d3f8cb7d2a37514819e5e1686ebcec72a0ea534de93bac0744570f785",
   "db/starchart.json": "310009d6f0bb33e58907813e7d0bb0d23a453dfad7c047e65ccb8e7edb8e9c83",
   "db/tierlists.json": "882829a41f39a63cb295cac00747e1a1d4ab4ed344aace69aff6dc584b5c17f3",
@@ -39,12 +39,9 @@
   "wf_coach.py": "87474330744c0bfc73ee46b89541d7affdf48c3c456af3b08887c96c5c0bfe48"
  },
  "notes": [
-  "The travel macro (Settings, off until you turn it on) now goes everywhere: Railjack (it switches to the Railjack chart and opens the right Proxima region), Duviri, H\u00f6llvania's NavNow, the Dark Refractory, and it can flip the Steel Path switch. Every star chart node was re-checked in the game, and the Kuva Fortress, which drifts around the system, is found wherever it is.",
-  "Quests finish themselves: when you complete one, the coach reads it from your game log and moves your next step on (\"I finished it\" still works). It also stops forgetting quests from earlier game sessions.",
-  "Quests say how they really start (Konzu or Nakak in Cetus, Onkko, a Relay room, Baro's blueprint, a junction...), the story focus puts the story first, and Progress shows how to start every quest you can play now.",
-  "F9 takes the mouse from the game straight away. Settings has a Restart button, a no-limit session option, and new choices for the HUD (size, fade speed, see-through under the mouse), how many steps Up next shows, which page opens first, and reset reminders.",
-  "From Tau's patch notes: Perita's node order, Catulast's weekly Aya bundles and the new Arcanes where you farm them. Farm spots no longer point at PvP Conclave modes or removed nodes, the HUD fades smoothly, and many small fixes."
+  "The Tau quest's requirements now match DE's Hotfix 45.0.1: it needs Rising Tide finished with Cephalon Cy built and the Reliquary Drive installed. Bought your Railjack back when the Market sold it? The Tau guide tells you to build Cy and install the Drive at a Dry Dock first. The New War no longer says you can buy a Railjack.",
+  "A shorter HUD: your next step and its reason now fit in a line or two, ending after a sentence or at a comma. The coach window still shows the whole text."
  ],
- "published": "2026-12-10T21:36:54+00:00",
- "version": "1.2.1"
+ "published": "2026-12-10T22:22:47+00:00",
+ "version": "1.2.2"
 }

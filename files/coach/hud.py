@@ -6,6 +6,7 @@ is in front. Everything runs on one Tk thread; other threads talk to it through 
 """
 import json
 import queue
+import re
 import threading
 import time
 import tkinter as tk
@@ -27,6 +28,22 @@ def _short(text, n):
     """Cut a long line at a word, with an ellipsis, so the HUD never ends mid-word."""
     text = str(text)
     return text if len(text) <= n else text[:n].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
+def _brief(text, n):
+    """The HUD is read at a glance (the coach window keeps the full text): long asides in brackets go, and a line
+    that's still too long ends after a whole sentence, else at a comma or colon, else at a word."""
+    text = re.sub(r"\s*\([^()]{25,}\)", "", str(text)).strip()
+    if len(text) <= n:
+        return text
+    head = text[:n + 1]
+    end = max(head.rfind(m) for m in (". ", "! ", "? "))
+    if end >= 40:
+        return head[:end + 1]
+    end = max(head.rfind(m) for m in (", ", "; ", ": "))
+    if end >= 40:
+        return head[:end].rstrip() + "…"
+    return _short(text, n)
 
 
 def _dur(sec):
@@ -330,10 +347,10 @@ class Hud:
             t = c.create_text(pad, y, anchor="nw", text=m["title"], fill=FG, font=self.f_title, width=inner)
             y = c.bbox(t)[3] + int(4 * k)
             if m["step"]:
-                t = c.create_text(pad, y, anchor="nw", text=_short(m["step"], 200), fill=DIM, font=self.f_text, width=inner)
+                t = c.create_text(pad, y, anchor="nw", text=_brief(m["step"], 90), fill=DIM, font=self.f_text, width=inner)
                 y = c.bbox(t)[3] + int(6 * k)
             if m["tip"] and m["tip"] != m["step"]:
-                t = c.create_text(pad, y, anchor="nw", text="Why: " + _short(m["tip"], 150), fill=accent2, font=self.f_row, width=inner)
+                t = c.create_text(pad, y, anchor="nw", text="Why: " + _brief(m["tip"], 70), fill=accent2, font=self.f_row, width=inner)
                 y = c.bbox(t)[3] + int(10 * k)
         if m["check"] and m["total"]:
             c.create_text(pad, y + int(4 * k), anchor="w", text="Today", fill=DIM, font=self.f_row)
