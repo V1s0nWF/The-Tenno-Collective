@@ -17,6 +17,16 @@ THEMES = {"lotus": ("#4fd1c5", "#e6c27a"), "tau": ("#a78bfa", "#f0abfc"), "oroki
           "corpus": ("#43b8ff", "#b6f0ff"), "grineer": ("#f06b47", "#d9c27a"), "infested": ("#8be35a", "#d0a6ff"),
           "hex": ("#ff5fd2", "#5ff2ff"), "daylight": ("#0f8f86", "#b0761c")}
 BG, FG, DIM, LINE = "#0b0f15", "#e8edf3", "#8a96a6", "#1f2833"
+FADE_IN, FADE_OUT = 0.18, 0.4  # seconds: appear quickly, fade away gently
+FADE_SPEED = {"fast": 0.5, "normal": 1.0, "slow": 2.0}  # the player's "Fade speed" setting
+FONTS = {"f_small": ("Bahnschrift", 11, "bold"), "f_title": ("Bahnschrift", 17, "bold"),
+         "f_text": ("Segoe UI", 13, "normal"), "f_row": ("Segoe UI", 12, "normal")}
+
+
+def _short(text, n):
+    """Cut a long line at a word, with an ellipsis, so the HUD never ends mid-word."""
+    text = str(text)
+    return text if len(text) <= n else text[:n].rsplit(" ", 1)[0].rstrip(",;:") + "…"
 
 
 def _dur(sec):
@@ -44,6 +54,9 @@ class Hud:
         self.moving = False
         self.alpha = 0.0
         self.target = 0.0
+        self._fade = None      # (start time, from alpha, to alpha, seconds) of the running fade
+        self._size = 1.0       # the "HUD size" setting the fonts were built for
+        self._fading = False
         self._model = None
 
     # ---------- called from other threads ----------
@@ -71,13 +84,7 @@ class Hud:
             self.root.attributes("-alpha", 0.0)
             self.root.configure(bg=BG)
             self.root.geometry("+-4000+-4000")
-            h = self.root.winfo_screenheight()
-            self.k = max(0.8, h / 1440)
-            self.width = int(360 * self.k)
-            self.f_small = tkfont.Font(family="Bahnschrift", size=-int(11 * self.k), weight="bold")
-            self.f_title = tkfont.Font(family="Bahnschrift", size=-int(17 * self.k), weight="bold")
-            self.f_text = tkfont.Font(family="Segoe UI", size=-int(13 * self.k))
-            self.f_row = tkfont.Font(family="Segoe UI", size=-int(12 * self.k))
+            self._apply_size(float((self.app.settings.get("hud") or {}).get("size", 1.0)))
             self.c = tk.Canvas(self.root, width=self.width, height=100, bg=BG, highlightthickness=0, bd=0)
             self.c.pack()
             self.c.bind("<ButtonPress-1>", self._drag_start)
@@ -96,6 +103,19 @@ class Hud:
             self.root.mainloop()
         except Exception as e:  # the coach keeps running without a HUD
             store.log_error("HUD failed", e)
+
+    def _apply_size(self, size):
+        """Screen height x the player's HUD size: width and fonts follow (fonts are reconfigured in place)."""
+        self._size = size
+        self.k = max(0.8, self.root.winfo_screenheight() / 1440) * size
+        self.width = int(360 * self.k)
+        for name, (family, px, weight) in FONTS.items():
+            if getattr(self, name, None) is not None:
+                getattr(self, name).configure(size=-int(px * self.k))
+            else:
+                setattr(self, name, tkfont.Font(family=family, size=-int(px * self.k), weight=weight))
+        if getattr(self, "c", None) is not None:
+            self.c.configure(width=self.width)
 
     def _place(self):
         pos = (self.app.settings.get("hud") or {}).get("pos")
@@ -196,18 +216,39 @@ class Hud:
         want = hud.get("enabled", True) and not self.hidden and (game or ours or self.moving)
         opacity = float(hud.get("opacity", 0.94))
         cur = self.win.cursor()
-        if want and cur and not self.moving:
+        if want and cur and not self.moving and hud.get("peek", True):
             x, y = self.root.winfo_rootx(), self.root.winfo_rooty()
             if x <= cur[0] <= x + self.root.winfo_width() and y <= cur[1] <= y + self.root.winfo_height():
                 opacity = 0.15  # see through it while the mouse is over it
         self.target = opacity if want else 0.0
-        if abs(self.alpha - self.target) > 0.01:  # smooth fade
-            self.alpha += (self.target - self.alpha) * 0.35
-            if abs(self.alpha - self.target) < 0.02:
-                self.alpha = self.target
-            self.root.attributes("-alpha", round(self.alpha, 3))
+        self._fade_to(self.target)
         if hud.get("top", True) != bool(self.root.attributes("-topmost")):
             self.root.attributes("-topmost", hud.get("top", True))
+
+    def _fade_to(self, target):
+        goal = self._fade[2] if self._fading else self.alpha  # where it's heading, or where it is
+        if abs(goal - target) > 0.005:
+            hud = ((self.state or {}).get("settings") or {}).get("hud") or {}
+            secs = (FADE_IN if target > self.alpha else FADE_OUT) * FADE_SPEED.get(hud.get("fade"), 1.0)
+            self._fade = (time.perf_counter(), self.alpha, target, secs)  # a new goal: glide there from where it is now
+            if not self._fading:
+                self._fading = True
+                self._fade_step()
+
+    def _fade_step(self):
+        """One frame of a fade, about 60 a second and timed by the clock, so showing and hiding glide."""
+        t0, a0, a1, secs = self._fade
+        p = min(1.0, (time.perf_counter() - t0) / secs)
+        self.alpha = a1 if p >= 1 else a0 + (a1 - a0) * p * p * (3 - 2 * p)  # smoothstep: gentle start and end
+        try:
+            self.root.attributes("-alpha", round(self.alpha, 3))
+        except tk.TclError:  # the window closed mid-fade
+            self._fading = False
+            return
+        if p < 1:
+            self.root.after(15, self._fade_step)
+        else:
+            self._fading = False
 
     def _model_of(self):
         st = self.state
@@ -237,13 +278,15 @@ class Hud:
             "tip": (c or {}).get("why") if c and hud.get("next", True) and hud.get("tips", True) else None,
             "done": sum(t["done"] for t in daily), "total": len(daily), "check": hud.get("checklist", True),
             "timers": tuple(t for t in timers if t[1]) if hud.get("timers", True) else (), "panels": tuple(panels),
-            "moving": self.moving,
+            "moving": self.moving, "size": float(hud.get("size", 1.0)),
         }
 
     def _draw(self):
         m = self._model_of()
         if m is None:
             return
+        if m["size"] != self._size:  # the HUD size setting changed: new fonts and width, then a full redraw
+            self._apply_size(m["size"])
         key = json.dumps({k: v for k, v in m.items() if k != "timers"} | {"tn": [t[0] for t in m["timers"]]}, default=str)
         if key != self._model:
             self._model = key
@@ -287,10 +330,10 @@ class Hud:
             t = c.create_text(pad, y, anchor="nw", text=m["title"], fill=FG, font=self.f_title, width=inner)
             y = c.bbox(t)[3] + int(4 * k)
             if m["step"]:
-                t = c.create_text(pad, y, anchor="nw", text=str(m["step"])[:160], fill=DIM, font=self.f_text, width=inner)
+                t = c.create_text(pad, y, anchor="nw", text=_short(m["step"], 200), fill=DIM, font=self.f_text, width=inner)
                 y = c.bbox(t)[3] + int(6 * k)
             if m["tip"] and m["tip"] != m["step"]:
-                t = c.create_text(pad, y, anchor="nw", text="Why: " + str(m["tip"])[:150], fill=accent2, font=self.f_row, width=inner)
+                t = c.create_text(pad, y, anchor="nw", text="Why: " + _short(m["tip"], 150), fill=accent2, font=self.f_row, width=inner)
                 y = c.bbox(t)[3] + int(10 * k)
         if m["check"] and m["total"]:
             c.create_text(pad, y + int(4 * k), anchor="w", text="Today", fill=DIM, font=self.f_row)

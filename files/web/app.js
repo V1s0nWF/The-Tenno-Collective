@@ -277,6 +277,7 @@ VIEW_RENDER.coach = () => {
       <div class="txt"><b>${esc(x.title)}</b><span>${esc(x.why || x.steps?.[0] || '')}</span></div>
       ${x.expires ? `<span class="tag warn">${until(x.expires)}</span>` : x.minutes ? `<span class="tag">${x.minutes}m</span>` : ''}
     </div>`).join('') : '<div class="empty">Nothing else queued.</div>';
+  const free = !!st.settings.session_unlimited;
   const plan = st.plan.items.length ? `<ol>${st.plan.items.map(p => `<li><span>${esc(p.title)}</span><span class="dim">${p.minutes}m</span></li>`).join('')}</ol>` : '<div class="dim">Add a goal or open a guide to build a plan.</div>';
   const w = st.world || {};
   const timers = [
@@ -306,9 +307,10 @@ VIEW_RENDER.coach = () => {
     </div>
     <div class="stack">
       <div class="card reveal" style="--i:3"><div class="row between"><h3>${icon('clock')} Your session</h3>
-        <select id="sessmin" data-act="session" aria-label="Session length">${[15, 30, 45, 60, 90, 120, 180].map(m => `<option value="${m}" ${m === st.settings.session_minutes ? 'selected' : ''}>${m} min</option>`).join('')}</select></div>
+        <span class="row"><button class="check ${free ? 'on' : ''}" data-act="session-free" aria-pressed="${free}" aria-label="No time limit" title="No time limit: plan your top steps without a clock"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg></button><span class="small ${free ? '' : 'dim'}">No limit</span>
+        <select id="sessmin" data-act="session" aria-label="Session length" ${free ? 'disabled' : ''}>${[15, 30, 45, 60, 90, 120, 180].map(m => `<option value="${m}" ${m === st.settings.session_minutes ? 'selected' : ''}>${m} min</option>`).join('')}</select></span></div>
         <div class="plan small" style="margin-top:10px">${plan}</div>
-        <div class="bar" style="margin-top:12px"><i style="--p:${Math.min(100, Math.round(st.plan.minutes / st.settings.session_minutes * 100))}%"></i></div>
+        ${free ? `<div class="tiny dim" style="margin-top:10px">No time limit: your top steps in order, about ${dur(st.plan.minutes * 60, true)} in all.</div>` : `<div class="bar" style="margin-top:12px"><i style="--p:${Math.min(100, Math.round(st.plan.minutes / st.settings.session_minutes * 100))}%"></i></div>`}
       </div>
       <div class="card reveal" style="--i:4"><h3 style="margin-bottom:12px">Timers</h3><div class="timers">${timers || '<div class="dim">Waiting for world state…</div>'}</div></div>
       <div class="card reveal" style="--i:5"><div class="row between"><h3>${icon('goal')} Goals</h3><button class="small ghost" data-act="nav" data-view="guides">Add</button></div><div style="margin-top:8px">${goals}</div></div>
@@ -577,10 +579,10 @@ VIEW_RENDER.progress = () => {
   const arcs = [...new Set(st.progress.map(q => q.arc))];
   const quests = arcs.map(a => `<div class="card flat" style="margin-top:10px"><h4 class="label" style="margin-bottom:8px">${esc(a)}</h4>
     ${st.progress.filter(q => q.arc === a).map(q => {
-    const state = q.done ? (q.detected ? '<span class="tag good">Done · from your log</span>' : '<span class="tag good">Done</span>') : q.available ? '<span class="tag accent">Available</span>' : `<span class="tag" title="${esc(q.missing.join(', '))}">${icon('lock')} Locked</span>`;
+    const state = q.done ? (q.detected ? `<span class="tag good">Done · ${q.from === 'steam' ? 'Steam achievement' : 'from your log'}</span>` : '<span class="tag good">Done</span>') : q.available ? '<span class="tag accent">Available</span>' : `<span class="tag" title="${esc(q.missing.join(', '))}">${icon('lock')} Locked</span>`;
     const hidden = q.spoiler && !st.settings.spoilers && !q.done;
     return `<div class="src" style="grid-template-columns:auto 1fr auto"><button class="check ${q.done ? 'on' : ''}" data-act="quest" data-id="${q.id}" data-value="${q.done ? 0 : 1}" aria-label="${esc(q.name)} done"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg></button>
-      <div><div>${esc(q.name)} ${q.main ? '' : '<span class="tiny dim">side</span>'}</div><div class="tiny dim">${hidden ? 'Unlocks: hidden (spoilers off)' : esc(q.unlocks)}</div></div>${state}</div>`;
+      <div><div>${esc(q.name)} ${q.main ? '' : '<span class="tiny dim">side</span>'}</div><div class="tiny dim">${hidden ? 'Unlocks: hidden (spoilers off)' : esc(q.unlocks)}</div>${q.available && !q.done && q.start && !hidden ? `<div class="tiny muted">Start: ${esc(q.start)}</div>` : ''}</div>${state}</div>`;
   }).join('')}</div>`).join('');
   const flags = [['steel_path', 'Steel Path unlocked'], ['arbitrations', 'Arbitrations unlocked'], ['clan', 'In a clan']];
   const stand = ['Cavia rank 5', 'The Hex rank 5', 'Elite Archimedea unlocked'];
@@ -630,7 +632,7 @@ VIEW_RENDER.world = () => {
     return rs.length ? `<div class="tiny dim">Drops here: ${rs.slice(0, 5).map(r => `${esc(r.relic)}${r.rotation ? ` (${esc(r.rotation)})` : ''}`).join(', ')}</div>` : '';
   };
   const fiss = `<div class="card reveal" style="--i:11"><div class="row between"><h3>${icon('relic')} Void Fissures</h3><div class="seg">${tiers.map(t => `<button class="${t === S.fissure ? 'on' : ''}" data-act="fissure" data-value="${t}">${t}</button>`).join('')}</div></div>
-    ${fs.map(f => `<div class="fiss"><span class="tag accent">${esc(f.tier)}</span><span>${esc(f.type)} · ${esc(f.node)} <span class="dim">· ${esc(f.faction)}</span> ${f.hard ? '<span class="tag warn">Steel Path</span>' : ''}${f.storm ? '<span class="tag info">Void Storm</span>' : ''}${here(f)}</span>${until(f.expiry)}</div>`).join('') || '<div class="dim small">None.</div>'}
+    ${fs.map(f => `<div class="fiss"><span class="tag accent">${esc(f.tier)}</span><span>${esc(f.type)} · ${esc(f.node)} ${f.faction ? `<span class="dim">· ${esc(f.faction)}</span> ` : ''}${f.hard ? '<span class="tag warn">Steel Path</span>' : ''}${f.storm ? '<span class="tag info">Void Storm</span>' : ''}${here(f)}</span>${until(f.expiry)}</div>`).join('') || '<div class="dim small">None.</div>'}
     ${RELIC_TIERS.includes(S.fissure) ? relicPanel(S.fissure) : `<div class="tiny dim" style="margin-top:10px">${S.fissure === 'Omnia' ? 'Omnia fissures take a relic of any tier.' : 'Pick a tier to see which of its relics are dropping right now.'}</div>`}</div>`;
   const news = w.news?.length ? `<div class="card reveal" style="--i:12"><h3>News</h3>${w.news.map(n => `<a class="row small" style="padding:6px 0" href="${esc(n.link)}" target="_blank" rel="noopener">${icon('ext')} ${esc(n.message)}</a>`).join('')}</div>` : '';
   return `<div class="pagehead"><div><h1>World</h1><p>Live from DE's world state (via warframestat.us), refreshed every minute${S.st.worldFetched ? ` · last ${timeOf(S.st.worldFetched)}` : ''}.</p></div><button class="small" data-act="refresh" data-what="world">${icon('refresh')} Refresh</button></div>
@@ -836,10 +838,13 @@ VIEW_RENDER.settings = () => {
     <div class="card reveal" style="--i:2"><h3>Coach</h3>
       <div class="setting" style="grid-template-columns:1fr"><div><div>Focus</div><div class="d">What the coach ranks first.</div></div>
         <div class="grid g2" style="margin-top:10px">${Object.entries(FOCUS).map(([k, v]) => `<button class="choice ${s.focus === k ? 'on' : ''}" data-act="set" data-key="focus" data-value="${k}"><b>${v[0]}</b><span>${v[1]}</span></button>`).join('')}</div></div>
-      <div class="setting"><div><div>Session length</div><div class="d">The plan on the Coach page fills this much time.</div></div><input type="number" min="10" max="600" step="5" value="${s.session_minutes}" data-act="session" aria-label="Session length in minutes" style="width:90px"></div>
+      <div class="setting"><div><div>Session length</div><div class="d">The plan on the Coach page fills this much time.</div></div><input type="number" min="10" max="600" step="5" value="${s.session_minutes}" data-act="session" aria-label="Session length in minutes" style="width:90px" ${s.session_unlimited ? 'disabled' : ''}></div>
+      ${sw('session_unlimited', !!s.session_unlimited, 'No session time limit', 'Plan your top steps without a clock, and long quests aren\'t marked down. Same as "No limit" on the Coach page.')}
       <div class="setting" style="grid-template-columns:1fr"><div><div>Never suggest</div><div class="d">Activities you don't want to hear about.</div></div>
         <div class="row wrap" style="margin-top:8px">${AVOID.map(([k, l]) => `<button class="small ${avoid.has(k) ? 'primary' : ''}" data-act="avoid" data-value="${k}">${esc(l)}</button>`).join('')}</div></div>
       ${sw('spoilers', s.spoilers, 'Show story spoilers', 'Show what late quests unlock before you play them.')}
+      <div class="setting"><div><div>Up next</div><div class="d">How many steps the Coach page lists.</div></div>${segSet('next_count', s.next_count || 10, [[5, '5'], [10, '10'], [15, '15'], [20, '20']])}</div>
+      <div class="setting"><div><div>Open on</div><div class="d">The page the coach window starts on.</div></div>${segSet('start_view', s.start_view || 'coach', [['coach', 'Coach'], ['today', 'Today'], ['guides', 'Guides'], ['find', 'Find'], ['progress', 'Progress'], ['world', 'World']])}</div>
     </div>
     <div class="card reveal" style="--i:4"><h3>Market and data</h3>
       <div class="setting"><div><div>Platform</div></div>${segSet('platform', s.platform, [['pc', 'PC'], ['ps4', 'PlayStation'], ['xbox', 'Xbox'], ['switch', 'Switch'], ['mobile', 'Mobile']])}</div>
@@ -861,6 +866,9 @@ VIEW_RENDER.settings = () => {
       ${sw('hud', h.next, 'Next step', '', 'next')}${sw('hud', h.timers, 'Timers', '', 'timers')}${sw('hud', h.checklist, 'Daily checklist count', '', 'checklist')}
       ${sw('hud', h.tips !== false, 'Why it matters (tip line)', '', 'tips')}${sw('hud', h.location, 'Where you are', '', 'location')}${sw('hud', h.rewards, 'Relic prices on the reward screen', '', 'rewards')}${sw('hud', h.hover, 'Node info when you hover the star chart', '', 'hover')}
       ${sw('hud', h.keys !== false, 'Hotkey reminder', 'A line at the bottom of the HUD with your keys.', 'keys')}
+      <div class="setting"><div><div>HUD size</div><div class="d">Bigger for 4K or across the room, smaller to keep it out of the way.</div></div>${segSet('hud', h.size ?? 1, [[0.85, 'Small'], [1, 'Normal'], [1.2, 'Large'], [1.4, 'Huge']], 'size')}</div>
+      <div class="setting"><div><div>Fade speed</div><div class="d">How quickly the HUD fades in and out.</div></div>${segSet('hud', h.fade || 'normal', [['fast', 'Fast'], ['normal', 'Normal'], ['slow', 'Slow']], 'fade')}</div>
+      ${sw('hud', h.peek !== false, 'See-through under the mouse', 'It fades almost clear while your mouse is over it.', 'peek')}
       <div class="setting"><div><div>Hotkeys</div><div class="d">Work only while Warframe or the coach is in front. Picking a key another action uses swaps the two.</div></div><span class="row small">HUD ${segSet('hotkeys', key('hud'), fkeys, 'hud')}</span></div>
       <div class="setting"><div></div><span class="row small">Coach ${segSet('hotkeys', key('panel'), fkeys, 'panel')}</span></div>
       <div class="setting"><div></div><span class="row small">Where to go ${segSet('hotkeys', key('route'), fkeys, 'route')}</span></div>
@@ -869,9 +877,9 @@ VIEW_RENDER.settings = () => {
     </div>
     <div class="card reveal" style="--i:4"><h3>${icon('route')} Travel macro</h3>
       <div class="nodechip warnchip">${icon('bell')} This one presses keys and moves the mouse in the game for you. DE's rules forbid automation that interacts with the game "in any way", so it's off unless you turn it on, and any risk to your account is yours.</div>
-      ${sw('travel', s.travel?.enabled, `Take me there with ${esc(key('route'))}`, 'From your Orbiter: opens Navigation, zooms out and waits on the right planet. You click the planet; it puts you on the node. Move away to stop it.', 'enabled')}
-      ${sw('travel', s.travel?.start, 'Also start the mission', 'After your planet click it clicks the node too; the game gives you a few seconds to cancel.', 'start')}
-      <div class="setting"><div><div>Star chart mapped</div><div class="d">${esc((S.st.travel?.planets || []).join(', ') || 'none yet')}. Other planets get directions on the HUD instead.</div></div><button class="small" data-act="travel-test" title="Opens Navigation now and goes to your next step's node">${icon('play')} Try it</button></div>
+      ${sw('travel', s.travel?.enabled, `Take me there with ${esc(key('route'))}`, 'From your Orbiter: opens Navigation (or POM-2 PC and Tau for Höllvania and the Dark Refractory), switches to the Railjack or Duviri chart when needed and waits on the right planet or region. You click it; it puts you on the node. Move away to stop it.', 'enabled')}
+      ${sw('travel', s.travel?.start, 'Also start the mission', 'After your planet click it clicks a star chart node too; the game gives you a few seconds to cancel. Railjack, Duviri and Höllvania spots are only pointed at.', 'start')}
+      <div class="setting"><div><div>Star chart mapped</div><div class="d">${esc((S.st.travel?.planets || []).join(', ') || 'none yet')}. The Tau system's chart opens after the Tau quest: until it's mapped, the HUD gives directions.</div></div><button class="small" data-act="travel-test" title="Opens Navigation now and goes to your next step's node">${icon('play')} Try it</button></div>
       ${S.st.travel?.last ? `<div class="tiny dim">Last run: ${esc(S.st.travel.last.name)} (${esc(S.st.travel.last.planet)}) ready in ${S.st.travel.last.seconds}s (not counting your click)${S.st.travel.last.result ? ` · ${S.st.travel.last.result === 'ok' ? 'landed on the right node' : esc(S.st.travel.last.result)}` : ''}</div>` : ''}
     </div>
     <div class="card reveal" style="--i:5"><h3>App and updates</h3>
@@ -881,11 +889,13 @@ VIEW_RENDER.settings = () => {
         <span class="row">${S.st.update?.state === 'ready' ? `<button class="small primary" data-act="update-restart">${icon('refresh')} Restart to update</button>` : ''}${S.st.update?.off ? '' : `<button class="small" data-act="update-check">${icon('refresh')} Check now</button>`}</span></div>
       ${sw('frameless', s.frameless !== false, 'Borderless window', 'No Windows title bar or border. Drag the top bar to move it and the bottom-right corner to resize it.')}
       ${sw('notify', S.st.settings.notify?.baro !== false, "Tell me when Baro Ki'Teer arrives", '', 'baro')}
+      ${sw('notify', S.st.settings.notify?.quests !== false, 'Tell me when a quest is done', 'Read from your game log: your next step moves on by itself. "I finished it" still works.', 'quests')}
+      ${sw('notify', S.st.settings.notify?.resets !== false, 'Daily and weekly reset reminders', 'A note in the coach and the HUD when the dailies (00:00 UTC) or weeklies (Monday) reset.', 'resets')}
       <p class="small dim">Version ${esc(S.st.app)}. Updates are signed by the publisher and checked file by file before they're used.</p>
     </div>
     <div class="card reveal" style="--i:6"><h3>About and safety</h3><p class="small muted">The Tenno Collective ${esc(S.st.app)}. It only reads the EE.log text file the game writes, plus public data: DE's world state (via warframestat.us), community item and drop-table data (WFCD) and warframe.market's public prices. It never reads game memory or network traffic and never changes game files. It presses keys for you only if you turn on the travel macro. DE's rule: third-party tools are used at your own risk.</p>
       <p class="small dim">This product isn't affiliated with or endorsed by Digital Extremes. Warframe is a trademark of Digital Extremes Ltd.</p>
-      <button class="small" data-act="quit">${icon('x')} Quit the coach</button></div>
+      <span class="row"><button class="small" data-act="restart">${icon('refresh')} Restart the coach</button><button class="small" data-act="quit">${icon('x')} Quit the coach</button></span></div>
   </div></div>`;
 };
 
@@ -1158,7 +1168,7 @@ const ACT = {
   'watch-remove': el => player({ op: 'watch_remove', slug: el.dataset.slug }),
   'relic-use': el => player({ op: 'relic', value: el.dataset.name }).then(() => toast('The HUD will show these prices on the reward screen.', 'good')),
   set: el => {
-    let v = el.dataset.value; v = v === 'true' ? true : v === 'false' ? false : v === 'null' ? null : v;
+    let v = el.dataset.value; v = v === 'true' ? true : v === 'false' ? false : v === 'null' ? null : /^\d+(\.\d+)?$/.test(v) ? +v : v;
     const patch = el.dataset.sub ? { [el.dataset.key]: { [el.dataset.sub]: v } } : { [el.dataset.key]: v };
     if (el.classList.contains('switch')) el.classList.toggle('on');
     if (el.dataset.key === 'theme') { document.body.dataset.theme = v; }
@@ -1217,6 +1227,11 @@ const ACT = {
   'upd-later': () => { closeOverlay(); toast('It installs by itself the next time the coach starts.', 'info', 3500); },
   reset: () => { if (confirm('Clear your ticks, goals, guide steps, Mastery Rank and unlock switches? Settings, builds and your price watchlist stay.')) player({ op: 'reset_all' }).then(() => toast('Progress cleared. The coach starts fresh from your game log.', 'good')); },
   quit: () => { if (confirm('Quit The Tenno Collective? The HUD closes too.')) api.post('/api/window', { action: 'quit' }); },
+  'session-free': () => setSetting({ session_unlimited: !S.st.settings.session_unlimited }),
+  restart: () => {  // the same safe restart as "Restart to update": this copy quits, then a fresh one opens
+    toast('Restarting: the coach will be right back.', 'info');
+    api.post('/api/update', { action: 'restart' }).then(r => { if (r && r.ok === false) toast(r.error || 'Could not restart.', 'error'); }).catch(() => {});
+  },
   noop: () => { },
 };
 document.addEventListener('click', e => {
@@ -1292,7 +1307,10 @@ function connect() {
     if (S.st && next.app !== S.st.app) { location.reload(); return; }  // the coach updated: load the new page too
     S.st = next;
     S.promoted = null;  // the coach's own order now includes your pick
-    if (first) { document.body.classList.remove('booting'); }
+    if (first) {
+      document.body.classList.remove('booting');
+      if (!S.fromHash && VIEWS.some(v => v.id === next.settings.start_view)) S.view = next.settings.start_view;
+    }
     render(first);
   });
   es.addEventListener('toast', e => {
@@ -1324,7 +1342,7 @@ function connect() {
 if (HUD) document.body.classList.add('hud');
 else {
   const h = location.hash.slice(1);
-  if (VIEWS.some(v => v.id === h)) S.view = h;
+  if (VIEWS.some(v => v.id === h)) { S.view = h; S.fromHash = true; }  // a page named in the address wins over "Open on"
   document.querySelectorAll('[data-icon]').forEach(el => { el.outerHTML = icon(el.dataset.icon); });
   motes();
 }

@@ -1,9 +1,17 @@
 {
- "about": "Where things sit on Warframe's star chart, as fractions of the game window. Measured 2026-12-09 at 2560x1440 (16:9) by walking every planet with the arrow keys and reading the pointer; the game's log named each node. 'solar' is the fully zoomed-out system view.",
+ "about": "Where things sit on Warframe's star chart, as fractions of the game window, measured at 2560x1440 (16:9). Planet nodes: walked with the arrow keys 2026-12-09 (the game's log named each node), every planet re-checked against the screen 2026-12-10. 'solar' is the fully zoomed-out system view (mouse wheel); 'anchors' are where the arrow keys put the pointer on each planet there. Railjack ('proxima', its regions' nodes), Duviri, Höllvania (pause menu > POM-2 PC), the Dark Refractory (pause menu > TAU) and the Steel Path switch were mapped 2026-12-10. The Tau system's chart opens only after the Tau quest.",
  "menu": {
   "navigation": [
    0.1867,
    0.3222
+  ],
+  "pom2": [
+   0.1772,
+   0.3712
+  ],
+  "tau": [
+   0.1525,
+   0.42
   ]
  },
  "solar": {
@@ -80,9 +88,204 @@
    0.398
   ],
   "Kuva Fortress": [
-   0.603,
-   0.3773
+   0.568,
+   0.259
+  ],
+  "Dojo": [
+   0.2603,
+   0.5995
   ]
+ },
+ "anchors": {
+  "Mercury": [
+   0.4615,
+   0.5287
+  ],
+  "Venus": [
+   0.5288,
+   0.5739
+  ],
+  "Earth": [
+   0.5845,
+   0.464
+  ],
+  "Lua": [
+   0.614,
+   0.4762
+  ],
+  "Mars": [
+   0.5666,
+   0.3626
+  ],
+  "Phobos": [
+   0.5948,
+   0.3162
+  ],
+  "Deimos": [
+   0.524,
+   0.3907
+  ],
+  "Ceres": [
+   0.4389,
+   0.3358
+  ],
+  "Jupiter": [
+   0.3716,
+   0.4457
+  ],
+  "Europa": [
+   0.3221,
+   0.4689
+  ],
+  "Saturn": [
+   0.4093,
+   0.619
+  ],
+  "Uranus": [
+   0.4979,
+   0.6923
+  ],
+  "Neptune": [
+   0.647,
+   0.6447
+  ],
+  "Pluto": [
+   0.7177,
+   0.4676
+  ],
+  "Sedna": [
+   0.5,
+   0.2332
+  ],
+  "Eris": [
+   0.6538,
+   0.3578
+  ],
+  "Void": [
+   0.2589,
+   0.464
+  ],
+  "Zariman": [
+   0.2562,
+   0.3614
+  ],
+  "Dojo": [
+   0.2603,
+   0.5995
+  ]
+ },
+ "kuva_fortress": {
+  "about": "Where the fortress was seen (unix time, its spot in the system view, how far its node view sat from the stored nodes). It moves around the system once every 50 hours; the macro finds it with the arrow keys.",
+  "period_h": 50,
+  "samples": [
+   [
+    1796781971,
+    0.603,
+    0.3773,
+    0.0179,
+    -0.0916
+   ],
+   [
+    1796934209,
+    0.5604,
+    0.2637,
+    0.0,
+    0.0
+   ],
+   [
+    1796936067,
+    0.568,
+    0.259,
+    0.0033,
+    0.0034
+   ]
+  ]
+ },
+ "railjack": {
+  "card": [
+   0.9052,
+   0.1368
+  ],
+  "zoom_out": [
+   0.9107,
+   0.9316
+  ],
+  "pan": {
+   "about": "A Railjack region view pans away from the pointer once it settles (~2 s). Each node's 'pan' is how far it moves left-right per unit the pointer moves; up-down it moves 'ratio_y' times that. The pan stops once the pointer is 'reach' right of or below the screen centre (fractions; none seen to the left or up). Node 'pos' in a Proxima map is where it sits with the pointer at the screen centre; the macro aims 'label' to the right of the icon, where the icon meets the node's name (both highlight it). Measured 2026-12-10 in all seven regions.",
+   "centre": [
+    0.5,
+    0.5006
+   ],
+   "ratio_y": 1.33,
+   "reach": [
+    0.1284,
+    0.1233
+   ],
+   "label": 0.008
+  }
+ },
+ "proxima": {
+  "Earth Proxima": [
+   0.6353,
+   0.4908
+  ],
+  "Venus Proxima": [
+   0.5495,
+   0.6569
+  ],
+  "Saturn Proxima": [
+   0.3661,
+   0.7302
+  ],
+  "Neptune Proxima": [
+   0.7315,
+   0.7692
+  ],
+  "Pluto Proxima": [
+   0.8345,
+   0.4884
+  ],
+  "Uranus Proxima": [
+   0.5014,
+   0.8462
+  ],
+  "Veil Proxima": [
+   0.3228,
+   0.243
+  ],
+  "Dry Dock": [
+   0.136,
+   0.7033
+  ]
+ },
+ "duviri": {
+  "card": [
+   0.8077,
+   0.1368
+  ]
+ },
+ "steel_path": {
+  "switch": [
+   0.9382,
+   0.5201
+  ],
+  "steel": [
+   0.9389,
+   0.591
+  ],
+  "normal": [
+   0.9389,
+   0.4689
+  ]
+ },
+ "places": {
+  "Duviri": "duviri",
+  "Höllvania": "pom2",
+  "Dark Refractory": "tau"
+ },
+ "unreachable": {
+  "KUIPER RELAY": "Eris",
+  "LEONOV RELAY": "Europa"
  },
  "planets": {
   "Jupiter": {
@@ -231,8 +434,8 @@
    "DESDEMONA": {
     "id": "SolNode98",
     "pos": [
-     0.425,
-     0.2243
+     0.3729,
+     0.3968
     ]
    },
    "NEPTUNE JUNCTION": {
@@ -283,6 +486,55 @@
      0.457,
      0.1556
     ]
+   },
+   "CAELUS": {
+    "id": "SolNode907",
+    "pos": [
+     0.5694,
+     0.2686
+    ]
+   },
+   "ARIEL": {
+    "id": "SolNode33",
+    "pos": [
+     0.3427,
+     0.3175
+    ]
+   },
+   "CRESSIDA": {
+    "id": "SolNode83",
+    "pos": [
+     0.4952,
+     0.3248
+    ]
+   },
+   "SYCORAX": {
+    "id": "SolNode34",
+    "pos": [
+     0.2617,
+     0.5263
+    ]
+   },
+   "STEPHANO": {
+    "id": "SolNode122",
+    "pos": [
+     0.3338,
+     0.6386
+    ]
+   },
+   "CALIBAN": {
+    "id": "SolNode60",
+    "pos": [
+     0.3194,
+     0.7741
+    ]
+   },
+   "PONTIS TOWER": {
+    "pos": [
+     0.6806,
+     0.5324
+    ],
+    "note": "Railjack node shown on the Uranus view"
    }
   },
   "Deimos": {
@@ -489,8 +741,7 @@
     "pos": [
      0.793,
      0.409
-    ],
-    "unsure": true
+    ]
    },
    "REGNA": {
     "id": "SolNode48",
@@ -511,6 +762,13 @@
     "pos": [
      0.5395,
      0.8576
+    ]
+   },
+   "CYPRESS": {
+    "id": "SolNode56",
+    "pos": [
+     0.7953,
+     0.6435
     ]
    }
   },
@@ -716,8 +974,8 @@
    "TOLSTOJ": {
     "id": "SolNode108",
     "pos": [
-     0.35,
-     0.1792
+     0.25,
+     0.1575
     ]
    }
   },
@@ -1244,8 +1502,8 @@
    "ILIAD": {
     "id": "SettlementNode20",
     "pos": [
-     0.8094,
-     0.1368
+     0.6277,
+     0.177
     ]
    },
    "KEPLER": {
@@ -1300,8 +1558,8 @@
    "STICKNEY": {
     "id": "SettlementNode3",
     "pos": [
-     0.5699,
-     0.25
+     0.421,
+     0.2601
     ]
    },
    "TO MARS": {
@@ -1765,10 +2023,9 @@
    "AKKAD": {
     "id": "ClanNode18",
     "pos": [
-     0.8094,
-     0.1368
-    ],
-    "unsure": true
+     0.6016,
+     0.2393
+    ]
    },
    "BRUGIA": {
     "id": "SolNode153",
@@ -1853,63 +2110,77 @@
      0.3523,
      0.4458
     ]
+   },
+   "MUTALIST ALAD V ASSASSINATE": {
+    "pos": [
+     0.2383,
+     0.3162
+    ],
+    "note": "Needs a Mutalist Alad V Nav Coordinate key: locked without one"
+   },
+   "JORDAS GOLEM ASSASSINATE": {
+    "pos": [
+     0.7266,
+     0.2454
+    ],
+    "note": "Needs a Jordas Golem key (Jordas Precept): locked without one"
    }
   },
   "Kuva Fortress": {
    "DAKATA": {
     "id": "SolNode746",
     "pos": [
-     0.4406,
-     0.7069
+     0.4231,
+     0.7973
     ]
    },
    "GARUS": {
     "id": "SolNode748",
     "pos": [
-     0.4852,
-     0.4035
+     0.4663,
+     0.4957
     ]
    },
    "KORO": {
     "id": "SolNode741",
     "pos": [
-     0.582,
-     0.6611
+     0.5639,
+     0.7546
     ]
    },
    "NABUK": {
     "id": "SolNode742",
     "pos": [
-     0.5695,
-     0.5243
+     0.5522,
+     0.6142
     ]
    },
    "PAGO": {
     "id": "SolNode747",
     "pos": [
-     0.6043,
-     0.4056
+     0.5852,
+     0.4969
     ]
    },
    "ROTUMA": {
     "id": "SolNode743",
     "pos": [
-     0.4793,
-     0.5486
+     0.4622,
+     0.6386
     ]
    },
    "TAMU": {
     "id": "SolNode745",
     "pos": [
-     0.4242,
-     0.2875
+     0.4066,
+     0.3785
     ]
    },
    "TAVEUNI": {
     "id": "SolNode744",
     "pos": [
-     0.5508,
-     0.2931
+     0.533,
+     0.3834
     ]
    }
   },
@@ -2082,6 +2353,511 @@
     "pos": [
      0.3945,
      0.4069
+    ]
+   }
+  },
+  "Dojo": {},
+  "Earth Proxima": {
+   "BENDAR CLUSTER": {
+    "id": "CrewBattleNode522",
+    "pos": [
+     0.6841,
+     0.188
+    ],
+    "pan": 0.248
+   },
+   "KORM'S BELT": {
+    "id": "CrewBattleNode519",
+    "pos": [
+     0.3049,
+     0.3468
+    ],
+    "pan": 0.243
+   },
+   "OGAL CLUSTER": {
+    "id": "CrewBattleNode518",
+    "pos": [
+     0.2212,
+     0.5861
+    ],
+    "pan": 0.259
+   },
+   "IOTA TEMPLE": {
+    "id": "CrewBattleNode509",
+    "pos": [
+     0.3489,
+     0.6716
+    ],
+    "pan": 0.238
+   },
+   "SOVER STRAIT": {
+    "id": "CrewBattleNode502",
+    "pos": [
+     0.6058,
+     0.8474
+    ],
+    "pan": 0.236
+   },
+   "FREE FLIGHT": {
+    "pos": [
+     0.7816,
+     0.5177
+    ],
+    "pan": 0.238
+   }
+  },
+  "Venus Proxima": {
+   "FALLING GLORY": {
+    "id": "CrewBattleNode514",
+    "pos": [
+     0.1772,
+     0.1746
+    ],
+    "pan": 0.304
+   },
+   "BIFROST ECHO": {
+    "id": "CrewBattleNode503",
+    "pos": [
+     0.7418,
+     0.3748
+    ],
+    "pan": 0.308
+   },
+   "VESPER STRAIT": {
+    "id": "CrewBattleNode513",
+    "pos": [
+     0.1957,
+     0.6288
+    ],
+    "pan": 0.308
+   },
+   "BEACON SHIELD RING": {
+    "id": "CrewBattleNode511",
+    "pos": [
+     0.7885,
+     0.6801
+    ],
+    "pan": 0.297
+   },
+   "LUCKLESS EXPANSE": {
+    "id": "CrewBattleNode515",
+    "pos": [
+     0.2747,
+     0.7839
+    ],
+    "pan": 0.264
+   },
+   "ORVIN-HAARC": {
+    "id": "CrewBattleNode512",
+    "pos": [
+     0.5288,
+     0.873
+    ],
+    "pan": 0.308
+   }
+  },
+  "Saturn Proxima": {
+   "KRONIA RELAY": {
+    "pos": [
+     0.3929,
+     0.1441
+    ],
+    "pan": 0.147
+   },
+   "VAND CLUSTER": {
+    "id": "CrewBattleNode535",
+    "pos": [
+     0.4897,
+     0.138
+    ],
+    "pan": 0.245
+   },
+   "KASIO'S REST": {
+    "id": "CrewBattleNode530",
+    "pos": [
+     0.1442,
+     0.2869
+    ],
+    "pan": 0.206
+   },
+   "LUPAL PASS": {
+    "id": "CrewBattleNode534",
+    "pos": [
+     0.7054,
+     0.2894
+    ],
+    "pan": 0.182
+   },
+   "MORDO CLUSTER": {
+    "id": "CrewBattleNode501",
+    "pos": [
+     0.5515,
+     0.7302
+    ],
+    "pan": 0.231
+   },
+   "NODO GAP": {
+    "id": "CrewBattleNode533",
+    "pos": [
+     0.2713,
+     0.7839
+    ],
+    "pan": 0.136
+   }
+  },
+  "Neptune Proxima": {
+   "SOVEREIGN GRASP": {
+    "id": "CrewBattleNode524",
+    "pos": [
+     0.364,
+     0.1282
+    ],
+    "pan": 0.245
+   },
+   "BROM CLUSTER": {
+    "id": "CrewBattleNode525",
+    "pos": [
+     0.3249,
+     0.348
+    ],
+    "pan": 0.269
+   },
+   "MAMMON'S PROSPECT": {
+    "id": "CrewBattleNode523",
+    "pos": [
+     0.1957,
+     0.4554
+    ],
+    "pan": 0.245
+   },
+   "ARVA VECTOR": {
+    "id": "CrewBattleNode504",
+    "pos": [
+     0.785,
+     0.4615
+    ],
+    "pan": 0.25
+   },
+   "ENKIDU ICE DRIFTS": {
+    "id": "CrewBattleNode521",
+    "pos": [
+     0.2816,
+     0.6618
+    ],
+    "pan": 0.252
+   },
+   "NU-GUA MINES": {
+    "id": "CrewBattleNode516",
+    "pos": [
+     0.7232,
+     0.7814
+    ],
+    "pan": 0.252
+   }
+  },
+  "Pluto Proxima": {
+   "PEREGRINE AXIS": {
+    "id": "CrewBattleNode536",
+    "pos": [
+     0.318,
+     0.2381
+    ],
+    "pan": 0.32
+   },
+   "ORCUS RELAY": {
+    "pos": [
+     0.4066,
+     0.5348
+    ],
+    "pan": 0.315
+   },
+   "PROFIT MARGIN": {
+    "id": "CrewBattleNode529",
+    "pos": [
+     0.3214,
+     0.6593
+    ],
+    "pan": 0.313
+   },
+   "OBOL CROSSING": {
+    "id": "CrewBattleNode528",
+    "pos": [
+     0.6916,
+     0.7656
+    ],
+    "pan": 0.318
+   },
+   "FENTON'S FIELD": {
+    "id": "CrewBattleNode531",
+    "pos": [
+     0.4966,
+     0.8425
+    ],
+    "pan": 0.315
+   },
+   "KHUFU ENVOY": {
+    "id": "CrewBattleNode526",
+    "pos": [
+     0.7809,
+     0.2845
+    ],
+    "pan": 0.334
+   },
+   "SEVEN SIRENS": {
+    "id": "CrewBattleNode527",
+    "pos": [
+     0.8393,
+     0.6068
+    ],
+    "pan": 0.311
+   }
+  },
+  "Uranus Proxima": {
+   "THE KUVA WYTCH": {
+    "pos": [
+     0.7225,
+     0.3138
+    ],
+    "pan": 0.245
+   },
+   "PONTIS TOWER": {
+    "pos": [
+     0.6367,
+     0.4725
+    ],
+    "pan": 0.241
+   },
+   "SCORIA'S ANGEL": {
+    "pos": [
+     0.7225,
+     0.7118
+    ],
+    "pan": 0.245
+   }
+  },
+  "Veil Proxima": {
+   "ERATO": {
+    "id": "CrewBattleNode541",
+    "pos": [
+     0.2507,
+     0.348
+    ],
+    "pan": 0.199
+   },
+   "SABMIR CLOUD": {
+    "id": "CrewBattleNode543",
+    "pos": [
+     0.489,
+     0.3724
+    ],
+    "aka": [
+     "SAMBIR CLOUD"
+    ],
+    "pan": 0.201
+   },
+   "NSU GRID": {
+    "id": "CrewBattleNode550",
+    "pos": [
+     0.6641,
+     0.4249
+    ],
+    "pan": 0.194
+   },
+   "LU-YAN": {
+    "id": "CrewBattleNode542",
+    "pos": [
+     0.4327,
+     0.4664
+    ],
+    "pan": 0.206
+   },
+   "ARC SILVER": {
+    "id": "CrewBattleNode540",
+    "pos": [
+     0.3317,
+     0.5336
+    ],
+    "pan": 0.203
+   },
+   "NUMINA": {
+    "id": "CrewBattleNode539",
+    "pos": [
+     0.1628,
+     0.5775
+    ],
+    "pan": 0.187
+   },
+   "FLEXA": {
+    "id": "CrewBattleNode553",
+    "pos": [
+     0.5714,
+     0.5556
+    ],
+    "pan": 0.187
+   },
+   "CALABASH": {
+    "id": "CrewBattleNode538",
+    "pos": [
+     0.1799,
+     0.7607
+    ],
+    "pan": 0.21
+   },
+   "H-2 CLOUD": {
+    "id": "CrewBattleNode554",
+    "pos": [
+     0.6216,
+     0.7241
+    ],
+    "pan": 0.203
+   },
+   "R-9 CLOUD": {
+    "id": "CrewBattleNode555",
+    "pos": [
+     0.467,
+     0.8144
+    ],
+    "pan": 0.222
+   }
+  },
+  "Dry Dock": {},
+  "Duviri": {
+   "THE CIRCUIT": {
+    "id": "SolNode238",
+    "pos": [
+     0.261,
+     0.6105
+    ],
+    "aka": [
+     "ENDLESS"
+    ]
+   },
+   "THE DUVIRI EXPERIENCE": {
+    "id": "SolNode236",
+    "pos": [
+     0.5082,
+     0.6593
+    ]
+   },
+   "THE LONE STORY": {
+    "id": "SolNode237",
+    "pos": [
+     0.7418,
+     0.6105
+    ]
+   },
+   "ISLEWEAVER": {
+    "pos": [
+     0.1525,
+     0.2564
+    ]
+   },
+   "DORMIZONE": {
+    "pos": [
+     0.8626,
+     0.9304
+    ]
+   }
+  },
+  "Höllvania": {
+   "SOLSTICE SQUARE": {
+    "pos": [
+     0.2198,
+     0.1832
+    ],
+    "note": "Locked until The Hex rank 4"
+   },
+   "OLD KONDERUK": {
+    "pos": [
+     0.3544,
+     0.1636
+    ],
+    "aka": [
+     "HELL-SCRUB: TECHROT"
+    ]
+   },
+   "MISCHTA RAMPARTS": {
+    "pos": [
+     0.5865,
+     0.1392
+    ],
+    "aka": [
+     "HELL-SCRUB: SCALDRA"
+    ]
+   },
+   "KÖBINN WEST": {
+    "pos": [
+     0.2404,
+     0.3419
+    ],
+    "aka": [
+     "LEGACYTE HARVEST"
+    ]
+   },
+   "VICTORY PLAZA": {
+    "pos": [
+     0.3984,
+     0.3785
+    ],
+    "aka": [
+     "ASSASSINATE: H-09 TANK"
+    ]
+   },
+   "MAUSOLEUM EAST": {
+    "pos": [
+     0.6703,
+     0.3028
+    ],
+    "aka": [
+     "EXTERMINATE: SCALDRA"
+    ]
+   },
+   "RHU MANOR": {
+    "pos": [
+     0.5879,
+     0.4347
+    ],
+    "aka": [
+     "EXTERMINATE: TECHROT"
+    ]
+   },
+   "VEHRVOD DISTRICT": {
+    "pos": [
+     0.2569,
+     0.525
+    ],
+    "note": "Locked: Faceoff squad vs squad"
+   },
+   "LOWER VEHRVOD": {
+    "pos": [
+     0.3475,
+     0.6105
+    ]
+   },
+   "HÖLLVANIA CENTRAL MALL": {
+    "pos": [
+     0.5632,
+     0.5934
+    ]
+   },
+   "BACKROOM": {
+    "pos": [
+     0.6332,
+     0.6422
+    ]
+   }
+  },
+  "Dark Refractory": {
+   "THE DESCENDIA": {
+    "pos": [
+     0.2184,
+     0.464
+    ]
+   },
+   "THE PERITA REBELLION": {
+    "pos": [
+     0.7802,
+     0.464
     ]
    }
   }

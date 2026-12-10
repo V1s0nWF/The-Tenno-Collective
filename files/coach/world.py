@@ -81,7 +81,8 @@ def summarize(ws):
                                            for c in nw["activeChallenges"]]}
     out["fissures"] = [{"node": _node(f.get("node")), "type": (f.get("missionType") or "").replace("_", " ").title() if "_" in (f.get("missionType") or "") else f.get("missionType"),
                         "tier": f.get("tier"), "tierNum": f.get("tierNum"),
-                        "faction": f.get("enemy"), "expiry": f.get("expiry"), "storm": f.get("isStorm"), "hard": f.get("isHard")}
+                        "faction": None if re.fullmatch(r"\w+Node\d+", f.get("enemy") or "") else f.get("enemy"),  # "TauNode155": no faction yet
+                        "expiry": f.get("expiry"), "storm": f.get("isStorm"), "hard": f.get("isHard")}
                        for f in ws.get("fissures") or [] if not f.get("expired")]
     out["invasions"] = [{"node": i.get("node"), "desc": i.get("desc"), "completion": i.get("completion"),
                          "attacker": _reward(i.get("attacker")), "defender": _reward(i.get("defender"))}

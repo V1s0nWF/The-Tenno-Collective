@@ -4,9 +4,9 @@
 
 **A free companion app for Warframe on Windows that always knows what you should do next.**
 
-[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.0_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.1_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
 
-**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.0, 16 MB). This link always gives you the newest version.
+**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.1, 16 MB). This link always gives you the newest version.
 
 The Tenno Collective sits in your tray and keeps one question answered: *what's the best thing to do right now?* It works
 out your next step from the live world state, your daily and weekly resets, your goals and what your game log says
@@ -42,9 +42,10 @@ Needs Windows 10 or 11 with Microsoft Edge (built into Windows).
   and the HUD and the where-to-go key follow your pick.
 - **Pick a focus** and everything re-ranks: Balanced, Story and unlocks, Get stronger, Mastery Rank, Make Platinum,
   Endgame, Chill or Achievements.
-- **Session plan:** say how long you're playing (15 minutes to 3 hours) and it fills the time with the best-value tasks.
+- **Session plan:** say how long you're playing (15 minutes to 3 hours, or no limit) and it fills the time with the best-value tasks.
 - **Goals:** make any guide, item, achievement or build a goal and pin it to the top.
-- **Reads your game log** for your quests, your Mastery Rank, where you are and your loadout. Your own ticks always win.
+- **Reads your game log** for your quests, your Mastery Rank, where you are and your loadout: finish a quest and your
+  next step moves on by itself. Your own ticks always win.
 
 ### In-game HUD
 A small see-through overlay that never takes your clicks: your next step, reset timers, a checklist, where you are,
@@ -74,7 +75,7 @@ Pick a relic tier to see which relics **drop right now**, which are vaulted, and
 current Prime Resurgence. Type a code like **A21** for a straight answer with the best place to farm it.
 
 ### And
-- **Today:** 31 daily, weekly and limited-time activities with their real reset times; ticks clear themselves at reset.
+- **Today:** 32 daily, weekly and limited-time activities with their real reset times; ticks clear themselves at reset.
 - **Guides:** 26 step-by-step farm guides, from *Your first 20 hours* and *Tau: start here* to *Archon Shards* and *Farm any Warframe*.
 - **Find:** where any item drops, the best node to farm it, which relics have it and which vendor sells it.
 - **Achievements:** all 193 on Steam, easiest first, with how to get each one.
@@ -85,7 +86,10 @@ current Prime Resurgence. Type a code like **A21** for a straight answer with th
 ### Travel macro (optional, off by default)
 Turn it on in Settings and F7 takes you there. It opens Navigation, zooms the star chart all the way out and puts
 your pointer on the right planet in about 3 seconds. You click the planet, and it moves your pointer onto the mission
-node. *Also start the mission* clicks the node for you too. All 19 planets are mapped (280 nodes).
+node. *Also start the mission* clicks the node for you too. Every planet and node is mapped (352 places, checked in
+the game), plus Railjack's Proxima regions, Duviri, Höllvania's NavNow and the Dark Refractory; it can switch the Steel
+Path on or off and finds the Kuva Fortress wherever it has drifted. Railjack, Duviri and Höllvania spots are only
+pointed at, never clicked.
 
 > **Warning:** the travel macro presses keys and moves and clicks your mouse in the game. Digital Extremes' rules
 > forbid automation that interacts with the game. Leave it off unless you accept that risk. Everything else in the
@@ -111,7 +115,7 @@ two scanners is a common false positive for packaged Python apps), or compare it
 Get-FileHash "$env:USERPROFILE\Downloads\WarframeCoach-windows.zip"
 ```
 
-For version 1.2.0 it should show `D76243ED48533F6911723AA375576A90B8E95781B81C953C9A58AE07D86DE6D5`.
+For version 1.2.1 it should show `AA9D97E0296581F2AA3989EC539DBA9E721E21732C7911E6F651FF86CF097564`.
 
 ## What's in this repository
 

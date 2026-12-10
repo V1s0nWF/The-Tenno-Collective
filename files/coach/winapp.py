@@ -61,6 +61,10 @@ user32.GetAsyncKeyState.argtypes = [ctypes.c_int]
 user32.GetAsyncKeyState.restype = ctypes.c_short
 user32.AttachThreadInput.argtypes = [W.DWORD, W.DWORD, W.BOOL]
 user32.BringWindowToTop.argtypes = [W.HWND]
+user32.SwitchToThisWindow.argtypes = [W.HWND, W.BOOL]
+user32.SwitchToThisWindow.restype = None
+user32.MsgWaitForMultipleObjects.argtypes = [W.DWORD, ctypes.c_void_p, W.BOOL, W.DWORD, W.DWORD]
+QS_WAKE = 0x0080 | 0x0008 | 0x0040  # QS_HOTKEY | QS_POSTMESSAGE | QS_SENDMESSAGE: wake the key loop at once
 gdi32.CreateRectRgn.argtypes = [ctypes.c_int] * 4
 gdi32.CreateRectRgn.restype = W.HRGN
 gdi32.GetRgnBox.argtypes = [W.HRGN, ctypes.POINTER(W.RECT)]
@@ -410,11 +414,14 @@ def set_region(hwnd, box):
 
 
 def bring_to_front(hwnd, keep_top=False):
-    """Show the window above a borderless game and give it the keyboard.
+    """Show the window above a borderless game and give it the keyboard and mouse. Returns how that worked
+    ("direct", "attached", "switch") or "" when Windows refused: then it's only shown on top.
 
-    Windows often refuses to let one program pull its window over the app in front: lifting it to the top of
-    the stack makes it visible regardless, and briefly sharing the front window's input queue (no keys or
-    clicks are sent) lets it take the keyboard."""
+    Windows lets a program take the front only if it had the user's last input (a hotkey counts, until the next
+    mouse move goes to the game) or if the focus lock has run out (on the user's PC it's set to 25 days). So each
+    try is checked (SetForegroundWindow can say yes and change nothing), then the input queues of the window in
+    front and of ours are briefly shared, which lets the call through (no keys or clicks are sent), and last the
+    call Alt+Tab itself uses."""
     if user32.IsIconic(hwnd):
         user32.ShowWindow(hwnd, SW_RESTORE)
     elif not user32.IsWindowVisible(hwnd):
@@ -423,17 +430,26 @@ def bring_to_front(hwnd, keep_top=False):
     user32.SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, flags)
     if not keep_top:
         user32.SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, flags)  # still above the game, just not pinned
-    if user32.SetForegroundWindow(hwnd):
-        return True
-    front = user32.GetWindowThreadProcessId(user32.GetForegroundWindow(), None)
+    if user32.SetForegroundWindow(hwnd) and user32.GetForegroundWindow() == hwnd:
+        return "direct"
     me = kernel32.GetCurrentThreadId()
-    if front and front != me and user32.AttachThreadInput(me, front, True):
-        try:
-            user32.BringWindowToTop(hwnd)
-            return bool(user32.SetForegroundWindow(hwnd))
-        finally:
-            user32.AttachThreadInput(me, front, False)
-    return False
+    threads = {user32.GetWindowThreadProcessId(user32.GetForegroundWindow(), None),
+               user32.GetWindowThreadProcessId(hwnd, None)} - {0, me}
+    attached = [t for t in threads if user32.AttachThreadInput(me, t, True)]
+    try:
+        user32.BringWindowToTop(hwnd)
+        user32.SetForegroundWindow(hwnd)
+    finally:
+        for t in attached:
+            user32.AttachThreadInput(me, t, False)
+    if user32.GetForegroundWindow() == hwnd:
+        return "attached"
+    user32.SwitchToThisWindow(hwnd, True)
+    for _ in range(10):  # it may land a moment later
+        if user32.GetForegroundWindow() == hwnd:
+            return "switch"
+        time.sleep(0.01)
+    return ""
 
 
 class Win32:
@@ -488,6 +504,7 @@ class Windows:
         self._held = set()    # hotkey ids whose key is down right now
         self._down = lambda vk: user32.GetAsyncKeyState(vk) & 0x8000
         self.last_key = None  # the last hotkey and how it arrived, for troubleshooting (/api/state)
+        self.last_focus = None  # how F9 last got the coach to the front
         self._launched = 0.0
 
     def _launch(self, path, size, pos=None):
@@ -569,7 +586,11 @@ class Windows:
         if not self.main or not user32.IsWindow(self.main):
             self.main = None
             return self.open_main()
-        bring_to_front(self.main, self.pinned)
+        how = bring_to_front(self.main, self.pinned)
+        self.last_focus = {"how": how or "refused", "front": process_name(user32.GetForegroundWindow()),
+                           "at": time.time()}  # for troubleshooting (/api/state lastFocus)
+        if not how:
+            store.log_error(f"F9: Windows kept {self.last_focus['front']} in front; the coach is only shown on top.")
         self._frame(force=True)
         self._check_updates()
 
@@ -701,5 +722,7 @@ class Windows:
                 self._poll_keys()
             else:
                 self._held.clear()
-            time.sleep(0.03 if active else 0.1)  # neither the game nor the coach in front: no keys to watch
+            # Sleep, but wake the moment a hotkey arrives: Windows lets the coach take the front only until the
+            # player's next mouse move goes to the game. Neither in front: no keys to watch, check less often.
+            user32.MsgWaitForMultipleObjects(0, None, False, 30 if active else 100, QS_WAKE)
         self._sync_keys(False)

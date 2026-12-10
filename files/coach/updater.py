@@ -175,11 +175,18 @@ class Updater:
                     shutil.rmtree(old, ignore_errors=True)
         return final
 
-    def restart(self):
-        """Quit, then start a fresh copy that picks up the staged version. wf_coach starts it only after this copy
-        let go of its lock and port: started any sooner, the new copy saw this one still running and gave up."""
+    def restart(self, hidden=False):
+        """Quit, then start a fresh copy (with the staged version, if there is one): "Restart to update" and Settings'
+        Restart. wf_coach starts it only after this copy let go of its lock and port: started any sooner, the new
+        copy saw this one still running and gave up."""
         exe = sys.executable
-        args = [exe] if getattr(sys, "frozen", False) else [exe, str(CODE / "launcher.py")]
+        if getattr(sys, "frozen", False):
+            args = [exe]
+        elif is_dev_checkout():  # the source folder runs itself, never a staged copy
+            args = [exe, str(CODE / "wf_coach.py")]
+        else:
+            args = [exe, str(CODE / "launcher.py")]
         keep = [a for a in sys.argv[1:] if a not in ("--hidden", "--restarted")]  # e.g. --port; the window opens again
+        keep += ["--hidden"] if hidden else []  # a restart while the player is in game: back in the tray, no window
         self.app.relaunch = args + keep + ["--restarted"]
         self.app.stop()

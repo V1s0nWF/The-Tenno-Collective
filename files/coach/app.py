@@ -24,20 +24,21 @@ def _startup_enabled():
 
 DEFAULT_SETTINGS = {
     "theme": "lotus", "accent": None, "motion": "full", "density": "comfortable", "scale": 1.0, "glass": True,
-    "particles": True, "images": True, "focus": "balanced", "session_minutes": 60, "avoid": [], "spoilers": False,
+    "particles": True, "images": True, "focus": "balanced", "session_minutes": 60, "session_unlimited": False, "next_count": 10, "start_view": "coach", "avoid": [], "spoilers": False,
     "hud": {"enabled": True, "top": True, "opacity": 0.94, "next": True, "timers": True, "checklist": True,
-            "location": True, "rewards": True, "hover": True, "tips": True, "keys": True},
+            "location": True, "rewards": True, "hover": True, "tips": True, "keys": True,
+            "size": 1.0, "fade": "normal", "peek": True},
     "frameless": True,
     "travel": {"enabled": False, "start": False},  # the macro: off until the player turns it on
     "hotkeys": {"hud": "F8", "panel": "F9", "route": "F7", "copy": "F10"},
     "platform": "pc", "crossplay": True, "read_log": True, "eelog_path": None,
-    "notify": {"baro": True, "watch": True, "resets": True, "sound": False}, "clock24": True,
+    "notify": {"baro": True, "watch": True, "resets": True, "sound": False, "quests": True}, "clock24": True,
 }
 DEFAULT_PLAYER = {"mr": None, "quests": {}, "flags": {}, "standing": {}, "owned": {}, "goals": [], "done": {}, "ach": {},
                   "guide_progress": {}, "dismissed": {}, "watch": [], "relic": None, "onboarded": False,
-                  "seen_version": None, "next_id": None, "builds": []}
+                  "seen_version": None, "next_id": None, "builds": [], "log_quests": {}}
 SETTING_TYPES = {"theme": str, "accent": (str, type(None)), "motion": str, "density": str, "scale": (int, float),
-                 "glass": bool, "particles": bool, "images": bool, "focus": str, "session_minutes": int, "avoid": list,
+                 "glass": bool, "particles": bool, "images": bool, "focus": str, "session_minutes": int, "session_unlimited": bool, "next_count": int, "start_view": str, "avoid": list,
                  "spoilers": bool, "hud": dict, "hotkeys": dict, "platform": str, "crossplay": bool, "read_log": bool,
                  "eelog_path": (str, type(None)), "notify": dict, "clock24": bool, "frameless": bool, "travel": dict}
 
@@ -179,6 +180,8 @@ class App:
         while not self._stop.is_set():
             fired = self._dirty.wait(1.0)
             minute = int(time.time() // 60)
+            if minute != last_minute:
+                self._reset_notes()
             if fired or minute != last_minute:
                 self._dirty.clear()
                 last_minute = minute
@@ -187,6 +190,18 @@ class App:
                 except Exception as e:
                     store.log_error("state build failed", e)
                 self._stop.wait(0.3)
+
+    def _reset_notes(self, now=None):
+        """Daily (00:00 UTC) and weekly (Monday 00:00 UTC) resets: a note in the coach and the HUD, if wanted."""
+        now = now or dt.datetime.now(dt.timezone.utc)
+        mark = (now.date(), now.isocalendar()[:2])
+        seen, self._resets = getattr(self, "_resets", None), mark
+        if not seen or not self.settings["notify"].get("resets", True):
+            return
+        if mark[1] != seen[1]:
+            self.toast("Weekly reset: Archon Hunt, The Circuit, Netracells and the other weeklies are fresh.")
+        elif mark[0] != seen[0]:
+            self.toast("Daily reset: the Sortie, your dailies and Nightwave's daily acts are fresh.")
 
     def toast(self, text, kind="info", sticky=False):
         """A note in the coach window and, so you see it in game, in the HUD."""
@@ -209,10 +224,18 @@ class App:
         node = None
         if c.get("quest"):
             q = next((q for q in self.db["quests"]["quests"] if q["id"] == c["quest"]), {})
-            lines = ["Esc > Codex > Quests", f"Choose {q.get('name', c['title'])} and press Start.", q.get("start", "")]
+            start = q.get("start", "")
+            if q.get("where"):  # it starts somewhere else first: a Relay, Cetus, Baro's quest blueprint...
+                lines = [q["where"], start]
+            else:
+                lines = ["Esc > Codex > Quests", f"Choose {q.get('name', c['title'])} and press Start."]
+                rest = re.sub(r"^Codex > Quests(?: after [^,.]*)?[,.]\s*", "", start)  # the first two lines say that part
+                if rest:
+                    lines.append(rest[0].upper() + rest[1:])
         elif c.get("activity"):
             t = next((t for t in snap["tasks"] if t["id"] == c["activity"]), {})
             lines = [t.get("where", "")] + (t.get("detail") or [])[:3]
+            node = t.get("travel")  # {"planet", "name"}: where the travel macro can take you for it
         elif c.get("guide"):
             g = self.guide(c["guide"]) or {}
             step = (g.get("steps") or [{}])[c.get("step") or 0]
@@ -244,10 +267,22 @@ class App:
             lines = (c.get("steps") or [])[:3]
         if node:
             lv = node.get("levels") or [None, None]
-            lines = [f"Esc > Navigation > {node.get('planet')} > {node.get('name')}",
+            lines = [self._chart_path(node) or f"Esc > Navigation > {node.get('planet')} > {node.get('name')}",
                      " · ".join(x for x in (node.get("type"), node.get("faction"), f"lv {lv[0]}-{lv[1]}" if lv[0] else "") if x)] + lines
         target = {"planet": node.get("planet"), "node": node.get("name"), "id": node.get("id")} if node else None
+        if target and node.get("steel") is not None:
+            target["steel"] = bool(node["steel"])
         return {"title": c["title"], "lines": [x for x in lines if x][:5], "target": target}
+
+    def _chart_path(self, node):
+        """The HUD's 'Esc > ...' line from the star chart map: it knows Railjack regions, Duviri, Höllvania..."""
+        try:
+            from . import travel
+            if not hasattr(self, "_chart"):
+                self._chart = travel.load_chart()
+            return travel.directions(self._chart, node.get("planet"), node.get("name"), node.get("id"))
+        except Exception:  # not on Windows: the plain line
+            return None
 
     def _chart_planets(self):
         if not hasattr(self, "_planets"):
@@ -287,10 +322,30 @@ class App:
             from .travel import Travel
             self.travel = Travel(self)
         return self.travel.go(target.get("planet"), target.get("node"), target.get("id"), start=start, skip_esc=skip_esc,
-                              say=lambda text: self.toast(text, "info"))
+                              say=lambda text: self.toast(text, "info"), steel=target.get("steel"))
 
     # ---------- log events ----------
+    def _remember_quests(self):
+        """Every game start writes a new EE.log: keep what it said about quests, or a restart would undo them."""
+        live = self.log.snapshot().get("quests") or {}
+        with self.lock:
+            seen = self.player.setdefault("log_quests", {})
+            before = dict(seen)
+            seen.update({k: True for k, v in live.items() if v})
+            for k, v in live.items():
+                if not v:
+                    seen.pop(k, None)  # the game says not done (another account?): believe it
+            if seen != before:
+                store.save("player.json", self.player)
+
     def on_log(self, kind, data):
+        if kind in ("quest", "loaded", "questend"):
+            self._remember_quests()
+        if kind == "questend":  # no need to press "I finished it": say so in the coach and the HUD
+            short = (self.log.snapshot().get("quest_done") or "").replace("/Lotus/Types/Keys/", "")
+            q = next((q for q in self.db["quests"]["quests"] if q.get("key") == short), None)
+            if q and self.settings["notify"].get("quests", True):
+                self.toast(f"Quest done: {q['name']}. Your next step moved on.", "info")
         if kind == "rewards" and self.settings["hud"].get("rewards", True):
             def rewards():  # price lookups take a moment: don't hold up reading the log
                 relic = self.player.get("relic")
@@ -304,7 +359,7 @@ class App:
                 self.travel.on_hover(st.get("id"), st.get("at") or 0)
             if self.settings["hud"].get("hover", True):
                 self.broadcast("hover", self.node_report(st.get("id"), st.get("name")))
-        if kind in ("login", "quest", "mr", "starxp", "level", "loaded", "restart", "rewards", "end", "arcanes", "loadout"):
+        if kind in ("login", "quest", "questend", "mr", "starxp", "level", "loaded", "restart", "rewards", "end", "arcanes", "loadout"):
             self.changed("log")
 
     # ---------- the full picture for the UI ----------
@@ -314,6 +369,7 @@ class App:
             player = copy.deepcopy(self.player)
             settings = copy.deepcopy(self.settings)
         log = self.log.snapshot()
+        log["quests"] = {**(player.get("log_quests") or {}), **(log.get("quests") or {})}  # this session's log has the last word
         loadout = self._loadout(log.pop("loadout", None))
         wd = self.world.data or {}
         steam = {"mr": self.achievements.detected_mr(), "quests": self.achievements.detected_quests()}
@@ -336,7 +392,7 @@ class App:
             "view": {k: pv[k] for k in ("mr", "mr_known", "mr_band", "mr_source", "flags", "standing", "quests", "detected")},
             "log": log, "world": wd, "worldError": self.world.error, "worldFetched": self.world.fetched,
             "game": {"ready": self.game.ready, "error": self.game.error, "updated": self.game.updated},
-            "tasks": task_list, "next": cards[:10], "plan": engine.session_plan(cards, settings.get("session_minutes", 60)),
+            "tasks": task_list, "next": cards[:settings.get("next_count", 10)], "plan": engine.session_plan(cards, None if settings.get("session_unlimited") else settings.get("session_minutes", 60)),
             "progress": engine.progress(pv, self.db), "essentials": self.db["essentials"]["groups"],
             "missing": engine.missing_essentials(pv, self.db)[:12], "guides": guides,
             "focusLabels": engine.FOCUS_LABELS,
@@ -346,6 +402,7 @@ class App:
             "startup": _startup_enabled(),
             "hotkeysTaken": sorted(getattr(self.window, "taken", ())),
             "lastHotkey": getattr(self.window, "last_key", None),
+            "lastFocus": getattr(self.window, "last_focus", None),
             "travel": {"planets": self._chart_planets(), "last": getattr(self.travel, "last", None)},
             "loadout": loadout,
             "deal": self.deal if self.deal and time.time() - self.deal["at"] < DEAL_FOR else None,
@@ -773,6 +830,15 @@ class App:
                 new[k] = {**new[k], **v} if isinstance(new.get(k), dict) and isinstance(v, dict) else v
             new["scale"] = max(0.75, min(1.5, float(new["scale"])))
             new["session_minutes"] = max(10, min(600, int(new["session_minutes"])))
+            new["next_count"] = max(3, min(20, int(new["next_count"])))
+            if new["start_view"] not in START_VIEWS:
+                new["start_view"] = old.get("start_view", "coach")
+            try:
+                new["hud"]["size"] = max(0.7, min(1.6, float(new["hud"].get("size", 1.0))))
+            except (TypeError, ValueError):
+                new["hud"]["size"] = old["hud"].get("size", 1.0)
+            if new["hud"].get("fade") not in ("fast", "normal", "slow"):
+                new["hud"]["fade"] = old["hud"].get("fade", "normal")
             new["hud"]["opacity"] = max(0.3, min(1.0, float(new["hud"].get("opacity", 0.94))))
             pos = new["hud"].get("pos")
             if pos is not None and not (isinstance(pos, list) and len(pos) == 2
@@ -797,6 +863,7 @@ class App:
         return {"ok": True}
 
 
+START_VIEWS = ("coach", "today", "guides", "find", "builds", "tiers", "market", "achievements", "progress", "world")
 HOTKEYS = [f"F{i}" for i in range(1, 12)]  # not F12: Windows keeps it for debuggers
 DEAL_FOR = 1800  # seconds a price alert's seller stays worth whispering (orders change fast)
 

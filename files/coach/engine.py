@@ -41,11 +41,13 @@ def player_view(player, log, db, steam=None):
     """Merge the player's own ticks with what the log and Steam achievements show. A manual tick always wins."""
     steam = steam or {}
     detected = dict(steam.get("quests") or {})
+    source = dict.fromkeys(detected, "steam")  # the Progress tab says where a "done" came from
     by_key = {q["key"]: q["id"] for q in db["quests"]["quests"] if q.get("key")}
     for key, done in (log or {}).get("quests", {}).items():
         short = key.replace("/Lotus/Types/Keys/", "").replace("/Lotus/Types/Gameplay/", "")
         if short in by_key:
             detected[by_key[short]] = done
+            source[by_key[short]] = "log"
     quests = {}
     order = db["quests"]["quests"]
     for q in order:
@@ -70,7 +72,7 @@ def player_view(player, log, db, steam=None):
     flags = dict(player.get("flags") or {})
     standing = dict(player.get("standing") or {})
     return {"quests": {k: bool(v) for k, v in quests.items()}, "known": {k: v is not None for k, v in quests.items()},
-            "detected": detected, "mr": mr if mr is not None else 0, "mr_known": mr is not None, "mr_band": band,
+            "detected": detected, "detected_from": source, "mr": mr if mr is not None else 0, "mr_known": mr is not None, "mr_band": band,
             "mr_source": mr_source if mr is not None else None,
             "flags": flags, "standing": standing, "owned": player.get("owned") or {}}
 
@@ -82,7 +84,8 @@ def check(req, pv, db):
     missing = []
     for qid in req.get("quests", []):
         if not pv["quests"].get(qid):
-            missing.append(f"Finish {names.get(qid, qid)}")
+            name = names.get(qid, qid)
+            missing.append(f"Finish {name}" if " " in name else f"Finish the {name} quest")  # "Finish Tau" reads like the system
     if req.get("mr") and pv["mr"] < req["mr"]:
         missing.append(f"Reach Mastery Rank {req['mr']}")
     for f in req.get("flags", []):
@@ -143,7 +146,7 @@ def tasks(pv, player, world, db, settings, now):
 
 
 def _task(act, key, resets, done, ok, missing, world, upcoming=False):
-    t = {k: act.get(k) for k in ("id", "name", "period", "minutes", "where", "reward", "why", "focus")}
+    t = {k: act.get(k) for k in ("id", "name", "period", "minutes", "where", "reward", "why", "focus", "travel")}
     t.update(key=key, resets=W.iso(resets) if resets else None, done=act["id"] in (done.get(key) or []),
              locked=not ok, missing=missing, upcoming=upcoming)
     detail = world_detail(act.get("world") or act["id"], world, act["id"])
@@ -200,7 +203,7 @@ def _unlocks(text):
 
 def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achievements=None):
     focus = settings.get("focus", "balanced")
-    budget = settings.get("session_minutes", 60)
+    budget = None if settings.get("session_unlimited") else settings.get("session_minutes", 60)  # None: no clock
     avoid = set(settings.get("avoid") or [])
     dismissed = player.get("dismissed") or {}
     cards = []
@@ -214,8 +217,10 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
         bonus = 12 if focus in (card.get("focus") or []) or "all" in (card.get("focus") or []) else 0
         if focus == "balanced":
             bonus = 6
+        if focus == "progress" and card["kind"] in ("quest", "unlock"):
+            bonus += 20  # "Story and unlocks": the story beats a weekly activity, however long the quest
         mins = card.get("minutes") or 20
-        effort = 8 if mins > budget else 0
+        effort = 8 if budget and mins > budget else 0
         card["score"] = KIND_BASE.get(card["kind"], 40) + card.pop("value", 0) + bonus - effort + card.pop("urgency", 0)
         cards.append(card)
 
@@ -224,7 +229,8 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
     for q in db["quests"]["quests"]:
         if not q.get("main") or pv["quests"].get(q["id"]):
             continue
-        ok, missing = check({"quests": q.get("requires", [])}, pv, db)
+        before = q.get("requires", []) + q.get("needs", [])  # needs: suggested first, never assumed done
+        ok, missing = check({"quests": before}, pv, db)
         avail = _parse(q.get("available")) if q.get("available") else None
         if avail and avail > now:
             if ok:
@@ -234,20 +240,22 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
             break
         tau_chain = q.get("arc") == "Tau"
         if not ok:
-            side = [r for r in q.get("requires", []) if not pv["quests"].get(r) and not qmap.get(r, {}).get("main")]
+            side = [r for r in before if not pv["quests"].get(r) and not qmap.get(r, {}).get("main")]
             if side and len(side) == len(missing):  # only a side quest stands in the way (Tau needs Rising Tide): say so
                 s = qmap[side[0]]
                 add({"id": f"quest:{s['id']}", "kind": "quest", "title": f"Play {s['name']}",
-                     "why": f"The {q['name']} quest needs it. Unlocks {_unlocks(s['unlocks'])}.",
+                     "why": f"Needed before you can play {q['name']}. Unlocks {_unlocks(s['unlocks'])}.",
                      "steps": [s.get("start", "Codex > Quests"), "Already done it? Press 'I finished it' so the coach knows."],
-                     "where": "Codex > Quests", "minutes": s.get("minutes"), "quest": s["id"],
+                     "where": s.get("where", "Codex > Quests"), "minutes": s.get("minutes"), "quest": s["id"],
                      "focus": ["progress", "all"] if tau_chain else ["progress"],
                      "value": 18 if tau_chain else 8, "urgency": 10 if tau_chain else 0})
                 break
             continue
         add({"id": f"quest:{q['id']}", "kind": "quest", "title": f"Play {q['name']}",
              "why": f"Unlocks {_unlocks(q['unlocks'])}." + (" Needed for the Tau quest." if tau_chain and q["id"] != "tau" and "Tau quest" not in q["unlocks"] else ""),
-             "steps": [q.get("start", "Codex > Quests")], "where": "Codex > Quests", "minutes": q.get("minutes"),
+             "steps": [q.get("start", "Codex > Quests"),
+                       "Further along? Tick the last story quest you finished in Progress: the ones before it tick themselves."],
+             "where": q.get("where", "Codex > Quests"), "minutes": q.get("minutes"),
              "quest": q["id"], "focus": ["progress", "all"] if tau_chain else ["progress"],
              "value": 18 if tau_chain else 8, "urgency": 10 if tau_chain else 0})
         break
@@ -261,7 +269,7 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
         if ok:
             add({"id": f"quest:{qid}", "kind": "quest", "title": f"Play {q['name']}", "why": f"Unlocks {_unlocks(q['unlocks'])}.",
                  "steps": [q.get("start", "Codex > Quests"), "Already done it? Press 'I finished it' so the coach knows."],
-                 "where": "Codex > Quests", "minutes": q.get("minutes"), "quest": qid, "focus": ["progress", "power"], "value": 0})
+                 "where": q.get("where", "Codex > Quests"), "minutes": q.get("minutes"), "quest": qid, "focus": ["progress", "power"], "value": 0})
             break
 
     # 2. Daily and weekly tasks that are open.
@@ -418,7 +426,11 @@ def missing_essentials(pv, db):
 
 
 def session_plan(cards, minutes):
-    """Fill the player's session: everything that fits, best first; a long top pick gets the time that's left."""
+    """Fill the player's session: everything that fits, best first; a long top pick gets the time that's left.
+    minutes None (no time limit): the top steps in order, however long they take."""
+    if minutes is None:
+        plan = [{"id": c["id"], "title": c["title"], "minutes": c.get("minutes") or 20} for c in cards if c["kind"] != "info"][:6]
+        return {"items": plan, "minutes": sum(p["minutes"] for p in plan)}
     plan, used, big = [], 0, None
     for c in cards:
         if c["kind"] == "info":
@@ -445,6 +457,6 @@ def progress(pv, db):
     for q in db["quests"]["quests"]:
         ok, missing = check({"quests": q.get("requires", []), "mr": q.get("mr")}, pv, db)
         out.append({"id": q["id"], "name": q["name"], "arc": q["arc"], "main": q["main"], "done": pv["quests"].get(q["id"], False),
-                    "detected": pv["detected"].get(q["id"]), "available": ok, "missing": missing, "unlocks": q["unlocks"],
+                    "detected": pv["detected"].get(q["id"]), "from": pv["detected_from"].get(q["id"]), "available": ok, "missing": missing, "unlocks": q["unlocks"],
                     "start": q.get("start"), "minutes": q.get("minutes"), "spoiler": q.get("spoiler", False)})
     return out

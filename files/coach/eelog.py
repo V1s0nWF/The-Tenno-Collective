@@ -17,6 +17,9 @@ DEFAULT_PATH = Path(os.environ.get("LOCALAPPDATA", "")) / "Warframe" / "EE.log"
 RX = [
     ("login", re.compile(r"Sys \[Info\]: Logged in (\S+)")),
     ("quest", re.compile(r"\[QUEST\] Checking for quest of faction (\S+) -- (true|false)")),
+    # A quest's chapters log their stages; the end-of-quest screen follows its last stage within seconds (2026-12-11 log)
+    ("stage", re.compile(r"LotusProfileData::CompleteQuestStage (\S+) stage (\d+)")),
+    ("questend", re.compile(r"Created /Lotus/Interface/EndOfQuest\.swf")),
     ("mr", re.compile(r"OnMasteryIconReady1\(Loaded: .*?/Rank(\d+)to(\d+)")),
     ("starxp", re.compile(r"Mission progress XP: (\d+)")),
     ("arcanes", re.compile(r"User has (\d+) maxed arcanes \| user has (\d+) upgrades overall")),
@@ -55,7 +58,15 @@ def place_of(level_path):
     if not re.search(r"[a-z]{3}", name) and len(parts) > 1:
         name = parts[-2]  # generated levels have code names (DjAQ.lp): their folder says where you are
     words = re.sub(r"(?<=[a-z])(?=[A-Z0-9])|(?<=[0-9])(?=[A-Z])", " ", name)
-    return f"{'Quest' if '/quests/' in p else 'Mission'} ({words})"
+    return f"{'Quest' if re.search(r'(?<!con)quest', p) else 'Mission'} ({words})"  # JadeShadowsPart2Quest/... too
+
+
+def _secs(line):
+    """The game's own clock at the start of every EE.log line (seconds since it started)."""
+    try:
+        return float(line.split(" ", 1)[0])
+    except ValueError:
+        return None
 
 
 class LogWatcher:
@@ -80,7 +91,8 @@ class LogWatcher:
     def _fresh():
         return {"found": False, "name": None, "quests": {}, "mr_band": None, "star_xp": None, "maxed_arcanes": None,
                 "upgrades": None, "place": None, "level": None, "hover": None, "last_rewards": None,
-                "last_end": None, "missions": 0, "session_start": None, "updated": None, "loadout": None}
+                "last_end": None, "missions": 0, "session_start": None, "updated": None, "loadout": None,
+                "quest_now": None, "quest_done": None}
 
     def snapshot(self):
         with self.lock:
@@ -142,6 +154,15 @@ class LogWatcher:
                     st["last_end"] = now or time.time()
                 elif kind == "clock":
                     st["session_start"] = m.group(1)
+                elif kind == "stage":
+                    st["quest_now"] = (m.group(1), _secs(line))
+                elif kind == "questend":
+                    cur, t = st["quest_now"], _secs(line)
+                    # an end screen long after the last stage is a replayed ending, not a quest just finished
+                    if not cur or (t is not None and cur[1] is not None and t - cur[1] > 300):
+                        return None
+                    st["quests"][cur[0]] = True
+                    st["quest_done"] = cur[0]
             return kind, m.groups()
         return None
 

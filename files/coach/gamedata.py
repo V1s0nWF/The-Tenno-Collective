@@ -44,7 +44,7 @@ def _clean(s):
 
 def parse_place(place):
     """Split a drop-table place into a dict the UI can show and the coach can route to."""
-    place = _clean(place)
+    place = re.sub(r"(?<=[a-z][^\x00-\x7f])[A-Z]", lambda m: m[0].lower(), _clean(place))  # the data's "StöFler"
     if "Bounty" in place:
         return {"kind": "bounty", "label": place.replace("<b>", "").replace("</b>", "")}
     m = PLACE_RE.match(place)
@@ -273,12 +273,16 @@ class GameData:
         """Everything the coach knows about one thing: what it is, where to get it, market slug."""
         low = _clean(name).lower()
         rec = dict(self.items.get(low) or {"name": _title(low), "kind": "Resource" if low in self.curated else "Item"})
-        slug = rec.get("slug") or self.market_by_name.get(low)
+        slug = rec.get("slug") or self.market_by_name.get(low) or self.market_by_name.get(low + " set")
         if slug:
             rec["slug"] = slug
             m = self.market.get(slug, {})
             rec.setdefault("thumb", m.get("thumb"))
             rec["ducats"] = m.get("ducats")
+            if rec["kind"] == "Item":  # gear the item data doesn't know yet: the market's tags say what it is
+                tags = m.get("tags", [])  # a rifle mod is tagged "primary" too: mod and arcane come first
+                rec["kind"] = ("Mod" if "mod" in tags else "Arcane" if "arcane_enhancement" in tags else
+                               next((k for k in ("Warframe", "Primary", "Secondary", "Melee") if k.lower() in tags), "Item"))
         if not rec.get("parts") and low not in self.items:
             # after an update the drop tables name new gear (Kullervo Prime, Vondar) days before the item data does
             parts = sorted({p for p in [*self.drops, *self.part_relics] if p.startswith(low + " ") and _is_part(p[len(low) + 1:])})
@@ -309,11 +313,13 @@ class GameData:
                 if not s["vaulted"]:
                     # copies: the cached drop records are shared by every request
                     s["farm"] = [dict(f) for f in self.drops.get((s["relic"] + " relic").lower(), []) if f["kind"] == "mission"]
-                    s["farm"] = sorted(s["farm"], key=lambda f: -(f.get("chance") or 0))[:3]
+                    s["farm"] = sorted(s["farm"], key=lambda f: (not _charted(f["node"], f["planet"]),
+                                                                 -(f.get("chance") or 0)))[:3]
                     for f in s["farm"]:
                         f["node_info"] = self.node(f["node"], f["planet"])
             elif s["kind"] == "mission":
                 s["node_info"] = self.node(s["node"], s["planet"])
+                s["charted"] = _charted(s["node"], s["planet"])
             out.append(s)
         for prefix, text in VENDORS:
             if low.startswith(prefix.lower()):
@@ -323,7 +329,9 @@ class GameData:
             note = " (wiki players' pick)" if not cur.get("verified") else ""
             out = [{"kind": "farm", "label": spot + note, "chance": None} for spot in cur["spots"]] +                   ([{"kind": "planet", "label": "Drops on: " + ", ".join(cur["planets"]), "chance": None}] if cur["planets"] else []) +                   ([{"kind": "tip", "label": cur["note"], "chance": None}] if cur.get("note") else []) + out
         kind_rank = {"farm": -3, "planet": -2, "tip": -1, "vendor": 0, "mission": 1, "bounty": 2, "relic": 3, "enemy": 4, "other": 5}
-        out.sort(key=lambda s: (s.get("vaulted") is True, kind_rank.get(s["kind"], 9), -(s.get("chance") or 0)))
+        # a place on today's star chart before one that isn't (PvP Conclave, removed nodes), whatever their chances
+        out.sort(key=lambda s: (s.get("vaulted") is True, s.get("charted") is False, kind_rank.get(s["kind"], 9),
+                                -(s.get("chance") or 0)))
         return _dedupe(out)[:limit]
 
     def relic_value(self, relic, prices):
@@ -467,6 +475,25 @@ def _pct(v):
         return round(float(v), 2)
     except (TypeError, ValueError):
         return None
+
+
+_charted_memo = {}
+
+
+def _charted(node, planet):
+    """False for a mission place today's star chart doesn't have: Conclave modes (Cephalon Capture, Annihilation)
+    and nodes removed long ago (Opik, Hapke) are still in the drop tables, and a farm spot there sends the player
+    nowhere. True when it's on the map, or the map can't tell (Tau before its quest, a place it doesn't cover)."""
+    key = (node, planet)
+    if key not in _charted_memo:
+        try:
+            from . import travel  # the macro's map and name matching (Windows only, like the coach)
+            chart = _charted_memo.setdefault("chart", travel.load_chart())
+            pkey, rec = travel.find(chart, planet or "", node)
+            _charted_memo[key] = pkey is None or rec is not None
+        except Exception:
+            _charted_memo[key] = True
+    return _charted_memo[key]
 
 
 def _dedupe(sources):
