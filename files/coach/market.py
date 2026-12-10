@@ -25,7 +25,11 @@ def _cached(key, ttl, fn):
             return hit[1]
     val = fn()
     with _lock:
-        _cache[key] = (time.time(), val)
+        now = time.time()
+        _cache[key] = (now, val)
+        if len(_cache) > 300:  # a long session looks up many items: forget what's older than the longest wait
+            for k in [k for k, (t, _) in _cache.items() if now - t > 1800]:
+                del _cache[k]
     return val
 
 
@@ -120,7 +124,10 @@ def item_report(slug, name, settings, rank=None):
         if e.code == 404:
             return {"error": "warframe.market doesn't list this item."}
         raise
-    st = stats(slug, settings, rank)
+    try:
+        st = stats(slug, settings, rank)
+    except (urllib.error.URLError, OSError, ValueError):  # the history is extra: show today's prices without it
+        st = {"median48": None, "volume48": 0, "median90": None, "volume90": 0, "trend": []}
     rep = {"slug": slug, "name": name, "url": SITE + slug, "top": top, "stats": st, "plan": suggest(top, st)}
     for side, buying in (("sell", True), ("buy", False)):
         for o in rep["top"][side]:

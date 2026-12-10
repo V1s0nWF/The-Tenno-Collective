@@ -1,27 +1,29 @@
 {
- "_about": "Step-by-step farm guides, written in our own words from the wiki, DE's devstream and the guide videos listed in docs/RESEARCH.md (checked 2026-12-09). 'node' values are 'Node|Planet' so the coach can show levels and faction. Yields are rough and change with patches.",
+ "_about": "Step-by-step farm guides, written in our own words from the wiki, DE's devstream and the guide videos listed in docs/RESEARCH.md (checked 2026-12-09; Tau 2026-12-11 against Update 45 and the wiki). 'node' values are 'Node|Planet' so the coach can show levels and faction. Yields are rough and change with patches.",
  "guides": [
   {
-   "id": "tau_prep", "title": "Get ready for Warframe: Tau", "category": "Right now", "focus": ["all"], "minutes": 120,
-   "summary": "Tau lands Wednesday Dec 9 2026 (usually 10-11 am US Eastern). Its quest needs the Prologue to Tau, which needs The Hex AND The Old Peace.",
+   "id": "tau_start", "title": "Tau: start here", "category": "Right now", "focus": ["all"], "minutes": 180,
+   "summary": "Update 45: Tau is live. Play the Tau quest (about 2 hours), then Fornax and Perita: Brysko, three new weapons, Prime Legends and the Tau Steel Path.",
    "requires": {},
    "steps": [
-    {"text": "Finish The Hex and The Old Peace if you haven't (Codex > Quests). The coach ticks these from your game log.", "quests": ["the_hex", "old_peace"]},
-    {"text": "Play the three Prologue to Tau missions: Lua, Vessel, Eris Mortem (about 25 minutes each).", "quests": ["prologue_tau_lua", "prologue_tau_vessel", "prologue_tau_eris"]},
-    {"text": "Unlock the normal Steel Path if you can: Tau's Steel Path needs it. See the 'Unlock the Steel Path' guide.", "guide": "steel_path_unlock"},
-    {"text": "Farm Cedo Prime, Lavos Prime and Dual Zoren Prime relics now: they go into the vault when Kullervo Prime arrives. Lith at Hepit (Void), Meso at Kappa (Sedna), Neo/Axi at Apollo (Lua).", "node": "Hepit|Void", "items": ["Cedo Prime", "Lavos Prime"]},
-    {"text": "Keep a few Forma and Orokin Reactors/Catalysts: Brysko needs Forma for the Warframe, his Corecracker revolver and his Hound Laika."},
-    {"text": "Don't grind Kuva Survival/Siphon right before the update: DE said their Kuva rewards are going up."},
-    {"text": "Want a free Caliban (with Catalyst and slot)? Link your Warframe account to Twitch and watch The Game Awards drop on Dec 10."},
-    {"text": "On launch day: play the Tau quest (2.5-3 hours), then Perita opens with 10 permanently unvaulted Prime sets and The Cleaving Glaive syndicate."}
+    {"text": "Finish what the Tau quest needs: The Hex, The Old Peace, Rising Tide and the three Prologue to Tau missions (Lua, Vessel, Eris Mortem). Progress > Quests shows which ones you still need.", "quests": ["the_hex", "old_peace", "rising_tide", "prologue_tau_lua", "prologue_tau_vessel", "prologue_tau_eris"]},
+    {"text": "Play the Tau quest from your Codex (about 2 hours). It gives you Brysko's blueprint and opens the Tau System.", "quests": ["tau"]},
+    {"text": "Fornax: run bounties in its three hubs for Fornax Alliance standing and Brysko's parts: Neuroptics from Lastbloom Lounge, Systems from Manifold 90-BF, Chassis from Elder Rustgarden (about 13% from the higher-level bounties).", "items": ["Brysko"]},
+    {"text": "Or buy Brysko with standing from Takkatamma in Lastbloom Lounge: each part costs 20,000 Fornax Alliance standing (rank 2, Feature), the main blueprint 50,000 (rank 4, Celebrity).", "items": ["Brysko"]},
+    {"text": "His weapons come from Fornax missions and bounties too: the Vondar shotgun, Rain & Shine fists and Dabormu tonfas.", "items": ["Vondar", "Rain & Shine", "Dabormu"]},
+    {"text": "Perita: the World-Seeder Oasis hub and the Cleaving Glaive syndicate. Trade its standing at Catulast for Prime Legends relics."},
+    {"text": "Prime Legends: Ash, Ember, Frost, Loki, Mag, Mesa, Nova, Nyx, Rhino and Volt Prime are permanent now. Their relics drop on Perita missions; whole sets cost Regal Aya at Varzia.", "items": ["Ash Prime", "Ember Prime", "Frost Prime", "Loki Prime", "Mag Prime", "Mesa Prime", "Nova Prime", "Nyx Prime", "Rhino Prime", "Volt Prime"]},
+    {"text": "Fornax Alliance rank 5 (Blockbuster) lets you travel to Natahgasa, who trades Kuva and other evergreen items for Tau resources."},
+    {"text": "The Tau Steel Path needs the Steel Path unlocked in the Origin System first. Instead of Acolytes, the Hokra Brothers hunt you, and they arrive faster.", "guide": "steel_path_unlock"},
+    {"text": "Kullervo Prime is out, with Rauta Prime and Vitrica Prime: their relics are in the drop tables now. Open one below to see which relic holds each part.", "items": ["Kullervo Prime", "Rauta Prime", "Vitrica Prime"]}
    ],
-   "tips": ["A Resource Booster stacks with a Resourceful Retriever companion: up to 4x pickups for the new Tau resources.", "Every endless Tau mission ramps like Void Cascade: bring your strongest build.", "New Sensate mods add +90% Tau damage; Tau combines with Impact (Bind), Puncture (Marrow) and Slash (Rend)."],
+   "tips": ["In Tau your Credits are called Bits: the same wallet under a new name.", "Every Fornax and Perita node gives Mastery the first time you clear it.", "Tau Omnia Fissures take any relic, on the Normal and the Steel Path.", "New Tau damage mods combine with Impact, Puncture and Slash mods into new damage types."],
    "sources": [
-    {"title": "Devstream 199 overview", "by": "Digital Extremes", "url": "https://www.warframe.com/en/news/devstream-199-overview"},
-    {"title": "DO THIS NOW Before the Warframe Tau Update!", "by": "MHBlacky", "url": "https://www.youtube.com/watch?v=Jj5TsgA_X3w"},
-    {"title": "Warframe Tau - Loki Rework, New Frame, 3 New Damage Types", "by": "Tactical Potato", "url": "https://www.youtube.com/watch?v=ETM5JTiLBGE"},
-    {"title": "Warframe Tau Changes Everything: 10 Primes Unvaulted Forever", "by": "iFlynn", "url": "https://www.youtube.com/watch?v=Oqy3r4kiywM"},
-    {"title": "Quest page", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Quest"}
+    {"title": "Update 45: Tau", "by": "Digital Extremes", "url": "https://www.warframe.com/en/patch-notes/pc/45-0-0"},
+    {"title": "Hotfix 45.0.1", "by": "Digital Extremes", "url": "https://www.warframe.com/en/patch-notes/pc/45-0-1"},
+    {"title": "Brysko", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Brysko"},
+    {"title": "Prime Legends", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Prime_Legends"},
+    {"title": "Tau (Quest)", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Tau_(Quest)"}
    ]
   },
   {
@@ -155,12 +157,12 @@
    "requires": {"quests": ["war_within"]},
    "steps": [
     {"text": "Weekly trades first: Palladino 35,000 (10 Riven Slivers), Archimedean Yonta 35,000 (5 Voidplume Pinions), Teshin 10,000 per 15 Steel Essence (up to 25 a week).", "activity": "kuva_trades"},
-    {"text": "Best active farm: an Arbitration on a Kuva Fortress node, or Kuva Survival on Taveuni with a Frost or Gara guarding the harvesters (200 per harvester, 400 with a Resource Booster).", "node": "Taveuni|Kuva Fortress"},
+    {"text": "Best active farm: an Arbitration on a Kuva Fortress node, or Kuva Survival on Taveuni with a Frost or Gara guarding the harvesters (500 per converted capsule since Tau, 1,000 with a Resource Booster).", "node": "Taveuni|Kuva Fortress"},
     {"text": "Kuva Disruption on Tamu: 350 Kuva per C rotation plus Demolisher drops.", "node": "Tamu|Kuva Fortress"},
-    {"text": "Kuva Siphon/Flood nodes (Kuva icon on the planet the Fortress orbits): 550-700 / 1,100-1,400 each.", "where": "Navigation, planet with the Kuva Fortress"},
+    {"text": "Kuva Siphon/Flood nodes (Kuva icon on the planet the Fortress orbits): 1,100-1,400 / 2,000-2,800 each since Tau.", "where": "Navigation, planet with the Kuva Fortress"},
     {"text": "Endgame: The Icebind weekly chests on Yuvan Peak pay tens of thousands.", "activity": "icebind"}
    ],
-   "tips": ["Tau raises Kuva Survival/Siphon rewards; check again after Dec 9.", "Open Requiem or other relics in the same run with a Fissure to stack rewards."],
+   "tips": ["Update 45 (Tau) more than doubled these: Siphons give twice as much, Floods 2,000-2,800, each Kuva Survival capsule 500.", "Open Requiem or other relics in the same run with a Fissure to stack rewards."],
    "sources": [
     {"title": "The BEST Ways to Farm Kuva in Warframe!", "by": "WarframeFlo", "url": "https://www.youtube.com/watch?v=XGDkDNZ7yKo"},
     {"title": "Kuva", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Kuva"}
@@ -178,7 +180,7 @@
     {"text": "Refine with Traces only for the part you want: Radiant (100 traces) lifts the rare to 10%. Use Intact for Ducats or squad 'intshare' runs."},
     {"text": "Check each part's price in the Market tab before keeping it."}
    ],
-   "tips": ["Teshin sells a 3-relic pack for 15 Steel Essence (25 a week); syndicates sell packs for 20,000 standing.", "Vaulted relics can only be traded for or bought from Varzia during Prime Resurgence."],
+   "tips": ["Teshin sells a 3-relic pack for 15 Steel Essence (25 a week); syndicates sell packs for 20,000 standing.", "Vaulted relics can only be traded for or bought from Varzia during Prime Resurgence. The ten Prime Legends sets (Ash, Ember, Frost, Loki, Mag, Mesa, Nova, Nyx, Rhino, Volt Prime) stay farmable: their relics drop on Perita."],
    "sources": [
     {"title": "Void Relic", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Void_Relic"},
     {"title": "Best Places To Farm All Relics In Warframe", "by": "Tipsy", "url": "https://www.youtube.com/watch?v=LGDdwTgr68c"},
@@ -438,7 +440,7 @@
     {"text": "Type the Warframe in Find: the coach shows each part's best node (with drop chance) or relic (and whether it's vaulted)."},
     {"text": "Boss frames: replay the node until you have Neuroptics, Chassis and Systems (the main blueprint is in the Market for credits)."},
     {"text": "Can't find it? Check this week's Circuit choices on the World tab: three base Warframes rotate weekly (11-week cycle).", "activity": "circuit"},
-    {"text": "Vaulted Prime? Buy the set on the Market tab or wait for Varzia's Prime Resurgence.", "activity": "varzia"},
+    {"text": "Vaulted Prime? Buy the set on the Market tab or wait for Varzia's Prime Resurgence. Ten classic Primes (Prime Legends) are always farmable on Perita, in the Tau System.", "activity": "varzia"},
     {"text": "Build the parts (12 hours each), then the Warframe (3 days, or rush with Platinum)."}
    ],
    "tips": ["Clan Dojo labs sell many frames' blueprints for credits and resources (Tenno Lab: Volt, Wukong, Banshee...)."],

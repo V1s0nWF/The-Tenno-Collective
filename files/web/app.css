@@ -8,7 +8,8 @@ body[data-theme="grineer"]  { --accent: #f06b47; --accent2: #d9c27a; --bg: #0a07
 body[data-theme="corpus"]   { --accent: #43b8ff; --accent2: #b6f0ff; --bg: #05080d; --bg2: #0a1220; --hue1: #0b2f55; --hue2: #102a3a; --hue3: #261a47; }
 body[data-theme="infested"] { --accent: #8be35a; --accent2: #d0a6ff; --bg: #060905; --bg2: #0e140b; --hue1: #20400f; --hue2: #351a40; --hue3: #10302a; }
 body[data-theme="hex"]      { --accent: #ff5fd2; --accent2: #5ff2ff; --bg: #08050b; --bg2: #140b18; --hue1: #4a0f3e; --hue2: #0d3b4a; --hue3: #3a1d08; }
-body[data-theme="daylight"] { --accent: #0f8f86; --accent2: #b0761c; --bg: #eef1f5; --bg2: #ffffff; --hue1: #cdebe8; --hue2: #e7ddf5; --hue3: #f6e8cc; --fg: #121820; --fg2: #4b5563; --fg3: #6b7280; --panel: rgba(255,255,255,.78); --line: rgba(15,25,40,.12); --shadow: 0 10px 30px rgba(20,30,50,.12); color-scheme: light; }
+body[data-theme="daylight"] { --accent: #0f8f86; --accent2: #b0761c; --bg: #eef1f5; --bg2: #ffffff; --hue1: #cdebe8; --hue2: #e7ddf5; --hue3: #f6e8cc; --fg: #121820; --fg2: #4b5563; --fg3: #6b7280; --panel: rgba(255,255,255,.78); --line: rgba(15,25,40,.12); --shadow: 0 10px 30px rgba(20,30,50,.12); color-scheme: light;
+  --good: #146c3b; --warn: #8a5200; --bad: #b02238; --info: #1a5bb0; --gold: #865d06; }  /* status colours dark enough to read on white */
 
 :root {
   --fg: #e8edf3; --fg2: #a9b4c2; --fg3: #6f7c8c; --panel: rgba(16, 21, 30, .64); --panel-solid: #111720;
@@ -287,7 +288,7 @@ table.orders .price { font: 700 1rem/1 var(--head); color: var(--accent2); font-
 .tile h3 { display: flex; align-items: center; gap: 8px; }
 .tile ul { margin: 10px 0 0; padding-left: 18px; font-size: .88rem; color: var(--fg2); }
 .tile li + li { margin-top: 4px; }
-.fiss { display: grid; grid-template-columns: 62px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .88rem; }
+.fiss { display: grid; grid-template-columns: 3.9rem 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .88rem; }
 .fiss:last-child { border: 0; }
 
 /* ---------- settings ---------- */
@@ -370,7 +371,7 @@ body.hud #hud { display: block; }
 /* Tier lists */
 .tierrow { display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: start; }
 .tierletter { font: 800 1.9rem/1 var(--head); width: 56px; height: 56px; display: grid; place-items: center; border-radius: 14px; background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--fg2); }
-.tierletter.tS { color: #f4c95d; background: color-mix(in srgb, #f4c95d 16%, transparent); }
+.tierletter.tS { color: var(--gold, #f4c95d); background: color-mix(in srgb, var(--gold, #f4c95d) 16%, transparent); }
 .tierletter.tA { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
 .tierletter.tB { color: var(--info); background: color-mix(in srgb, var(--info) 14%, transparent); }
 .tierletter.tD { color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }

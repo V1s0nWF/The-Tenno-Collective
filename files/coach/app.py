@@ -75,6 +75,9 @@ def _price_news(w, p):
     return hit, hit and (was is None or (p < was if w.get("below") else p > was))
 
 
+RENAMED_GUIDES = {"tau_prep": "tau_start"}  # a guide rewritten under a new id keeps the goals made from the old one
+
+
 def _merge(defaults, saved):
     out = copy.deepcopy(defaults)
     for k, v in (saved or {}).items():
@@ -92,6 +95,9 @@ class App:
         self.settings = _merge(DEFAULT_SETTINGS, store.load("settings.json", {}))
         self.player = _merge(DEFAULT_PLAYER, store.load("player.json", {}))
         _fold_builds(self.player)
+        for g in self.player["goals"]:
+            if g.get("guide") in RENAMED_GUIDES:
+                g["guide"] = RENAMED_GUIDES[g["guide"]]
         self._lo_cache = (None, None)  # (log time, game data version) -> named loadout
         self.lock = threading.RLock()
         self.game = GameData()
@@ -392,12 +398,12 @@ class App:
                 row["alt"] = {"name": a["name"], "slug": a.get("slug"), "where": engine.where_lines(a)[:1]}
             rows.append(row)
 
-        add(b["item"], "Item")
+        kind = (g.items.get(b["item"].lower()) or {}).get("kind")
+        add(b["item"], kind or "Item")
         for m in b["mods"]:
             add(m, "Mod")
         for a in b["arcanes"]:
             add(a, "Arcane")
-        kind = (g.items.get(b["item"].lower()) or {}).get("kind")
         if b.get("reactor"):
             boost = "Orokin Reactor" if kind in ("Warframe", "Pet", "Sentinel", "Archwing") else "Orokin Catalyst"
             rows.append({"name": boost, "key": boost, "kind": "Boost", "have": boost in have,
@@ -603,7 +609,7 @@ class App:
                     return {"error": "Pick a Warframe or weapon first."}
 
                 def names(xs, n):
-                    return [str(x).strip()[:80] for x in (xs if isinstance(xs, list) else [])[:n] if str(x).strip()]
+                    return [x.strip()[:80] for x in (xs if isinstance(xs, list) else [])[:n] if isinstance(x, str) and x.strip()]
 
                 rec = {"name": str(b.get("name") or item).strip()[:60], "item": item, "mods": names(b.get("mods"), 12),
                        "arcanes": names(b.get("arcanes"), 4), "forma": max(0, min(int(b.get("forma") or 0), 20)),
@@ -718,10 +724,14 @@ class App:
                 slug = str(op.get("slug"))
                 if slug not in self.game.market:
                     return {"error": "Unknown item."}
+                try:
+                    below, above = (int(op[k]) if op.get(k) not in (None, "", 0) else None for k in ("below", "above"))
+                except (TypeError, ValueError):
+                    return {"error": "Enter a price in platinum."}
+                if (below is None) == (above is None) or not 1 <= (below or above) <= 100_000:
+                    return {"error": "Set one price between 1 and 100,000 platinum."}
                 p["watch"] = [w for w in p["watch"] if w["slug"] != slug]
-                p["watch"].append({"slug": slug, "name": self.game.market[slug]["name"],
-                                   "below": int(op["below"]) if op.get("below") else None,
-                                   "above": int(op["above"]) if op.get("above") else None,
+                p["watch"].append({"slug": slug, "name": self.game.market[slug]["name"], "below": below, "above": above,
                                    "rank": int(op["rank"]) if op.get("rank") not in (None, "") else
                                    (0 if self.game.market[slug].get("maxRank") else None)})
                 self._watch_now.set()
@@ -769,6 +779,14 @@ class App:
                                         and all(type(x) is int and abs(x) < 100_000 for x in pos)):
                 new["hud"].pop("pos")
             new["hotkeys"] = _hotkeys(old["hotkeys"], new["hotkeys"])
+            for group in ("hud", "notify", "travel"):
+                for key, value in list(new[group].items()):
+                    default = DEFAULT_SETTINGS[group].get(key)
+                    if isinstance(default, bool) and not isinstance(value, bool):
+                        new[group][key] = old[group].get(key, default)
+            if new["accent"] is not None and not re.fullmatch(r"#[0-9a-fA-F]{6}", new["accent"]):
+                new["accent"] = old["accent"]
+            new["avoid"] = [a for a in new["avoid"] if isinstance(a, str)][:100]
             self.settings = new
             store.save("settings.json", new)
         if (new["read_log"], new["eelog_path"]) != (old["read_log"], old["eelog_path"]):

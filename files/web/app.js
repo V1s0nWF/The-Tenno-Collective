@@ -130,6 +130,7 @@ function toast(text, kind = 'info', ms = 4200) {
   el.className = `toast ${kind}`;
   el.innerHTML = `${icon(kind === 'market' ? 'coin' : kind === 'error' ? 'x' : kind === 'good' ? 'check' : 'bell')}<span>${esc(text)}</span>`;
   $('#toasts').append(el);
+  while ($('#toasts').children.length > 4) $('#toasts').firstElementChild.remove();  // a few at a time: the oldest goes
   const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 380); };
   el.onclick = close;
   if (ms) setTimeout(close, ms);
@@ -294,7 +295,7 @@ VIEW_RENDER.coach = () => {
   const wn = st.whatsNew.length ? `<div class="card reveal" style="--i:0;margin-bottom:var(--gap)"><div class="row between"><h3>${icon('spark')} What’s new in ${esc(st.app)}</h3><span class="row"><button class="small ghost" data-act="tour">${icon('play')} Take the tour</button><button class="small" data-act="seen">Got it</button></span></div><ul class="small muted">${st.whatsNew.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
   return `${wn}
   <div class="hello reveal" style="--i:0">
-    <div><div class="eyebrow">${log.found ? 'Reading your game log' : st.settings.read_log === false ? 'Game log reading is off (Settings)' : 'Game log not found yet: start Warframe once'}</div><h1>Welcome back, <span>${name}</span></h1></div>
+    <div><div class="eyebrow">${log.found ? 'Reading your game log' : st.settings.read_log === false ? 'Game log reading is off (Settings)' : 'Game log not found yet: start Warframe once'}</div><h1>${log.name ? 'Welcome back' : 'Welcome'}, <span>${name}</span></h1></div>
     <div class="row wrap">
       <div class="seg" role="radiogroup" aria-label="Coach focus">${Object.entries(FOCUS).map(([k, v]) => `<button class="${k === focus ? 'on' : ''}" data-act="set" data-key="focus" data-value="${k}" title="${esc(v[1])}">${esc(v[0])}</button>`).join('')}</div>
     </div>
@@ -356,7 +357,7 @@ VIEW_RENDER.guides = () => {
   return `<div class="pagehead"><div><h1>Guides</h1><p>Step-by-step farms written from the wiki, the drop tables and the most-watched guide videos. Tick steps as you go; make one a goal and it becomes your next step.</p></div></div>
   <div class="filters"><div class="seg">${cats.map(c => `<button class="${c === S.gfilter ? 'on' : ''}" data-act="gfilter" data-value="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     <input id="gq" type="search" placeholder="Filter guides" value="${esc(S.gq)}" data-input="gq" style="flex:1;max-width:260px">
-    <span class="row small muted">Only what I can do <button class="switch ${S.gonly ? 'on' : ''}" data-act="toggle" data-key="gonly"></button></span></div>
+    <span class="row small muted">Only what I can do <button class="switch ${S.gonly ? 'on' : ''}" data-act="toggle" data-key="gonly" aria-label="Only what I can do"></button></span></div>
   <div class="grid auto">${list.map((g, i) => `
     <article class="card gcard lift reveal ${g.available ? '' : 'locked'}" style="--i:${i}" data-act="guide" data-id="${g.id}" tabindex="0">
       <div class="row between"><span class="label">${esc(g.category)}</span>${g.available ? '' : `<span class="tag" title="${esc(g.missing.join(', '))}">${icon('lock')} Locked</span>`}</div>
@@ -391,7 +392,7 @@ function guideDetail() {
       <h1 style="margin-top:10px">${esc(g.title)}</h1><p>${esc(g.summary)}</p></div>
     <div class="row">${meta.available === false ? `<span class="tag">${icon('lock')} ${esc(meta.missing?.join(', '))}</span>` : ''}
       <button class="${isGoal ? '' : 'primary'}" data-act="${isGoal ? 'noop' : 'goal-guide'}" data-id="${g.id}">${icon('goal')} ${isGoal ? 'This is a goal' : 'Make this my goal'}</button></div></div>
-  <div class="cols"><div class="card reveal" style="--i:1"><div class="row between"><h3>Steps</h3><div class="row"><span class="dim small">${prog.size}/${g.steps.length}</span><button class="small ghost" data-act="guide-reset" data-id="${g.id}">Reset</button></div></div>
+  <div class="cols"><div class="card reveal" style="--i:1"><div class="row between"><h3>Steps</h3><div class="row"><span class="dim small">${prog.size}/${g.steps.length}</span>${prog.size ? `<button class="small ghost" data-act="guide-reset" data-id="${g.id}">Reset</button>` : ''}</div></div>
       <div class="bar" style="margin:10px 0 4px"><i style="--p:${pct}%"></i></div>${steps}</div>
     <div class="stack">
       ${g.tips?.length ? `<div class="card reveal" style="--i:3"><h3>${icon('star')} Tips</h3><ul class="small muted">${g.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
@@ -587,7 +588,7 @@ VIEW_RENDER.progress = () => {
   const ess = st.essentials.map(g => `<div class="card flat" style="margin-top:10px"><h4 class="label" style="margin-bottom:6px">${esc(g.name)}</h4>${g.items.map(e => `<div class="src" style="grid-template-columns:auto 1fr auto">
       <button class="check ${owned[e.name] ? 'on' : ''}" data-act="owned" data-id="${esc(e.name)}" data-value="${owned[e.name] ? 0 : 1}" aria-label="I have ${esc(e.name)}"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg></button>
       <div><div>${esc(e.name)} <span class="tiny dim">MR ${e.mr}+</span></div><div class="tiny dim">${esc(e.why)} · ${esc(e.from)}</div></div>
-      ${e.kind ? '' : `<button class="small ghost" data-act="find" data-name="${esc(e.name)}">${icon('target')}</button>`}</div>`).join('')}</div>`).join('');
+      ${e.kind ? '' : `<button class="small ghost" data-act="find" data-name="${esc(e.name)}" title="Where to get ${esc(e.name)}" aria-label="Where to get ${esc(e.name)}">${icon('target')}</button>`}</div>`).join('')}</div>`).join('');
   return `<div class="pagehead"><div><h1>Your progress</h1><p>The coach fills in what your game log shows. Tick anything else so its advice fits you. Ticks you make always win over the log.</p></div></div>
   <div class="cols"><div class="stack">
     <div class="card reveal" style="--i:1"><h3>Quests</h3>${quests}</div>
@@ -598,8 +599,8 @@ VIEW_RENDER.progress = () => {
       <dt>Star chart XP</dt><dd>${log.star_xp ? log.star_xp.toLocaleString() : '–'}</dd>
       <dt>Mods owned</dt><dd>${log.upgrades ?? '–'}</dd><dt>Maxed arcanes</dt><dd>${log.maxed_arcanes ?? '–'}</dd>
       <dt>Game log</dt><dd class="small">${log.found ? '<span class="good">found</span>' : '<span class="warn">not found</span>'} <span class="dim">${esc(log.path || '')}</span></dd></dl></div>
-    <div class="card reveal" style="--i:3"><h3>Unlocks</h3>${flags.map(([k, l]) => `<div class="setting"><div>${l}</div><button class="switch ${v.flags[k] ? 'on' : ''}" data-act="flag" data-id="${k}" data-value="${v.flags[k] ? 0 : 1}"></button></div>`).join('')}
-      ${stand.map(k => `<div class="setting"><div>${k}</div><button class="switch ${v.standing[k] ? 'on' : ''}" data-act="standing" data-id="${esc(k)}" data-value="${v.standing[k] ? 0 : 1}"></button></div>`).join('')}</div>
+    <div class="card reveal" style="--i:3"><h3>Unlocks</h3>${flags.map(([k, l]) => `<div class="setting"><div>${l}</div><button class="switch ${v.flags[k] ? 'on' : ''}" data-act="flag" data-id="${k}" data-value="${v.flags[k] ? 0 : 1}" aria-label="${esc(l)}"></button></div>`).join('')}
+      ${stand.map(k => `<div class="setting"><div>${k}</div><button class="switch ${v.standing[k] ? 'on' : ''}" data-act="standing" data-id="${esc(k)}" data-value="${v.standing[k] ? 0 : 1}" aria-label="${esc(k)}"></button></div>`).join('')}</div>
     <div class="card reveal" style="--i:4"><h3>Mods and gear</h3><div class="tiny dim">Tick what you own: the coach suggests the next missing piece for your rank.</div>${ess}</div>
   </div></div>`;
 };
@@ -766,7 +767,7 @@ function buildCard(b) {
   const price = slug => slug && S.prices[slug] != null ? `<span class="price plat">${S.prices[slug]}p</span>` : '';
   const row = r => `<div class="need ${r.have ? 'got' : ''}">
       <button class="check ${r.have ? 'on' : ''}" data-act="build-have" data-id="${b.id}" data-part="${esc(r.key || r.name)}" data-value="${r.have ? 0 : 1}" ${r.fitted ? 'disabled title="Equipped in your loadout, so you have it"' : ''} aria-label="I have ${esc(r.name)}"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg></button>
-      <div><div>${r.image ? `<img class="thumb tiny" src="${esc(r.image)}" alt="" loading="lazy">` : ''}<b>${esc(r.name)}</b> <span class="tag">${esc(r.kind === 'Item' ? 'Gear' : r.kind)}</span>${r.fitted ? ' <span class="tag good">equipped</span>' : ''}${r.known === false ? ' <span class="tag warn">not in the game data</span>' : ''}</div>
+      <div><div>${r.image ? `<img class="thumb tiny" src="${esc(r.image)}" alt="" loading="lazy">` : ''}<b>${esc(r.name)}</b> <span class="tag">${esc(r.kind === 'Item' ? 'Gear' : kindLabel(r.kind))}</span>${r.fitted ? ' <span class="tag good">equipped</span>' : ''}${r.known === false ? ' <span class="tag warn">not in the game data</span>' : ''}</div>
         ${r.effect ? `<div class="tiny muted">${esc(r.effect)}</div>` : ''}
         ${!r.have && r.where?.length ? `<div class="tiny dim">${r.where.map(esc).join('<br>')}</div>` : ''}
         ${!r.have && r.advice ? `<div class="tiny warn">${esc(r.advice)}</div>` : ''}
@@ -823,10 +824,10 @@ VIEW_RENDER.settings = () => {
   <div class="cols even"><div class="stack">
     <div class="card reveal" style="--i:1"><h3>Look</h3>
       <div class="setting" style="grid-template-columns:1fr"><div class="swatches">${THEMES.map(([id, label, a, b]) => `<button class="swatch ${s.theme === id ? 'on' : ''}" style="background:linear-gradient(135deg,${b},${a})" data-act="set" data-key="theme" data-value="${id}" title="${label}"><span>${label}</span></button>`).join('')}</div></div>
-      <div class="setting"><div><div>Accent color</div><div class="d">Override the theme's main color.</div></div><span class="row"><input type="color" id="accent" value="${esc(s.accent || themeAccent)}" data-act="accent">${s.accent ? `<button class="small ghost" data-act="set" data-key="accent" data-value="null">Reset</button>` : ''}</span></div>
+      <div class="setting"><div><div>Accent color</div><div class="d">Override the theme's main color.</div></div><span class="row"><input type="color" id="accent" value="${esc(s.accent || themeAccent)}" data-act="accent" aria-label="Accent color">${s.accent ? `<button class="small ghost" data-act="set" data-key="accent" data-value="null">Reset</button>` : ''}</span></div>
       <div class="setting"><div><div>Motion</div><div class="d">Full animations, gentle fades only, or none.</div></div>${segSet('motion', s.motion, [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']])}</div>
       <div class="setting"><div><div>Density</div></div>${segSet('density', s.density, [['comfortable', 'Comfortable'], ['compact', 'Compact']])}</div>
-      <div class="setting"><div><div>Text size</div><div class="d">${Math.round(s.scale * 100)}%</div></div><input type="range" min="0.8" max="1.4" step="0.05" value="${s.scale}" data-act="scale" style="width:180px"></div>
+      <div class="setting"><div><div>Text size</div><div class="d">${Math.round(s.scale * 100)}%</div></div><input type="range" min="0.8" max="1.4" step="0.05" value="${s.scale}" data-act="scale" aria-label="Text size" style="width:180px"></div>
       ${sw('glass', s.glass, 'Glass panels', 'Frosted, see-through cards.')}
       ${sw('particles', s.particles, 'Floating particles', 'Drifting motes in the background.')}
       ${sw('images', s.images, 'Item pictures', 'Loads item art from cdn.warframestat.us and warframe.market.')}
@@ -835,7 +836,7 @@ VIEW_RENDER.settings = () => {
     <div class="card reveal" style="--i:2"><h3>Coach</h3>
       <div class="setting" style="grid-template-columns:1fr"><div><div>Focus</div><div class="d">What the coach ranks first.</div></div>
         <div class="grid g2" style="margin-top:10px">${Object.entries(FOCUS).map(([k, v]) => `<button class="choice ${s.focus === k ? 'on' : ''}" data-act="set" data-key="focus" data-value="${k}"><b>${v[0]}</b><span>${v[1]}</span></button>`).join('')}</div></div>
-      <div class="setting"><div><div>Session length</div><div class="d">The plan on the Coach page fills this much time.</div></div><input type="number" min="10" max="600" step="5" value="${s.session_minutes}" data-act="session" style="width:90px"></div>
+      <div class="setting"><div><div>Session length</div><div class="d">The plan on the Coach page fills this much time.</div></div><input type="number" min="10" max="600" step="5" value="${s.session_minutes}" data-act="session" aria-label="Session length in minutes" style="width:90px"></div>
       <div class="setting" style="grid-template-columns:1fr"><div><div>Never suggest</div><div class="d">Activities you don't want to hear about.</div></div>
         <div class="row wrap" style="margin-top:8px">${AVOID.map(([k, l]) => `<button class="small ${avoid.has(k) ? 'primary' : ''}" data-act="avoid" data-value="${k}">${esc(l)}</button>`).join('')}</div></div>
       ${sw('spoilers', s.spoilers, 'Show story spoilers', 'Show what late quests unlock before you play them.')}
@@ -856,7 +857,7 @@ VIEW_RENDER.settings = () => {
       <div class="dim small">A small see-through overlay with your next step, timers, relic prices on the reward screen and star chart node info. It shows only while Warframe or the coach is in front, never takes clicks, and fades when your mouse is over it. Warframe must run in Borderless Fullscreen.</div>
       <div class="row wrap" style="margin:10px 0 4px"><button class="small" data-act="hud-move">${icon('map')} Move the HUD</button><button class="small ghost" data-act="hud-window">${icon('ext')} Open it as a window (second screen)</button></div>
       ${sw('hud', h.enabled, 'Show the HUD', '', 'enabled')}${sw('hud', h.top, 'Always on top', '', 'top')}
-      <div class="setting"><div><div>Background</div><div class="d">${Math.round((h.opacity ?? .94) * 100)}% solid</div></div><input type="range" min="0.3" max="1" step="0.02" value="${h.opacity ?? .94}" data-act="hudop" style="width:180px"></div>
+      <div class="setting"><div><div>Background</div><div class="d">${Math.round((h.opacity ?? .94) * 100)}% solid</div></div><input type="range" min="0.3" max="1" step="0.02" value="${h.opacity ?? .94}" data-act="hudop" aria-label="HUD background" style="width:180px"></div>
       ${sw('hud', h.next, 'Next step', '', 'next')}${sw('hud', h.timers, 'Timers', '', 'timers')}${sw('hud', h.checklist, 'Daily checklist count', '', 'checklist')}
       ${sw('hud', h.tips !== false, 'Why it matters (tip line)', '', 'tips')}${sw('hud', h.location, 'Where you are', '', 'location')}${sw('hud', h.rewards, 'Relic prices on the reward screen', '', 'rewards')}${sw('hud', h.hover, 'Node info when you hover the star chart', '', 'hover')}
       ${sw('hud', h.keys !== false, 'Hotkey reminder', 'A line at the bottom of the HUD with your keys.', 'keys')}
@@ -978,7 +979,7 @@ function showOnboarding() {
     () => `<h2>Your progress</h2><p class="muted">${log.found ? `Found your log${log.name ? ` for <b>${esc(log.name)}</b>` : ''}.` : 'No game log yet: start Warframe once and the coach fills this in.'}
       ${v.mr_source === 'steam' ? ` Your Steam achievements say Mastery Rank ${v.mr}.` : v.mr_band ? ` Your Mastery icon says rank ${v.mr_band[0]}-${v.mr_band[1]}.` : ''}</p>
       <div class="setting"><div>Mastery Rank</div><input id="onbmr" type="number" min="0" max="40" value="${st.player.mr ?? (v.mr_known ? v.mr : '')}" style="width:90px" data-act="mr"></div>
-      ${[['steel_path', 'I unlocked the Steel Path'], ['arbitrations', 'I unlocked Arbitrations'], ['clan', "I'm in a clan"]].map(([k, l]) => `<div class="setting"><div>${l}</div><button class="switch ${v.flags[k] ? 'on' : ''}" data-act="flag" data-id="${k}" data-value="${v.flags[k] ? 0 : 1}"></button></div>`).join('')}
+      ${[['steel_path', 'I unlocked the Steel Path'], ['arbitrations', 'I unlocked Arbitrations'], ['clan', "I'm in a clan"]].map(([k, l]) => `<div class="setting"><div>${l}</div><button class="switch ${v.flags[k] ? 'on' : ''}" data-act="flag" data-id="${k}" data-value="${v.flags[k] ? 0 : 1}" aria-label="${esc(l)}"></button></div>`).join('')}
       <p class="small dim">Quests your log shows are already ticked. Fix anything on the Progress page later.</p>`,
     () => `<h2>What do you want?</h2><p class="muted">Pick a focus. You can change it any time from the Coach page.</p>
       <div class="grid g2" style="margin-top:12px">${Object.entries(FOCUS).map(([k, f]) => `<button class="choice ${st.settings.focus === k ? 'on' : ''}" data-act="set" data-key="focus" data-value="${k}"><b>${f[0]}</b><span>${f[1]}</span></button>`).join('')}</div>`,

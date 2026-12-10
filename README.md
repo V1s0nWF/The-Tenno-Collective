@@ -4,9 +4,9 @@
 
 **A free companion app for Warframe on Windows that always knows what you should do next.**
 
-[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.1.6_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.0_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
 
-**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.1.6, 16 MB). This link always gives you the newest version.
+**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.0, 16 MB). This link always gives you the newest version.
 
 The Tenno Collective sits in your tray and keeps one question answered: *what's the best thing to do right now?* It works
 out your next step from the live world state, your daily and weekly resets, your goals and what your game log says
@@ -74,8 +74,8 @@ Pick a relic tier to see which relics **drop right now**, which are vaulted, and
 current Prime Resurgence. Type a code like **A21** for a straight answer with the best place to farm it.
 
 ### And
-- **Today:** 29 daily, weekly and limited-time activities with their real reset times; ticks clear themselves at reset.
-- **Guides:** 26 step-by-step farm guides, from *Your first 20 hours* to *Archon Shards* and *Farm any Warframe*.
+- **Today:** 31 daily, weekly and limited-time activities with their real reset times; ticks clear themselves at reset.
+- **Guides:** 26 step-by-step farm guides, from *Your first 20 hours* and *Tau: start here* to *Archon Shards* and *Farm any Warframe*.
 - **Find:** where any item drops, the best node to farm it, which relics have it and which vendor sells it.
 - **Achievements:** all 193 on Steam, easiest first, with how to get each one.
 - **World:** Sortie, Archon Hunt, Baro Ki'Teer, Nightwave and the open-world cycles, live.
@@ -111,7 +111,7 @@ two scanners is a common false positive for packaged Python apps), or compare it
 Get-FileHash "$env:USERPROFILE\Downloads\WarframeCoach-windows.zip"
 ```
 
-For version 1.1.6 it should show `66262F7934311A5FBC524195AE7D5D3AFE0DC1D0C6B3E276402BA0EAA6BA525E`.
+For version 1.2.0 it should show `D76243ED48533F6911723AA375576A90B8E95781B81C953C9A58AE07D86DE6D5`.
 
 ## What's in this repository
 

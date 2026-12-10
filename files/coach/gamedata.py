@@ -24,7 +24,8 @@ DAY = 86400
 PART_WORDS = {"Blueprint", "Chassis", "Neuroptics", "Systems", "Barrel", "Receiver", "Stock", "Blade", "Blades",
               "Handle", "Hilt", "Guard", "Grip", "String", "Upper Limb", "Lower Limb", "Link", "Ornament", "Pouch",
               "Stars", "Head", "Gauntlet", "Disc", "Boot", "Carapace", "Cerebrum", "Harness", "Wings", "Band",
-              "Buckle", "Chain", "Motor", "Casing", "Engine", "Capsule", "Weapon Pod", "Heatsink", "Core"}
+              "Buckle", "Chain", "Motor", "Casing", "Engine", "Capsule", "Weapon Pod", "Heatsink", "Core",
+              "Left Gauntlet", "Right Gauntlet"}
 PLACE_RE = re.compile(r"^(?P<planet>[^/]+)/(?P<node>[^(]+?) \((?:<b>)?(?P<type>[^<)]+)(?:</b>)?\)(?:, Rotation (?P<rot>[A-Z]))?$")
 RELIC_RE = re.compile(r"^(Lith|Meso|Neo|Axi|Requiem|Vanguard) \w+ Relic(?: \((\w+)\))?$")
 REFINE = {None: "Intact", "Exceptional": "Exceptional", "Flawless": "Flawless", "Radiant": "Radiant"}
@@ -278,6 +279,11 @@ class GameData:
             m = self.market.get(slug, {})
             rec.setdefault("thumb", m.get("thumb"))
             rec["ducats"] = m.get("ducats")
+        if not rec.get("parts") and low not in self.items:
+            # after an update the drop tables name new gear (Kullervo Prime, Vondar) days before the item data does
+            parts = sorted({p for p in [*self.drops, *self.part_relics] if p.startswith(low + " ") and _is_part(p[len(low) + 1:])})
+            if parts:
+                rec["parts"] = [_title(p, rec["name"]) for p in parts]
         if rec.get("parts"):
             rec["partSources"] = [{"part": p, "sources": self.sources(p)[:4]} for p in rec["parts"]]
         rec["sources"] = self.sources(rec["name"])

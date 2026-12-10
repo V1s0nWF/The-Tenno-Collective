@@ -115,12 +115,14 @@ class Hud:
         try:
             self._drain()
             self._visibility()
-            self._draw()
+            if self.alpha or self.target or self.moving:  # nothing to draw while it's hidden
+                self._draw()
         except Exception as e:
             store.log_error("HUD tick failed", e)
         finally:
             if not self.app._stop.is_set():
-                self.root.after(100, self._tick)
+                idle = not (self.alpha or self.target or self.moving)  # hidden: look 4 times a second, not 10
+                self.root.after(250 if idle else 100, self._tick)
             else:
                 self.app.unsubscribe(self.sub)
                 self.root.destroy()

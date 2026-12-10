@@ -686,7 +686,7 @@ class Windows:
         n, active = 0, False
         while not self._stop.is_set() and not self.app._stop.is_set():
             n += 1
-            if n % 4 == 1:  # about 8 times a second: what's in front, and the coach window's trim
+            if n % 4 == 1 or not active:  # about 8-10 times a second: what's in front, and the coach window's trim
                 if not (self.main and user32.IsWindow(self.main)) and (
                         n % 32 == 1 or time.monotonic() - self._launched < 10):  # once a second; often just after opening
                     self.main = find_window((MAIN_TITLE, OLD_NAME))
@@ -701,5 +701,5 @@ class Windows:
                 self._poll_keys()
             else:
                 self._held.clear()
-            time.sleep(0.03)
+            time.sleep(0.03 if active else 0.1)  # neither the game nor the coach in front: no keys to watch
         self._sync_keys(False)

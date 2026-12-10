@@ -193,6 +193,11 @@ def world_detail(key, world, act_id=None):
 
 # ---------------- the next step ----------------
 
+def _unlocks(text):
+    """'Unlocks your Operator...': the quest list keeps the capital, where the text is a subtitle."""
+    return text[0].lower() + text[1:] if text.split(" ", 1)[0] in ("Your", "The", "Part", "A", "An") else text
+
+
 def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achievements=None):
     focus = settings.get("focus", "balanced")
     budget = settings.get("session_minutes", 60)
@@ -204,7 +209,7 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
         until = dismissed.get(card["id"])
         if until and (until == "forever" or (_parse(until) and _parse(until) > now)):
             return
-        if card.get("tag") in avoid:
+        if card.get("tag") and card["tag"] in avoid:  # only a tagged card can be on the "never suggest" list
             return
         bonus = 12 if focus in (card.get("focus") or []) or "all" in (card.get("focus") or []) else 0
         if focus == "balanced":
@@ -227,11 +232,21 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
                      "why": f"You're ready: it goes live {W.iso(avail)}.", "when": W.iso(avail),
                      "steps": [q["unlocks"]], "minutes": q.get("minutes"), "focus": ["all"], "value": 5})
             break
-        if not ok:
-            continue
         tau_chain = q.get("arc") == "Tau"
+        if not ok:
+            side = [r for r in q.get("requires", []) if not pv["quests"].get(r) and not qmap.get(r, {}).get("main")]
+            if side and len(side) == len(missing):  # only a side quest stands in the way (Tau needs Rising Tide): say so
+                s = qmap[side[0]]
+                add({"id": f"quest:{s['id']}", "kind": "quest", "title": f"Play {s['name']}",
+                     "why": f"The {q['name']} quest needs it. Unlocks {_unlocks(s['unlocks'])}.",
+                     "steps": [s.get("start", "Codex > Quests"), "Already done it? Press 'I finished it' so the coach knows."],
+                     "where": "Codex > Quests", "minutes": s.get("minutes"), "quest": s["id"],
+                     "focus": ["progress", "all"] if tau_chain else ["progress"],
+                     "value": 18 if tau_chain else 8, "urgency": 10 if tau_chain else 0})
+                break
+            continue
         add({"id": f"quest:{q['id']}", "kind": "quest", "title": f"Play {q['name']}",
-             "why": f"Unlocks {q['unlocks']}." + (" Needed for the Tau update." if tau_chain else ""),
+             "why": f"Unlocks {_unlocks(q['unlocks'])}." + (" Needed for the Tau quest." if tau_chain and q["id"] != "tau" and "Tau quest" not in q["unlocks"] else ""),
              "steps": [q.get("start", "Codex > Quests")], "where": "Codex > Quests", "minutes": q.get("minutes"),
              "quest": q["id"], "focus": ["progress", "all"] if tau_chain else ["progress"],
              "value": 18 if tau_chain else 8, "urgency": 10 if tau_chain else 0})
@@ -240,11 +255,11 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
     # 1b. Side quests that open weekly activities (lower than the story; one at a time).
     for qid in ("veilbreaker", "zariman", "stolen_dreams", "sayas_vigil", "new_strange", "rising_tide", "clem"):
         q = qmap.get(qid)
-        if not q or pv["quests"].get(qid):
+        if not q or pv["quests"].get(qid) or any(c["id"] == f"quest:{qid}" for c in cards):
             continue
         ok, _ = check({"quests": q.get("requires", []), "mr": q.get("mr")}, pv, db)
         if ok:
-            add({"id": f"quest:{qid}", "kind": "quest", "title": f"Play {q['name']}", "why": f"Unlocks {q['unlocks']}.",
+            add({"id": f"quest:{qid}", "kind": "quest", "title": f"Play {q['name']}", "why": f"Unlocks {_unlocks(q['unlocks'])}.",
                  "steps": [q.get("start", "Codex > Quests"), "Already done it? Press 'I finished it' so the coach knows."],
                  "where": "Codex > Quests", "minutes": q.get("minutes"), "quest": qid, "focus": ["progress", "power"], "value": 0})
             break

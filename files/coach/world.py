@@ -79,7 +79,8 @@ def summarize(ws):
                                             "standing": c.get("reputation"), "daily": c.get("isDaily"),
                                             "elite": c.get("isElite"), "expiry": c.get("expiry")}
                                            for c in nw["activeChallenges"]]}
-    out["fissures"] = [{"node": f.get("node"), "type": f.get("missionType"), "tier": f.get("tier"), "tierNum": f.get("tierNum"),
+    out["fissures"] = [{"node": _node(f.get("node")), "type": (f.get("missionType") or "").replace("_", " ").title() if "_" in (f.get("missionType") or "") else f.get("missionType"),
+                        "tier": f.get("tier"), "tierNum": f.get("tierNum"),
                         "faction": f.get("enemy"), "expiry": f.get("expiry"), "storm": f.get("isStorm"), "hard": f.get("isHard")}
                        for f in ws.get("fissures") or [] if not f.get("expired")]
     out["invasions"] = [{"node": i.get("node"), "desc": i.get("desc"), "completion": i.get("completion"),
@@ -124,6 +125,11 @@ def summarize(ws):
     return out
 
 
+def _node(name):
+    """New nodes come through as code names until the data catches up after an update ("TauNode124")."""
+    return "Tau System" if re.fullmatch(r"TauNode\d+", name or "") else name
+
+
 def _pretty(code):
     """The Circuit lists weapons by code name (AckAndBrunt, NamiSolo)."""
     return {"AckAndBrunt": "Ack & Brunt"}.get(code) or re.sub(r"(?<=[a-z])(?=[A-Z])", " ", str(code))
@@ -164,7 +170,7 @@ class World:
         except Exception as e:
             if self.error is None:  # once per outage, not every minute
                 store.log_error(f"world state fetch failed: {e}")
-            self.error = ("Can't reach the world-state service right now (no internet?): "
+            self.error = ("The world-state service isn't answering right now (busy, or no internet): "
                           + ("showing the last copy." if self.data else "timers and today's missions fill in once it's back."))
         if self.on_change:
             self.on_change("world")
@@ -172,7 +178,7 @@ class World:
     def run(self, interval=60):
         while not self._stop.is_set():
             self.refresh()
-            self._stop.wait(interval)
+            self._stop.wait(interval if self.fetched else 10)  # nothing to show yet: try again soon
 
     def stop(self):
         self._stop.set()
