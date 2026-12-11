@@ -2,9 +2,9 @@
 
 **A free companion app for Warframe on Windows that always knows what you should do next.**
 
-[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.6_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.7_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip) [![Join the Discord](https://img.shields.io/badge/Join_the_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/3Y4n2999bb)
 
-**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.6, 16 MB). This link always gives you the newest version.
+**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.7, 16 MB). This link always gives you the newest version.
 
 The Tenno Collective sits in your tray and keeps one question answered: *what's the best thing to do right now?* It works
 out your next step from the live world state, your daily and weekly resets, your goals and what your game log says
@@ -16,6 +16,9 @@ anything you couldn't get by playing. It reads the log file Warframe writes on y
 tells you what to do next. You play every mission yourself.
 
 Fan-made by V1s0n; not affiliated with or endorsed by Digital Extremes.
+
+**Questions, bugs or ideas?** Join [The Tenno Collective on Discord](https://discord.gg/3Y4n2999bb) for help, bug
+reports, suggestions, LFG and update news.
 
 ## Set it up in a minute
 
@@ -117,7 +120,7 @@ two scanners is a common false positive for packaged Python apps), or compare it
 Get-FileHash "$env:USERPROFILE\Downloads\WarframeCoach-windows.zip"
 ```
 
-For version 1.2.6 it should show `5EBED7585FDEFCBE70A9A37FB665004E694577CA8F934B3FC509D8C9A62D0828`.
+For version 1.2.7 it should show `E03907968C6B946774C495FE586D8DC76DECEE33C01A86ED5EAB00D28FB22E9C`.
 
 ## What's in this repository
 
@@ -146,19 +149,22 @@ a note on what it does.
 
 - Read-only public API: no account, no sign-in, nothing posted. Trades happen in game; the app only copies a whisper
   for the player to paste in chat.
-- Every request names the app: `User-Agent: TheTennoCollective/<version> (desktop helper)`.
+- Every request names the app and where to find it:
+  `User-Agent: TheTennoCollective/<version> (+https://github.com/V1s0nWF/The-Tenno-Collective)`.
 - Whispers the app copies for chat use the site's own wording and name the app, as the site's developers asked:
   `/w Player Hi! I want to buy: "Item" for 10 platinum. (warframe.market via TheTennoCollective)` (or "sell"),
   and `/w Player Hi! (warframe.market via TheTennoCollective)` for a riven's seller. All are built in
   `files/coach/market.py`.
 - At most 10 riven searches a minute (the site's limit for contracts), on top of the 3 requests a second below.
-- At most about 3 requests a second per app (0.36 s apart). When the site answers 429, the app waits as long as
-  `Retry-After` says (or 5, 10, 20 s and so on, up to 10 minutes) and sends it nothing meanwhile.
+- At most about 3 requests a second per app (0.36 s apart). When the site answers 429 (or 509), the app waits as long
+  as `Retry-After` says (or 5, 10, 20 s and so on, up to 10 minutes) and sends it nothing meanwhile.
 - Answers are reused instead of asked again: prices for 15 minutes, an item's orders for a minute, its sales
-  statistics for 30 minutes, riven auctions for 15 minutes, the item and riven lists for a day.
+  statistics for 30 minutes, riven auctions for 15 minutes. The item and riven lists are kept on the player's PC and
+  downloaded again only when `/v2/versions` shows they changed (checked at most once a day).
 - Requests follow what the player does (opening an item, a build or Baro's stock, grading a riven, the relic reward
-  screen in game), plus price alerts: those check only the items on the player's watchlist, every 5 minutes, each copy
-  of the app starting at its own random moment.
+  screen in game), plus price alerts: those check only the items on the player's watchlist, every 5 minutes and only
+  while Warframe is running, each copy of the app starting at its own random moment.
+- Requests for the same thing at the same moment share one answer, and opening a build asks for each price once.
 - Endpoints: v2 `/items`, `/orders/item/{slug}/top`, `/riven/weapons` and `/riven/attributes`; v1
   `/items/{slug}/statistics` and `/auctions/search`, which have no v2 version yet.
 

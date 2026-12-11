@@ -762,9 +762,12 @@ class App:
                 "best": best and best["item"]}
 
     def _watcher(self):
-        """Check watched items every 5 minutes, and at once when an alert is added; tell the player when a price
-        crosses their line. A buy alert names the cheapest seller in game, so the copy key can hand over the whisper.
-        Each copy of the app starts at its own random moment, so players' checks don't reach warframe.market at once."""
+        """Check watched items every 5 minutes while Warframe is running, and at once when an alert is added; tell
+        the player when a price crosses their line. A buy alert names the cheapest seller in game, so the copy key
+        can hand over the whisper. With the game closed nothing is asked (nobody can trade then, and warframe.market's
+        servers serve every player): the first check comes within a minute of the game starting. Each copy of the
+        app starts at its own random moment, so players' checks don't reach warframe.market at once."""
+        from .winapp import game_running
         due = time.time() + random.uniform(30, 300)
         while not self._stop.is_set():
             asked = self._watch_now.wait(20)
@@ -772,10 +775,13 @@ class App:
                 return
             if not asked and time.time() < due:
                 continue
-            due = time.time() + 300
-            self._watch_now.clear()
             with self.lock:
                 watch = [dict(w) for w in self.player.get("watch") or []]
+            if not asked and not (watch and game_running()):
+                due = time.time() + 60  # nothing to check, or nobody to trade: look again in a minute
+                continue
+            due = time.time() + 300
+            self._watch_now.clear()
             seen = {}
             for w in watch:  # network: outside the lock
                 t = time.monotonic()

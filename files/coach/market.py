@@ -16,21 +16,40 @@ V1 = "https://api.warframe.market/v1"
 SITE = "https://warframe.market/items/"
 _cache = {}
 _lock = threading.Lock()
+_asking = {}  # key -> a lock held while that answer is on its way: whoever asks the same meanwhile waits for it
 
 
 def _cached(key, ttl, fn):
+    """fn()'s answer, reused for ttl seconds; callers asking for the same thing at once share one request."""
     with _lock:
         hit = _cache.get(key)
         if hit and time.time() - hit[0] < ttl:
             return hit[1]
-    val = fn()
-    with _lock:
-        now = time.time()
-        _cache[key] = (now, val)
-        if len(_cache) > 300:  # a long session looks up many items: forget what's older than the longest wait
-            for k in [k for k, (t, _) in _cache.items() if now - t > 1800]:
-                del _cache[k]
+        gate = _asking.setdefault(key, threading.Lock())
+    with gate:
+        with _lock:  # it may have come in while this caller waited
+            hit = _cache.get(key)
+            if hit and time.time() - hit[0] < ttl:
+                return hit[1]
+        try:
+            val = fn()
+        finally:
+            with _lock:
+                _asking.pop(key, None)
+        with _lock:
+            now = time.time()
+            _cache[key] = (now, val)
+            if len(_cache) > 300:  # a long session looks up many items: forget what's older than the longest wait
+                for k in [k for k, (t, _) in _cache.items() if now - t > 1800]:
+                    del _cache[k]
     return val
+
+
+def collection_version(name):
+    """warframe.market's version hash of one of its lists ("items", "rivens"), from the small /v2/versions its docs
+    give apps for exactly this: a cached list stays while the hash is the same. None when the answer has no hash."""
+    data = _cached(("versions",), 600, lambda: net.get_json(f"{V2}/versions").get("data") or {})
+    return (data.get("collections") or {}).get(name) or None
 
 
 def headers(settings):

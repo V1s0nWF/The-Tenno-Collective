@@ -1,6 +1,7 @@
 """Small HTTP helpers: JSON downloads with a disk cache and per-host rate limits."""
 import json
 import math
+import os
 import threading
 import time
 import urllib.error
@@ -9,7 +10,8 @@ from urllib.parse import urlparse
 
 from . import VERSION, store
 
-UA = f"TheTennoCollective/{VERSION} (desktop helper)"  # who is asking, for the sites' admins
+# who is asking, for the sites' admins: name, version and where to find the project, as warframe.market's rules ask
+UA = f"TheTennoCollective/{VERSION} (+https://github.com/V1s0nWF/The-Tenno-Collective)"
 # warframe.market asks for at most 3 requests a second.
 _MIN_GAP = {"api.warframe.market": 0.36}
 _last = {}
@@ -65,7 +67,7 @@ def get_bytes(url, headers=None, timeout=25):
             data = r.read()
     except urllib.error.HTTPError as e:
         e.close()  # the error still carries its status code
-        if e.code == 429:
+        if e.code in (429, 509):  # too many requests; 509: too many connections from one address
             raise _busy(host, _slow_down(host, e.headers.get("Retry-After"))) from e
         raise
     _backoff.pop(host, None)  # it answered: earlier strikes are forgotten
@@ -77,9 +79,12 @@ def get_json(url, headers=None, timeout=25):
     return json.loads(get_bytes(url, headers, timeout).decode("utf-8", "replace"), strict=False)
 
 
-def cached_json(url, name, max_age, headers=None):
-    """Return (data, fetched_at). Uses the cache while fresh; falls back to a stale copy if the download fails."""
+def cached_json(url, name, max_age, headers=None, version=None):
+    """Return (data, fetched_at). Uses the cache while fresh; falls back to a stale copy if the download fails.
+    version, when given, says which version of the data the source has now (a small request): a stale copy of that
+    same version is kept and counted as fresh again instead of downloading it all again."""
     path = store.CACHE / name
+    mark = path.with_name(name + ".version")
     try:
         age = time.time() - path.stat().st_mtime
     except OSError:
@@ -89,6 +94,20 @@ def cached_json(url, name, max_age, headers=None):
             return json.loads(path.read_text("utf-8"), strict=False), path.stat().st_mtime
         except ValueError:
             pass
+    current = None
+    if version:
+        try:
+            current = version()
+        except (OSError, ValueError, KeyError, TypeError, urllib.error.URLError):
+            current = None  # can't tell: download as usual
+    if age is not None and current:
+        try:
+            if mark.read_text("utf-8") == current:
+                data = json.loads(path.read_text("utf-8"), strict=False)
+                os.utime(path)  # unchanged at the source: fresh for another max_age
+                return data, time.time()
+        except (OSError, ValueError):
+            pass
     try:
         raw = get_bytes(url, headers, timeout=60)
         data = json.loads(raw.decode("utf-8", "replace"), strict=False)
@@ -96,6 +115,8 @@ def cached_json(url, name, max_age, headers=None):
         tmp = path.with_name(name + ".tmp")
         tmp.write_bytes(raw)
         tmp.replace(path)
+        if current:
+            mark.write_text(current, "utf-8")
         return data, time.time()
     except (OSError, ValueError, urllib.error.URLError) as e:
         if age is not None:

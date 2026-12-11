@@ -286,6 +286,19 @@ def process_name(hwnd):
     return name
 
 
+def game_running():
+    """Is Warframe open, in front or not? Its window belongs to Warframe.x64.exe."""
+    found = []
+
+    def cb(hwnd, _):
+        if user32.IsWindowVisible(hwnd) and process_name(hwnd).startswith("warframe"):
+            found.append(hwnd)
+            return False  # found it: stop looking
+        return True
+    user32.EnumWindows(EnumWindowsProc(cb), 0)
+    return bool(found)
+
+
 def rect(hwnd):
     r = W.RECT()
     user32.GetWindowRect(hwnd, ctypes.byref(r))

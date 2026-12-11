@@ -15,6 +15,7 @@ const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESCAPES[c]);
 const HUD = new URLSearchParams(location.search).has('hud');
 const APP = new URLSearchParams(location.search).has('app');  // the coach's own window, not a browser tab
+const DISCORD = 'https://discord.gg/3Y4n2999bb';  // never expires; the sidebar link in index.html is the same
 if (HUD) document.title = 'The Tenno Collective HUD';
 
 // Icons: the inside of a 24x24 SVG, drawn with lines (see .i in app.css)
@@ -45,6 +46,7 @@ const ICONS = {
   min: '<path d="M6 12h12"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
   ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  chat: '<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
   quest: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   goal: '<path d="M12 2 15 9l7 .5-5.5 4.5L18 21l-6-3.5L6 21l1.5-7L2 9.5 9 9z"/>',
   event: '<path d="M12 2 4 14h7l-1 8 8-12h-7z"/>',
@@ -2181,14 +2183,15 @@ function openBuild(id) {
   S.buildData = null;
   S.modq = '';
   S.bname = null;
+  loadBuild(id);  // before the redraw, whose AFTER.builds would otherwise start a second load
   if (S.view !== 'builds') {
     go('builds');
   } else {
     S.last = '';
     render();
   }
-  loadBuild(id);
 }
+const PRICING = new Set();  // prices already asked of the coach and still on their way
 function loadBuild(id) {  // the coach's report on a build, then the prices of what it needs
   S.buildLoading = id;
   api.get(`/api/build?id=${encodeURIComponent(id)}`).then(d => {
@@ -2197,15 +2200,18 @@ function loadBuild(id) {  // the coach's report on a build, then the prices of w
     S.buildData = d;
     S.last = '';
     render();
-    const want = [...new Set(d.rows.flatMap(r => [r.slug, r.alt?.slug]).filter(s => s && !(s in S.prices)))];
+    const want = [...new Set(d.rows.flatMap(r => [r.slug, r.alt?.slug]))]
+      .filter(s => s && !(s in S.prices) && !PRICING.has(s));  // not known yet, and not asked for already
     if (!want.length) return;
+    want.forEach(s => PRICING.add(s));
     api.get(`/api/prices?slugs=${want.map(encodeURIComponent).join(',')}`)
       .then(p => {
         Object.assign(S.prices, p);
         S.last = '';
         render();
       })
-      .catch(() => { });
+      .catch(() => { })
+      .finally(() => want.forEach(s => PRICING.delete(s)));
   }).catch(e => {
     S.buildLoading = null;
     toast(e.message, 'error');
@@ -2444,7 +2450,11 @@ function aboutCard() {  // what the coach reads, and what it never does
       own risk.</p>
       <p class="small dim">This product isn't affiliated with or endorsed by Digital Extremes. Warframe is a
         trademark of Digital Extremes Ltd.</p>
-      <span class="row"><button class="small" data-act="restart">${icon('refresh')} Restart the coach</button>`
+      <p class="small muted">Questions, bugs or ideas? The Tenno Collective's Discord has help, bug reports,
+        suggestions, LFG and update news.</p>
+      <span class="row wrap"><a class="btn small" href="${DISCORD}" target="_blank" rel="noopener">
+        ${icon('chat')} Join the Discord</a>`
+    + `<button class="small" data-act="restart">${icon('refresh')} Restart the coach</button>`
     + `<button class="small" data-act="quit">${icon('x')} Quit the coach</button></span></div>`;
 }
 VIEW_RENDER.settings = () => {

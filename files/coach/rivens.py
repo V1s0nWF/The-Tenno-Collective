@@ -170,7 +170,8 @@ def _contract_turn():
 
 def weapons(settings):
     """Riven weapons: [{slug, name, type, group, thumb}], from warframe.market (kept a day)."""
-    data, _ = net.cached_json(f"{V2}/riven/weapons", "wfm_riven_weapons.json", 86400, market.headers(settings))
+    data, _ = net.cached_json(f"{V2}/riven/weapons", "wfm_riven_weapons.json", 86400, market.headers(settings),
+                              version=lambda: market.collection_version("rivens"))
     # warframe.market files arch-guns as rifle rivens, but their traits roll from the wiki's own Archgun column
     return [{"slug": w["slug"], "name": w["i18n"]["en"]["name"],
              "type": "archgun" if w.get("group") == "archgun" else w.get("rivenType"), "group": w.get("group"),
@@ -181,7 +182,8 @@ def weapons(settings):
 def attributes(data, settings):
     """Every trait the helper knows, with warframe.market's name and which riven types can roll it."""
     try:
-        raw, _ = net.cached_json(f"{V2}/riven/attributes", "wfm_riven_attributes.json", 86400, market.headers(settings))
+        raw, _ = net.cached_json(f"{V2}/riven/attributes", "wfm_riven_attributes.json", 86400,
+                                 market.headers(settings), version=lambda: market.collection_version("rivens"))
         wfm = {a["slug"]: a for a in raw.get("data") or []}
     except Exception:  # offline: the wiki's names still work
         wfm = {}

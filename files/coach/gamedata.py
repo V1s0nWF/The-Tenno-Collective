@@ -10,7 +10,7 @@ import time
 import urllib.error
 from pathlib import Path
 
-from . import net, store
+from . import market, net, store
 
 WFCD = "https://raw.githubusercontent.com/WFCD/warframe-items/master/data/json/{}.json"
 DROPS = "https://drops.warframestat.us/data/all.slim.json"
@@ -149,7 +149,8 @@ class GameData:
             raw[cat], _ = net.cached_json(WFCD.format(cat), f"wfcd_{cat}.json", age)
         slim, _ = net.cached_json(DROPS, "drops_slim.json", age)
         sol, _ = net.cached_json(SOLNODES, "solnodes.json", 7 * DAY if not force else 0)
-        wfm, _ = net.cached_json(WFM_ITEMS, "wfm_items.json", DAY if not force else 0, {"Language": "en"})
+        wfm, _ = net.cached_json(WFM_ITEMS, "wfm_items.json", DAY if not force else 0, {"Language": "en"},
+                                 version=lambda: market.collection_version("items"))  # 1.6 MB: only when changed
         built = self._build(raw, slim, sol, wfm)
         with self.lock:
             for k, v in built.items():

@@ -104,7 +104,8 @@ body:not(.particles) #motes { display: none; }
 .navpill::before { content: ""; position: absolute; left: -1px; top: 9px; bottom: 9px; width: 3px; border-radius: 3px;
   background: var(--accent); box-shadow: 0 0 12px var(--accent); }
 .nav-foot { margin-top: auto; display: flex; gap: 6px; flex-wrap: wrap; }
-.nav-foot button { flex: 1; }
+.nav-foot button, .nav-foot .btn { flex: 1; }
+.nav-foot .btn.ghost { background: transparent; justify-content: center; }
 
 main { display: flex; flex-direction: column; min-width: 0; height: 100vh; }
 #top { display: flex; align-items: center; gap: 12px; padding: 14px 26px; border-bottom: 1px solid var(--line); }
@@ -179,7 +180,7 @@ button.primary { background: linear-gradient(180deg, color-mix(in srgb, var(--ac
   box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 35%, transparent); }
 button.primary:hover { box-shadow: 0 8px 28px color-mix(in srgb, var(--accent) 55%, transparent); }
 button.ghost { background: transparent; }
-button.small { padding: 6px 10px; font-size: .78rem; border-radius: 8px; }
+button.small, .btn.small { padding: 6px 10px; font-size: .78rem; border-radius: 8px; }
 button.icon { padding: 7px; border-radius: 8px; }
 button:disabled { opacity: .45; pointer-events: none; }
 .seg { display: inline-flex; padding: 3px; border-radius: 11px;

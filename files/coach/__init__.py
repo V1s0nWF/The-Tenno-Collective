@@ -1,15 +1,13 @@
 """The Tenno Collective (called Warframe Coach up to 1.1.5): tells you what to do next in Warframe."""
 
 APP_NAME = "The Tenno Collective"
-VERSION = "1.2.6"
+VERSION = "1.2.7"
 
 WHATS_NEW = [
-    "Whispers the coach copies for you now end with \"(warframe.market via TheTennoCollective)\", as "
-    "warframe.market's developers asked: buying, selling and price alerts. A riven seller's whisper is now the "
-    "site's own short greeting.",
-    "The Riven helper keeps to warframe.market's limit of 10 riven searches a minute. Past it, it still grades your "
-    "riven and says how many seconds to wait for the prices.",
-    "The Market tab's seller and buyer lists fit narrower windows: a long name ends in \"…\" (hover for all of it), "
-    "and the two lists sit one above the other when there isn't room side by side.",
-    "The HUD and Hide buttons at the top name your own hotkeys, also after you change them.",
+    "The Tenno Collective has a Discord! Use the Discord button at the bottom of the side bar, or the one in "
+    "Settings, for help, bug reports, ideas and finding a squad.",
+    "Price alerts check only while Warframe is running (every 5 minutes, and right away when you add one), so the "
+    "coach no longer asks warframe.market for prices all day while it waits in the tray.",
+    "Kinder to warframe.market: the item and riven lists download only when they've changed, opening a build asks "
+    "for its prices once instead of twice, and the coach waits when the site is busy.",
 ]
