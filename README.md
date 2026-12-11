@@ -108,6 +108,8 @@ current Prime Resurgence. Type a code like **A21** for a straight answer with th
   fingerprint before using anything, and asks you before installing. If an update ever fails to start, the app goes
   back to the version it came with.
 
+**Found a security problem?** Please report it privately: see [SECURITY.md](SECURITY.md).
+
 **Check the download yourself:** upload it to [VirusTotal](https://www.virustotal.com) (a generic flag from one or
 two scanners is a common false positive for packaged Python apps), or compare its fingerprint in PowerShell:
 
