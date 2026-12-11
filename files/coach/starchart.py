@@ -1,6 +1,6 @@
 """The star chart's map: where every planet, Railjack region, Duviri mode and node is (db/starchart.json, measured in
-the game), the names they go by, and the plain directions the HUD shows for F7. Text only: nothing here touches the game.
-(The travel macro, which drives the game with this map, lives in travel.py and only in the publisher's own copy.)
+the game), the names they go by, and the plain directions the HUD shows for F7. Text only: nothing here touches the
+game. (The travel macro, which drives the game with this map, lives in travel.py and only in the publisher's own copy.)
 """
 import json
 import re

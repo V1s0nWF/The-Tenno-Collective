@@ -10,17 +10,19 @@ DB = Path(__file__).resolve().parent.parent / "db"
 
 def load_db():
     return {name: json.loads((DB / f"{name}.json").read_text("utf-8"))
-            for name in ("quests", "activities", "guides", "essentials", "tierlists", "builds", "incarnons", "rivens", "baro")}
+            for name in ("quests", "activities", "guides", "essentials", "tierlists", "builds", "incarnons", "rivens",
+                         "baro")}
 
 
-FOCUS_LABELS = {"balanced": "Balanced", "progress": "Story and unlocks", "power": "Get stronger", "mastery": "Mastery Rank",
-                "plat": "Make Platinum", "endgame": "Endgame", "chill": "Chill (low effort)", "achievements": "Achievement hunter"}
+FOCUS_LABELS = {"balanced": "Balanced", "progress": "Story and unlocks", "power": "Get stronger",
+                "mastery": "Mastery Rank", "plat": "Make Platinum", "endgame": "Endgame", "chill": "Chill (low effort)",
+                "achievements": "Achievement hunter"}
 KIND_BASE = {"quest": 60, "task": 50, "goal": 75, "unlock": 55, "essential": 35, "event": 58, "info": 40}
 # Recurring events DE's data doesn't describe (no tooltip); checked on the wiki 2026-12-11.
 EVENT_TIPS = {
-    "Razorback Armada": "Everyone needs a Razorback Cipher to get in: the blueprint comes by inbox and takes 4 Cryptographic "
-                        "ALU (Archwing missions), Polymer Bundles and Gallium. Win 3 times for 200,000 credits and an "
-                        "Orokin Catalyst.",
+    "Razorback Armada": "Everyone needs a Razorback Cipher to get in: the blueprint comes by inbox and takes 4 "
+                        "Cryptographic ALU (Archwing missions), Polymer Bundles and Gallium. Win 3 times for 200,000 "
+                        "credits and an Orokin Catalyst.",
 }
 # Activities that matter most, before focus bonuses (rough value per minute from the research).
 TASK_VALUE = {"archon_hunt": 30, "sortie": 22, "incursions": 20, "circuit_sp": 24, "circuit": 18, "deep_archimedea": 20,
@@ -78,7 +80,8 @@ def player_view(player, log, db, steam=None):
     flags = dict(player.get("flags") or {})
     standing = dict(player.get("standing") or {})
     return {"quests": {k: bool(v) for k, v in quests.items()}, "known": {k: v is not None for k, v in quests.items()},
-            "detected": detected, "detected_from": source, "mr": mr if mr is not None else 0, "mr_known": mr is not None, "mr_band": band,
+            "detected": detected, "detected_from": source, "mr": mr if mr is not None else 0,
+            "mr_known": mr is not None, "mr_band": band,
             "mr_source": mr_source if mr is not None else None,
             "flags": flags, "standing": standing, "owned": player.get("owned") or {}}
 
@@ -91,12 +94,14 @@ def check(req, pv, db):
     for qid in req.get("quests", []):
         if not pv["quests"].get(qid):
             name = names.get(qid, qid)
-            missing.append(f"Finish {name}" if " " in name else f"Finish the {name} quest")  # "Finish Tau" reads like the system
+            # "Finish Tau" reads like the system
+            missing.append(f"Finish {name}" if " " in name else f"Finish the {name} quest")
     if req.get("mr") and pv["mr"] < req["mr"]:
         missing.append(f"Reach Mastery Rank {req['mr']}")
     for f in req.get("flags", []):
         if not pv["flags"].get(f):
-            missing.append({"steel_path": "Unlock the Steel Path", "arbitrations": "Unlock Arbitrations (Eris junction)",
+            missing.append({"steel_path": "Unlock the Steel Path",
+                            "arbitrations": "Unlock Arbitrations (Eris junction)",
                             "clan": "Join a clan"}.get(f, f))
     if req.get("standing") and not pv["standing"].get(req["standing"]):
         missing.append(req["standing"])
@@ -118,7 +123,8 @@ def period_key(act, world, now):
         return "S" + str(exp), _parse(exp)
     if act["id"] == "baro":
         b = world.get("baro") or {}
-        return "B" + str(b.get("activation")), _parse(b.get("expiry")) if b.get("active") else _parse(b.get("activation"))
+        return ("B" + str(b.get("activation")),
+                _parse(b.get("expiry")) if b.get("active") else _parse(b.get("activation")))
     if act["id"] == "varzia":
         v = world.get("varzia") or {}
         return "V" + str(v.get("expiry")), _parse(v.get("expiry"))
@@ -169,7 +175,8 @@ def world_detail(key, world, act_id=None, db=None):
         return [f'{m["type"]} on {m["node"]}: {m["modifier"]}' for m in s["missions"]]
     if key == "archonHunt" and world.get("archonHunt"):
         a = world["archonHunt"]
-        return [f'{a.get("boss") or "Archon"} ({a.get("faction") or ""})'] + [f'{m["type"]} on {m["node"]}' for m in a["missions"]]
+        return [f'{a.get("boss") or "Archon"} '
+                f'({a.get("faction") or ""})'] + [f'{m["type"]} on {m["node"]}' for m in a["missions"]]
     if key == "teshin" and world.get("teshin"):
         t = world["teshin"]
         return [f'This week: {t["item"]} for {t["cost"]} Steel Essence']
@@ -253,20 +260,25 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
         tau_chain = q.get("arc") == "Tau"
         if not ok:
             side = [r for r in before if not pv["quests"].get(r) and not qmap.get(r, {}).get("main")]
-            if side and len(side) == len(missing):  # only a side quest stands in the way (Tau needs Rising Tide): say so
+            # only a side quest stands in the way (Tau needs Rising Tide): say so
+            if side and len(side) == len(missing):
                 s = qmap[side[0]]
                 add({"id": f"quest:{s['id']}", "kind": "quest", "title": f"Play {s['name']}",
                      "why": f"Needed before you can play {q['name']}. Unlocks {_unlocks(s['unlocks'])}.",
-                     "steps": [s.get("start", "Codex > Quests"), "Already done it? Press 'I finished it' so the coach knows."],
+                     "steps": [s.get("start", "Codex > Quests"),
+                               "Already done it? Press 'I finished it' so the coach knows."],
                      "where": s.get("where", "Codex > Quests"), "minutes": s.get("minutes"), "quest": s["id"],
                      "focus": ["progress", "all"] if tau_chain else ["progress"],
                      "value": 18 if tau_chain else 8, "urgency": 10 if tau_chain else 0})
                 break
             continue
         add({"id": f"quest:{q['id']}", "kind": "quest", "title": f"Play {q['name']}",
-             "why": f"Unlocks {_unlocks(q['unlocks'])}." + (" Needed for the Tau quest." if tau_chain and q["id"] != "tau" and "Tau quest" not in q["unlocks"] else ""),
+             "why": f"Unlocks {_unlocks(q['unlocks'])}."
+                    + (" Needed for the Tau quest."
+                       if tau_chain and q["id"] != "tau" and "Tau quest" not in q["unlocks"] else ""),
              "steps": [q.get("start", "Codex > Quests"),
-                       "Further along? Tick the last story quest you finished in Progress: the ones before it tick themselves."],
+                       "Further along? Tick the last story quest you finished in Progress: the ones before it "
+                       "tick themselves."],
              "where": q.get("where", "Codex > Quests"), "minutes": q.get("minutes"),
              "quest": q["id"], "focus": ["progress", "all"] if tau_chain else ["progress"],
              "value": 18 if tau_chain else 8, "urgency": 10 if tau_chain else 0})
@@ -279,9 +291,12 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
             continue
         ok, _ = check({"quests": q.get("requires", []), "mr": q.get("mr")}, pv, db)
         if ok:
-            add({"id": f"quest:{qid}", "kind": "quest", "title": f"Play {q['name']}", "why": f"Unlocks {_unlocks(q['unlocks'])}.",
-                 "steps": [q.get("start", "Codex > Quests"), "Already done it? Press 'I finished it' so the coach knows."],
-                 "where": q.get("where", "Codex > Quests"), "minutes": q.get("minutes"), "quest": qid, "focus": ["progress", "power"], "value": 0})
+            add({"id": f"quest:{qid}", "kind": "quest", "title": f"Play {q['name']}",
+                 "why": f"Unlocks {_unlocks(q['unlocks'])}.",
+                 "steps": [q.get("start", "Codex > Quests"),
+                           "Already done it? Press 'I finished it' so the coach knows."],
+                 "where": q.get("where", "Codex > Quests"), "minutes": q.get("minutes"), "quest": qid,
+                 "focus": ["progress", "power"], "value": 0})
             break
 
     # 2. Daily and weekly tasks that are open.
@@ -296,9 +311,11 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
                 urgency = 12
             elif hours < 3:
                 urgency = 10
-        add({"id": f"task:{t['id']}:{t['key']}", "kind": "task", "title": t["name"], "why": t.get("why") or t.get("reward"),
+        add({"id": f"task:{t['id']}:{t['key']}", "kind": "task", "title": t["name"],
+             "why": t.get("why") or t.get("reward"),
              "steps": [t["where"]] + (t.get("detail") or [])[:3], "minutes": t.get("minutes"), "activity": t["id"],
-             "expires": t.get("resets"), "focus": t.get("focus"), "value": TASK_VALUE.get(t["id"], 5), "urgency": urgency})
+             "expires": t.get("resets"), "focus": t.get("focus"), "value": TASK_VALUE.get(t["id"], 5),
+             "urgency": urgency})
 
     # 3. The player's own goals.
     guides = {g["id"]: g for g in db["guides"]["guides"]}
@@ -311,8 +328,10 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
             nxt = next(((i, s) for i, s in enumerate(g["steps"]) if i not in prog), None)
             if not nxt:
                 continue
-            add({"id": f"goal:{goal['id']}", "kind": "goal", "title": g["title"], "why": f"Your goal. Step {nxt[0] + 1} of {len(g['steps'])}.",
-                 "steps": [nxt[1]["text"]], "guide": g["id"], "step": nxt[0], "where": nxt[1].get("where") or nxt[1].get("node"),
+            add({"id": f"goal:{goal['id']}", "kind": "goal", "title": g["title"],
+                 "why": f"Your goal. Step {nxt[0] + 1} of {len(g['steps'])}.",
+                 "steps": [nxt[1]["text"]], "guide": g["id"], "step": nxt[0],
+                 "where": nxt[1].get("where") or nxt[1].get("node"),
                  "minutes": g.get("minutes"), "focus": ["all"], "value": 10 if goal.get("pinned") else 0})
         elif goal.get("achievement") and achievements:
             a = achievements.get(goal["achievement"])
@@ -323,7 +342,8 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
         elif goal.get("item") and gamedata and gamedata.ready:
             info = gamedata.info(goal["item"])
             add({"id": f"goal:{goal['id']}", "kind": "goal", "title": f"Get {info['name']}", "why": "Your goal.",
-                 "steps": where_lines(info) or ["Check the Market tab: it may be quicker to buy."], "item": info["name"],
+                 "steps": where_lines(info) or ["Check the Market tab: it may be quicker to buy."],
+                 "item": info["name"],
                  "minutes": 30, "focus": ["all"], "value": 10 if goal.get("pinned") else 0})
         elif goal.get("build"):
             b = next((x for x in player.get("builds") or [] if x["id"] == goal["build"]), None)
@@ -362,7 +382,8 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
                  "focus": ["progress", "endgame", "power"], "value": 6, "flag": flag})
     if pv["owned"].get("Helminth") is None and pv["quests"].get("heart_of_deimos") and pv["mr"] >= 8:
         add({"id": "unlock:helminth", "kind": "unlock", "title": "Build the Helminth", "guide": "helminth",
-             "why": "Put any ability on any Warframe; later holds Archon Shards.", "steps": [guides["helminth"]["steps"][0]["text"]],
+             "why": "Put any ability on any Warframe; later holds Archon Shards.",
+             "steps": [guides["helminth"]["steps"][0]["text"]],
              "minutes": 240, "focus": ["power", "progress"], "value": 5})
 
     # 5. Time-limited world events.
@@ -372,13 +393,15 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
                                                  if ev.get("drops") else None)
             where = f"Its node sits next to {ev['victim']}." if ev.get("victim") else ev.get("node")
             add({"id": f"event:{ev['name']}", "kind": "event", "title": f"Event: {ev['name']}",
-                 "why": f"Limited-time rewards: {', '.join(ev['rewards'][:3])}.", "steps": [x for x in (ev.get("tooltip"), tip, where) if x],
+                 "why": f"Limited-time rewards: {', '.join(ev['rewards'][:3])}.",
+                 "steps": [x for x in (ev.get("tooltip"), tip, where) if x],
                  "expires": ev.get("expiry"), "minutes": 20, "focus": ["all"], "value": 8})
     for inv in world.get("invasions") or []:
         rewards = " / ".join(dict.fromkeys(x for x in (inv["attacker"]["reward"], inv["defender"]["reward"]) if x))
         if any(k in rewards for k in ("Orokin Catalyst", "Orokin Reactor", "Forma", "Exilus", "Wraith", "Vandal")):
             add({"id": f"event:inv:{inv['node']}:{rewards}", "kind": "event", "title": f"Invasion: {rewards}",
-                 "why": "Rare reward from an invasion: three quick missions.", "steps": [f"{inv['node']} ({inv['desc']})"],
+                 "why": "Rare reward from an invasion: three quick missions.",
+                 "steps": [f"{inv['node']} ({inv['desc']})"],
                  "minutes": 15, "focus": ["progress", "power"], "value": 10})
 
     # 5b. Achievement hunter focus: the easiest missing achievements.
@@ -387,13 +410,15 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
                       key=lambda a: -(a["rate"] or 0))[:3]
         for i, a in enumerate(easy):
             rate = f" ({a['rate']}% of players have it.)" if a["rate"] is not None else ""
-            add({"id": f"ach:{a['api']}", "kind": "goal", "title": f"Achievement: {a['name']}", "why": f"{a['desc']}{rate}",
+            add({"id": f"ach:{a['api']}", "kind": "goal", "title": f"Achievement: {a['name']}",
+                 "why": f"{a['desc']}{rate}",
                  "steps": a["steps"][:3], "guide": a.get("guide"), "quest": a.get("quest"), "achievement": a["api"],
                  "minutes": 30, "focus": ["achievements"], "value": 8 - i * 2})
 
     # 6. Missing essentials for this Mastery Rank.
     for e in missing_essentials(pv, db)[:2]:
-        add({"id": f"essential:{e['name']}", "kind": "essential", "title": f"Get {e['name']}", "why": f"{e['why']}. {e['from']}.",
+        add({"id": f"essential:{e['name']}", "kind": "essential", "title": f"Get {e['name']}",
+             "why": f"{e['why']}. {e['from']}.",
              "steps": [e["from"]], "item": e["name"] if e.get("kind") is None else None, "minutes": 20,
              "focus": ["power"], "value": 4})
 
@@ -406,7 +431,9 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
 
 def where_lines(info):
     """Where to get an item, best first, as short lines: one per part for things built from parts."""
-    if info.get("partSources"):
+    parts = info.get("partSources") or []
+    # else its own line (the Dojo, a vendor)
+    if parts and (any(p["sources"] for p in parts) or not info.get("sources")):
         return [f'{p["part"]}: {_source_text(p["sources"][0]) if p["sources"] else "no known drop"}'
                 for p in info["partSources"]][:4]
     return [_source_text(s) for s in (info.get("sources") or [])[:2]]
@@ -444,7 +471,8 @@ def session_plan(cards, minutes):
     """Fill the player's session: everything that fits, best first; a long top pick gets the time that's left.
     minutes None (no time limit): the top steps in order, however long they take."""
     if minutes is None:
-        plan = [{"id": c["id"], "title": c["title"], "minutes": c.get("minutes") or 20} for c in cards if c["kind"] != "info"][:6]
+        plan = [{"id": c["id"], "title": c["title"], "minutes": c.get("minutes") or 20}
+                for c in cards if c["kind"] != "info"][:6]
         return {"items": plan, "minutes": sum(p["minutes"] for p in plan)}
     plan, used, big = [], 0, None
     for c in cards:
@@ -471,7 +499,9 @@ def progress(pv, db):
     out = []
     for q in db["quests"]["quests"]:
         ok, missing = check({"quests": q.get("requires", []), "mr": q.get("mr")}, pv, db)
-        out.append({"id": q["id"], "name": q["name"], "arc": q["arc"], "main": q["main"], "done": pv["quests"].get(q["id"], False),
-                    "detected": pv["detected"].get(q["id"]), "from": pv["detected_from"].get(q["id"]), "available": ok, "missing": missing, "unlocks": q["unlocks"],
-                    "start": q.get("start"), "minutes": q.get("minutes"), "spoiler": q.get("spoiler", False)})
+        out.append({"id": q["id"], "name": q["name"], "arc": q["arc"], "main": q["main"],
+                    "done": pv["quests"].get(q["id"], False), "detected": pv["detected"].get(q["id"]),
+                    "from": pv["detected_from"].get(q["id"]), "available": ok, "missing": missing,
+                    "unlocks": q["unlocks"], "start": q.get("start"), "minutes": q.get("minutes"),
+                    "spoiler": q.get("spoiler", False)})
     return out

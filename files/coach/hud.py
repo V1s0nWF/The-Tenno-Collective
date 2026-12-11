@@ -56,7 +56,8 @@ def _dur(sec):
 def _secs(iso):
     import datetime as dt
     try:
-        return (dt.datetime.fromisoformat(iso.replace("Z", "+00:00")) - dt.datetime.now(dt.timezone.utc)).total_seconds()
+        return (dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))
+                - dt.datetime.now(dt.timezone.utc)).total_seconds()
     except (AttributeError, ValueError):
         return None
 
@@ -110,7 +111,8 @@ class Hud:
             self.c.bind("<Button-3>", lambda e: self.move_mode(False))
             self.root.update_idletasks()
             self.win = winapp.Win32()
-            # No-focus and click-through before the window is ever shown, so starting it never takes focus from the game.
+            # No-focus and click-through before the window is ever shown, so starting it never takes focus from the
+            # game.
             self.win.click_through(self.root.winfo_id(), True)
             self.root.deiconify()
             self.root.update_idletasks()
@@ -196,30 +198,35 @@ class Hud:
                 rows = [(x["item"], f'{x["platinum"]}p' if x.get("platinum") is not None else "–",
                          f'{x["ducats"]}d' if x.get("ducats") else "") for x in r.get("rewards", [])[:6]]
                 title = f'{r["relic"]}: best picks' if rows else "Relic rewards"
-                self.panels["rewards"] = (time.time() + 30, title, rows or [("Pick your relic in Market > Relic helper", "", "")])
+                self.panels["rewards"] = (time.time() + 30, title,
+                                          rows or [("Pick your relic in Market > Relic helper", "", "")])
                 self.hidden = False
             elif kind == "toast":
                 t = json.loads(data)
-                self.panels["alert"] = (time.time() + (25 if t.get("sticky") else 12), "Coach", [(t.get("hud") or t.get("text", ""), "", "")])
+                self.panels["alert"] = (time.time() + (25 if t.get("sticky") else 12), "Coach",
+                                        [(t.get("hud") or t.get("text", ""), "", "")])
             elif kind == "deal":  # a price alert hit: it stays up 2 minutes, or until the whisper is copied
                 d = json.loads(data)
                 if d.get("copied"):
-                    self.panels["deal"] = (time.time() + 12, "Whisper copied", [("Open chat, paste it (Ctrl+V) and send.", "", "")])
+                    self.panels["deal"] = (time.time() + 12, "Whisper copied",
+                                           [("Open chat, paste it (Ctrl+V) and send.", "", "")])
                 else:
-                    self.panels["deal"] = (time.time() + 120, f'Price alert: {d.get("name", "")}',
-                                           [(f'{d.get("price")}p from {d.get("seller")} (your alert: {d.get("target")}p)', "", ""),
-                                            (f'Press {d.get("key", "F10")} to copy their whisper', "", "")])
+                    self.panels["deal"] = (time.time() + 120, f'Price alert: {d.get("name", "")}', [
+                        (f'{d.get("price")}p from {d.get("seller")} (your alert: {d.get("target")}p)', "", ""),
+                        (f'Press {d.get("key", "F10")} to copy their whisper', "", "")])
                 self.hidden = False
                 self.panels.pop("alert", None)  # the same news: show it once
             elif kind == "route":
                 r = json.loads(data)
-                self.panels["route"] = (time.time() + 30, "Where to go: " + r.get("title", ""), [(x, "", "") for x in r.get("lines", [])])
+                self.panels["route"] = (time.time() + 30, "Where to go: " + r.get("title", ""),
+                                        [(x, "", "") for x in r.get("lines", [])])
                 self.hidden = False
             elif kind == "hover":
                 n = json.loads(data)
                 if n.get("name"):
                     lv = n.get("levels") or [None, None]
-                    sub = " · ".join(x for x in (n.get("type"), n.get("faction"), f"lv {lv[0]}-{lv[1]}" if lv[0] else "") if x)
+                    sub = " · ".join(x for x in (n.get("type"), n.get("faction"),
+                                                 f"lv {lv[0]}-{lv[1]}" if lv[0] else "") if x)
                     rows = [(sub, "", "")] + [(r["item"], f'{r["rotation"] or ""} {r["chance"]}%'.strip(), "")
                                               for r in n.get("rewards", []) if "credits" not in r["item"].lower()][:4]
                     self.panels["hover"] = (time.time() + 9, f'{n["name"]} ({n.get("planet", "")})', rows)
@@ -291,7 +298,8 @@ class Hud:
             "theme": st["settings"].get("theme", "lotus"), "accent": st["settings"].get("accent"),
             "place": (st.get("log") or {}).get("place") if hud.get("location", True) else None,
             "title": c["title"] if c and hud.get("next", True) else None,
-            "step": next((s for s in (c or {}).get("steps") or [] if s), (c or {}).get("why")) if c and hud.get("next", True) else None,
+            "step": (next((s for s in (c or {}).get("steps") or [] if s), (c or {}).get("why"))
+                     if c and hud.get("next", True) else None),
             "tip": (c or {}).get("why") if c and hud.get("next", True) and hud.get("tips", True) else None,
             "done": sum(t["done"] for t in daily), "total": len(daily), "check": hud.get("checklist", True),
             "timers": tuple(t for t in timers if t[1]) if hud.get("timers", True) else (), "panels": tuple(panels),
@@ -304,7 +312,8 @@ class Hud:
             return
         if m["size"] != self._size:  # the HUD size setting changed: new fonts and width, then a full redraw
             self._apply_size(m["size"])
-        key = json.dumps({k: v for k, v in m.items() if k != "timers"} | {"tn": [t[0] for t in m["timers"]]}, default=str)
+        key = json.dumps({k: v for k, v in m.items() if k != "timers"} | {"tn": [t[0] for t in m["timers"]]},
+                         default=str)
         if key != self._model:
             self._model = key
             self._layout(m)
@@ -323,21 +332,27 @@ class Hud:
         # header: logo hex + location
         hx = pad + int(7 * k)
         r = 7 * k
-        c.create_polygon(hx, y, hx + r, y + r * .5, hx + r, y + r * 1.5, hx, y + 2 * r, hx - r, y + r * 1.5, hx - r, y + r * .5,
+        c.create_polygon(hx, y, hx + r, y + r * .5, hx + r, y + r * 1.5, hx, y + 2 * r, hx - r, y + r * 1.5, hx - r,
+                         y + r * .5,
                          outline=accent, fill="", width=max(1, int(1.6 * k)))
-        c.create_text(pad + int(22 * k), y + r, anchor="w", text=(m["place"] or APP_NAME).upper(), fill=DIM, font=self.f_small)
+        c.create_text(pad + int(22 * k), y + r, anchor="w", text=(m["place"] or APP_NAME).upper(), fill=DIM,
+                      font=self.f_small)
         if m["moving"]:
-            c.create_text(w - pad, y + r, anchor="e", text="DRAG · RIGHT-CLICK TO FINISH", fill=accent, font=self.f_small)
+            c.create_text(w - pad, y + r, anchor="e", text="DRAG · RIGHT-CLICK TO FINISH", fill=accent,
+                          font=self.f_small)
         y += int(26 * k)
         for key, title, rows in m["panels"]:
             top = y
-            c.create_text(pad + int(10 * k), y + int(8 * k), anchor="nw", text=title, fill=FG, font=self.f_small, width=inner - int(20 * k))
+            c.create_text(pad + int(10 * k), y + int(8 * k), anchor="nw", text=title, fill=FG, font=self.f_small,
+                          width=inner - int(20 * k))
             y += int(28 * k)
             for left, right, extra in rows:
-                t = c.create_text(pad + int(10 * k), y, anchor="nw", text=left, fill=FG if right or key in ("route", "alert", "deal") else DIM,
+                t = c.create_text(pad + int(10 * k), y, anchor="nw", text=left,
+                                  fill=FG if right or key in ("route", "alert", "deal") else DIM,
                                   font=self.f_row, width=inner - int((110 if right else 20) * k))
                 if right:
-                    c.create_text(w - pad - int(10 * k), y, anchor="ne", text=f"{right}  {extra}".strip(), fill=accent2, font=self.f_row)
+                    c.create_text(w - pad - int(10 * k), y, anchor="ne", text=f"{right}  {extra}".strip(), fill=accent2,
+                                  font=self.f_row)
                 y = max(y + int(19 * k), c.bbox(t)[3] + int(3 * k))
             y += int(6 * k)
             c.create_rectangle(pad, top, w - pad, y, outline=accent, width=1)
@@ -347,10 +362,12 @@ class Hud:
             t = c.create_text(pad, y, anchor="nw", text=m["title"], fill=FG, font=self.f_title, width=inner)
             y = c.bbox(t)[3] + int(4 * k)
             if m["step"]:
-                t = c.create_text(pad, y, anchor="nw", text=_brief(m["step"], 90), fill=DIM, font=self.f_text, width=inner)
+                t = c.create_text(pad, y, anchor="nw", text=_brief(m["step"], 90), fill=DIM, font=self.f_text,
+                                  width=inner)
                 y = c.bbox(t)[3] + int(6 * k)
             if m["tip"] and m["tip"] != m["step"]:
-                t = c.create_text(pad, y, anchor="nw", text="Why: " + _brief(m["tip"], 70), fill=accent2, font=self.f_row, width=inner)
+                t = c.create_text(pad, y, anchor="nw", text="Why: " + _brief(m["tip"], 70), fill=accent2,
+                                  font=self.f_row, width=inner)
                 y = c.bbox(t)[3] + int(10 * k)
         if m["check"] and m["total"]:
             c.create_text(pad, y + int(4 * k), anchor="w", text="Today", fill=DIM, font=self.f_row)
@@ -359,7 +376,8 @@ class Hud:
             frac = m["done"] / m["total"]
             if frac:
                 c.create_rectangle(bx0, y, bx0 + (bx1 - bx0) * frac, y + int(7 * k), outline="", fill=accent)
-            c.create_text(w - pad, y + int(4 * k), anchor="e", text=f'{m["done"]}/{m["total"]}', fill=DIM, font=self.f_row)
+            c.create_text(w - pad, y + int(4 * k), anchor="e", text=f'{m["done"]}/{m["total"]}', fill=DIM,
+                          font=self.f_row)
             y += int(20 * k)
         self._timer_items = []
         x = pad
@@ -373,7 +391,8 @@ class Hud:
                 x, y = pad, y + int(20 * k)
         y += int(26 * k) if m["timers"] else int(6 * k)
         if m["keys"]:  # the hotkey reminder
-            t = c.create_text(pad, y - int(2 * k), anchor="nw", text="   ".join(m["keys"]), fill=DIM, font=self.f_row, width=inner)
+            t = c.create_text(pad, y - int(2 * k), anchor="nw", text="   ".join(m["keys"]), fill=DIM, font=self.f_row,
+                              width=inner)
             y = c.bbox(t)[3] + int(10 * k)
         h = int(y)
         c.create_rectangle(0, 0, w - 1, h - 1, outline=accent, width=1)

@@ -28,14 +28,16 @@ ICON = Path(__file__).resolve().parent.parent / "assets" / "coach.ico"
 class WNDCLASSEXW(ctypes.Structure):
     _fields_ = [("cbSize", W.UINT), ("style", W.UINT), ("lpfnWndProc", WNDPROC), ("cbClsExtra", ctypes.c_int),
                 ("cbWndExtra", ctypes.c_int), ("hInstance", W.HINSTANCE), ("hIcon", W.HICON), ("hCursor", W.HANDLE),
-                ("hbrBackground", W.HBRUSH), ("lpszMenuName", W.LPCWSTR), ("lpszClassName", W.LPCWSTR), ("hIconSm", W.HICON)]
+                ("hbrBackground", W.HBRUSH), ("lpszMenuName", W.LPCWSTR), ("lpszClassName", W.LPCWSTR),
+                ("hIconSm", W.HICON)]
 
 
 class NOTIFYICONDATAW(ctypes.Structure):
-    _fields_ = [("cbSize", W.DWORD), ("hWnd", W.HWND), ("uID", W.UINT), ("uFlags", W.UINT), ("uCallbackMessage", W.UINT),
+    _fields_ = [("cbSize", W.DWORD), ("hWnd", W.HWND), ("uID", W.UINT), ("uFlags", W.UINT),
+                ("uCallbackMessage", W.UINT),
                 ("hIcon", W.HICON), ("szTip", W.WCHAR * 128), ("dwState", W.DWORD), ("dwStateMask", W.DWORD),
-                ("szInfo", W.WCHAR * 256), ("uVersion", W.UINT), ("szInfoTitle", W.WCHAR * 64), ("dwInfoFlags", W.DWORD),
-                ("guidItem", ctypes.c_byte * 16), ("hBalloonIcon", W.HICON)]
+                ("szInfo", W.WCHAR * 256), ("uVersion", W.UINT), ("szInfoTitle", W.WCHAR * 64),
+                ("dwInfoFlags", W.DWORD), ("guidItem", ctypes.c_byte * 16), ("hBalloonIcon", W.HICON)]
 
 
 user32.DefWindowProcW.argtypes = [W.HWND, W.UINT, W.WPARAM, W.LPARAM]
@@ -109,7 +111,8 @@ class Tray:
             wc.hInstance = hinst
             wc.lpszClassName = "WarframeCoachTray"
             user32.RegisterClassExW(ctypes.byref(wc))
-            self.hwnd = user32.CreateWindowExW(0, "WarframeCoachTray", f"{APP_NAME} tray", 0, 0, 0, 0, 0, None, None, hinst, None)
+            self.hwnd = user32.CreateWindowExW(0, "WarframeCoachTray", f"{APP_NAME} tray", 0, 0, 0, 0, 0, None, None,
+                                               hinst, None)
             self.icon = user32.LoadImageW(None, str(ICON), 1, 0, 0, 0x10 | 0x40) if ICON.exists() else None
             self._add()
             msg = W.MSG()
@@ -123,13 +126,15 @@ class Tray:
         menu = user32.CreatePopupMenu()
         hud_on = self.app.hud and not self.app.hud.hidden
         hk = self.app.settings.get("hotkeys") or {}
-        for cid, text in ((1, f"Open the coach\t{hk.get('panel', 'F9')}"), (2, ("Hide" if hud_on else "Show") + f" the HUD\t{hk.get('hud', 'F8')}"),
+        for cid, text in ((1, f"Open the coach\t{hk.get('panel', 'F9')}"),
+                          (2, ("Hide" if hud_on else "Show") + f" the HUD\t{hk.get('hud', 'F8')}"),
                           (5, "Move the HUD"), (0, None), (3, "Check for updates"), (0, None), (4, f"Quit {APP_NAME}")):
             user32.AppendMenuW(menu, MF_SEPARATOR if text is None else MF_STRING, cid, text)
         pt = W.POINT()
         user32.GetCursorPos(ctypes.byref(pt))
         user32.SetForegroundWindow(self.hwnd)  # so the menu closes when you click elsewhere
-        cmd = user32.TrackPopupMenu(menu, TPM_RIGHTBUTTON | TPM_RETURNCMD | TPM_NONOTIFY, pt.x, pt.y, 0, self.hwnd, None)
+        cmd = user32.TrackPopupMenu(menu, TPM_RIGHTBUTTON | TPM_RETURNCMD | TPM_NONOTIFY, pt.x, pt.y, 0, self.hwnd,
+                                    None)
         user32.DestroyMenu(menu)
         self._command(cmd)
 

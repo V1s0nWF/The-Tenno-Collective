@@ -1,8 +1,8 @@
 """Starts The Tenno Collective from the newest verified update, or from the copy it shipped with.
 
-This is the program the packaged app (The Tenno Collective.exe; Warframe Coach.exe in older builds) runs. Updates live in ~/.warframe_coach/app/<version>
-and carry a `.ok` marker written only after every file matched the signed manifest. If an update crashes
-while starting, it is marked `.bad` and the bundled copy starts instead.
+This is the program the packaged app (The Tenno Collective.exe; Warframe Coach.exe in older builds) runs. Updates
+live in ~/.warframe_coach/app/<version> and carry a `.ok` marker written only after every file matched the signed
+manifest. If an update crashes while starting, it is marked `.bad` and the bundled copy starts instead.
 """
 import json
 import os
@@ -39,7 +39,8 @@ def main():
     except Exception:
         if code != bundled:  # a bad update: remember it and start the copy we shipped with
             (code / ".bad").write_text(traceback.format_exc(), "utf-8")
-            args = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, str(Path(__file__).resolve())]
+            args = ([sys.executable] if getattr(sys, "frozen", False)
+                    else [sys.executable, str(Path(__file__).resolve())])
             subprocess.Popen(args + sys.argv[1:], close_fds=True)
             return
         raise

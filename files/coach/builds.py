@@ -19,13 +19,15 @@ TEMPLATES = {
                  "Infected Clip", "Hellfire"],
         "status": ["Serration", "Split Chamber", "Galvanized Aptitude", "Malignant Force", "Rime Rounds",
                    "Thermite Rounds", "Heavy Caliber", "Vigilante Armaments"],
-        "hybrid": ["Serration", "Split Chamber", "Point Strike", "Vital Sense", "Galvanized Aptitude", "Malignant Force",
+        "hybrid": ["Serration", "Split Chamber", "Point Strike", "Vital Sense", "Galvanized Aptitude",
+                   "Malignant Force",
                    "Rime Rounds", "Thermite Rounds"],
     },
     "shotgun": {
         "crit": ["Point Blank", "Hell's Chamber", "Blunderbuss", "Ravage", "Frigid Blast", "Toxic Barrage",
                  "Scattering Inferno", "Vicious Spread"],
-        "status": ["Point Blank", "Hell's Chamber", "Shotgun Savvy", "Frigid Blast", "Toxic Barrage", "Scattering Inferno",
+        "status": ["Point Blank", "Hell's Chamber", "Shotgun Savvy", "Frigid Blast", "Toxic Barrage",
+                   "Scattering Inferno",
                    "Shell Shock", "Vicious Spread"],
         "hybrid": ["Point Blank", "Hell's Chamber", "Blunderbuss", "Ravage", "Shotgun Savvy", "Frigid Blast",
                    "Toxic Barrage", "Scattering Inferno"],
@@ -35,7 +37,8 @@ TEMPLATES = {
                  "Pistol Pestilence", "Heated Charge"],
         "status": ["Hornet Strike", "Barrel Diffusion", "Lethal Torrent", "Sure Shot", "Frostbite", "Pistol Pestilence",
                    "Heated Charge", "Convulsion"],
-        "hybrid": ["Hornet Strike", "Barrel Diffusion", "Lethal Torrent", "Pistol Gambit", "Target Cracker", "Sure Shot",
+        "hybrid": ["Hornet Strike", "Barrel Diffusion", "Lethal Torrent", "Pistol Gambit", "Target Cracker",
+                   "Sure Shot",
                    "Frostbite", "Pistol Pestilence"],
     },
     "melee": {
@@ -51,8 +54,8 @@ FRAME_TEMPLATES = [
     ("Balanced", ["Corrosive Projection", "Intensify", "Streamline", "Continuity", "Stretch", "Flow", "Vitality",
                   "Adaptation", "Steel Fiber"],
      "A safe all-round setup for any Warframe: a bit of every ability stat, plus health and damage resistance."),
-    ("Ability strength", ["Corrosive Projection", "Intensify", "Transient Fortitude", "Blind Rage", "Streamline", "Flow",
-                          "Vitality", "Adaptation", "Continuity"],
+    ("Ability strength", ["Corrosive Projection", "Intensify", "Transient Fortitude", "Blind Rage", "Streamline",
+                          "Flow", "Vitality", "Adaptation", "Continuity"],
      "For Warframes whose abilities deal damage or buff the squad: as much Strength as the other stats allow."),
 ]
 WHY = {
@@ -185,7 +188,8 @@ def find(game, db, name):
 
 BUILDABLE = ("Warframe", "Primary", "Secondary", "Melee", "Pet", "Sentinel", "SentinelWeapons", "Arch-Gun",
              "Arch-Melee", "Archwing")
-OF_LINK = re.compile(r"https?://(?:www\.)?overframe\.gg/build/(?:new/)?(\d+)/([a-z0-9-]+)/?([a-z0-9-]*)/?(?:\?\S*)?", re.I)
+OF_LINK = re.compile(r"https?://(?:www\.)?overframe\.gg/build/(?:new/)?(\d+)/([a-z0-9-]+)/?([a-z0-9-]*)/?(?:\?\S*)?",
+                     re.I)
 OF_END = ("GUIDE", "LOADOUT", "COMMENTS")  # Overframe's sections after the build itself
 OF_KINDS = (("WARFRAME", "Warframe"), ("PRIMARY", "Primary"), ("SECONDARY", "Secondary"), ("MELEE", "Melee"),
             ("ARCH-GUN", "Arch-Gun"), ("ARCH-MELEE", "Arch-Melee"), ("ARCHWING", "Archwing"), ("COMPANION", "Pet"))
@@ -195,6 +199,12 @@ NAMEISH = re.compile(r"[A-Z][\w'’&.-]*(?: [\w'’&.-]+){0,5}")
 
 def _slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+
+def _fit(name, n=60):
+    """A name cut to n characters at a word, not inside one ('Survival and Looting' never becomes
+    'Survival and Lootin')."""
+    return name if len(name) <= n else name[:n - 1].rsplit(" ", 1)[0].rstrip(" |,:;-–—") + "…"
 
 
 def parse_import(game, db, text):
@@ -271,7 +281,7 @@ def parse_import(game, db, text):
         return {"error": "No build in that. From Overframe: open the build, press Ctrl+A then Ctrl+C on the page and "
                          "paste it here. A list of mod names, one per line, works too."}
     overframe = bool(link or start)
-    return {"item": item, "kind": kind, "name": (title or (f"{item} (imported)" if item else "Imported build"))[:60],
+    return {"item": item, "kind": kind, "name": _fit(title or (f"{item} (imported)" if item else "Imported build")),
             "by": by, "url": link.group(0)[:500] if link else None, "mods": mods, "arcanes": arcanes,
             "from": (f"Overframe, by {by}" if by else "Overframe") if overframe else "a pasted list",
             "unknown": [n for n in mods + arcanes if not game.items.get(n.lower())],

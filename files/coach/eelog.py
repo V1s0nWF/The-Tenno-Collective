@@ -17,7 +17,8 @@ DEFAULT_PATH = Path(os.environ.get("LOCALAPPDATA", "")) / "Warframe" / "EE.log"
 RX = [
     ("login", re.compile(r"Sys \[Info\]: Logged in (\S+)")),
     ("quest", re.compile(r"\[QUEST\] Checking for quest of faction (\S+) -- (true|false)")),
-    # A quest's chapters log their stages; the end-of-quest screen follows its last stage within seconds (2026-12-11 log)
+    # A quest's chapters log their stages; the end-of-quest screen follows its last stage within seconds (2026-12-11
+    # log)
     ("stage", re.compile(r"LotusProfileData::CompleteQuestStage (\S+) stage (\d+)")),
     ("questend", re.compile(r"Created /Lotus/Interface/EndOfQuest\.swf")),
     ("mr", re.compile(r"OnMasteryIconReady1\(Loaded: .*?/Rank(\d+)to(\d+)")),

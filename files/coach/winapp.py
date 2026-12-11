@@ -90,11 +90,13 @@ def _target():
 
 
 def shortcut_dirs():
-    """Where the coach's shortcuts go: the Desktop (wherever Windows keeps it), the Start menu and its Startup folder."""
+    """Where the coach's shortcuts go: the Desktop (wherever Windows keeps it), the Start menu and its Startup
+    folder."""
     apps = Path(os.environ.get("APPDATA", "")) / "Microsoft" / "Windows" / "Start Menu" / "Programs"
     try:
         import winreg
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as k:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                            r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as k:
             desktop = Path(os.path.expandvars(winreg.QueryValueEx(k, "Desktop")[0]))
     except OSError:
         desktop = Path.home() / "Desktop"
@@ -132,7 +134,8 @@ def create_shortcuts(folders=None, extra_args=""):
     """Desktop and Start menu shortcuts with the app's name (no console window). Returns their paths."""
     target, args, workdir = _target()
     args = f"{args} {extra_args}".strip()
-    # Every value travels in an environment variable, so no path (an apostrophe in a user name...) is ever parsed as code.
+    # Every value travels in an environment variable, so no path (an apostrophe in a user name...) is ever parsed as
+    # code.
     dirs = ("$env:WFC_DIRS -split '\\|'" if folders else
             "@([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))")
     ps = ("$ws = New-Object -ComObject WScript.Shell; "
@@ -140,10 +143,12 @@ def create_shortcuts(folders=None, extra_args=""):
           "$p = Join-Path $d ($env:WFC_NAME + '.lnk'); $s = $ws.CreateShortcut($p); $s.TargetPath = $env:WFC_TARGET; "
           "$s.Arguments = $env:WFC_ARGS; $s.WorkingDirectory = $env:WFC_DIR; $s.IconLocation = $env:WFC_ICON + ',0'; "
           "$s.Description = $env:WFC_NAME; $s.Save(); Write-Output $p }")
-    env = dict(os.environ, WFC_NAME=APP_NAME, WFC_TARGET=target, WFC_ARGS=args, WFC_DIR=workdir, WFC_ICON=str(CODE / "assets" / "coach.ico"),
+    env = dict(os.environ, WFC_NAME=APP_NAME, WFC_TARGET=target, WFC_ARGS=args, WFC_DIR=workdir,
+               WFC_ICON=str(CODE / "assets" / "coach.ico"),
                WFC_DIRS="|".join(folders or []))
     r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps], env=env,
-                       capture_output=True, text=True, timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                       capture_output=True, text=True, timeout=60,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if r.returncode:
         raise OSError(r.stderr.strip() or "PowerShell couldn't make the shortcuts")
     return [line for line in r.stdout.splitlines() if line.strip()]
@@ -378,7 +383,8 @@ def set_frame(hwnd, on):
     if new == style:
         return False
     user32.SetWindowLongPtrW(hwnd, GWL_STYLE, new)
-    user32.SetWindowPos(hwnd, None, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED)
+    user32.SetWindowPos(hwnd, None, 0, 0, 0, 0,
+                        SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED)
     return True
 
 
@@ -513,7 +519,8 @@ class Windows:
             webbrowser.open(url.removesuffix("?app=1"))
             return
         args = [self.edge, f"--app={url}", f"--user-data-dir={self.profile}", f"--window-size={size[0]},{size[1]}",
-                "--no-first-run", "--no-default-browser-check", "--disable-features=Translate,msEdgeSidebarV2"] + EDGE_QUIET
+                "--no-first-run", "--no-default-browser-check",
+                "--disable-features=Translate,msEdgeSidebarV2"] + EDGE_QUIET
         if pos:
             args.append(f"--window-position={pos[0]},{pos[1]}")
         subprocess.Popen(args, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), close_fds=True)
@@ -709,7 +716,8 @@ class Windows:
             n += 1
             if n % 4 == 1 or not active:  # about 8-10 times a second: what's in front, and the coach window's trim
                 if not (self.main and user32.IsWindow(self.main)) and (
-                        n % 32 == 1 or time.monotonic() - self._launched < 10):  # once a second; often just after opening
+                        # once a second; often just after opening
+                        n % 32 == 1 or time.monotonic() - self._launched < 10):
                     self.main = find_window((MAIN_TITLE, OLD_NAME))
                 fg = user32.GetForegroundWindow()
                 active = bool(fg) and (fg == self.main or process_name(fg).startswith("warframe"))

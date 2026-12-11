@@ -2,9 +2,9 @@
 
 **A free companion app for Warframe on Windows that always knows what you should do next.**
 
-[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.4_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.5_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
 
-**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.4, 16 MB). This link always gives you the newest version.
+**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.5, 16 MB). This link always gives you the newest version.
 
 The Tenno Collective sits in your tray and keeps one question answered: *what's the best thing to do right now?* It works
 out your next step from the live world state, your daily and weekly resets, your goals and what your game log says
@@ -117,7 +117,7 @@ two scanners is a common false positive for packaged Python apps), or compare it
 Get-FileHash "$env:USERPROFILE\Downloads\WarframeCoach-windows.zip"
 ```
 
-For version 1.2.4 it should show `FE7F396D47F13ACD6F341FBEFC96BDCA066715B88A179E44B36C06AE108D7CE2`.
+For version 1.2.5 it should show `64D0DE5A590B547F93AAC004FE5E295D771B2827DB6F71561BFEF370F68200F6`.
 
 ## What's in this repository
 
@@ -125,6 +125,37 @@ For version 1.2.4 it should show `FE7F396D47F13ACD6F341FBEFC96BDCA066715B88A179E
 - The signed update files the app downloads: `manifest.json` (the version, what's new and every file's fingerprint),
   `manifest.sig` (its signature) and `files/`. They're published with the project's release tool. A file changed by
   hand no longer matches the signature, and the app refuses it.
+
+## For developers and reviewers
+
+The app's whole source is in `files/`, exactly as the app runs it: Python's standard library only (no third-party
+packages), and the window is a plain HTML and JavaScript page the app serves on 127.0.0.1. Every Python file opens with
+a note on what it does.
+
+- `files/wf_coach.py` starts the app; `files/coach/` holds its parts: `app.py` (the app's state, background workers
+  and every change the page asks for), `engine.py` (what to do next), `market.py`, `rivens.py` and `net.py` (everything
+  sent to warframe.market, see below), `world.py` and `gamedata.py` (world state and game data from warframestat.us and
+  WFCD), `eelog.py` (reads EE.log), `server.py` (the page's local server), `hud.py`, `winapp.py` and `tray.py` (the
+  HUD, the window and the tray icon), `updater.py` and `ed25519.py` (signed updates), `achievements.py`, `baro.py`,
+  `builds.py` and `starchart.py` (Steam achievements, Baro's stock, builds and star chart directions) and `store.py`
+  (saving the player's data).
+- `files/web/app.js` is the coach window and the HUD (the same page with `?hud=1`); its header explains how the page
+  works. `files/db/` holds the curated data: guides, quests, tier lists and tips.
+
+**How it uses warframe.market** (`files/coach/market.py`, `rivens.py`, `net.py`):
+
+- Read-only public API: no account, no sign-in, nothing posted. Trades happen in game; the app only copies a whisper
+  for the player to paste in chat.
+- Every request names the app: `User-Agent: TheTennoCollective/<version> (desktop helper)`.
+- At most about 3 requests a second per app (0.36 s apart). When the site answers 429, the app waits as long as
+  `Retry-After` says (or 5, 10, 20 s and so on, up to 10 minutes) and sends it nothing meanwhile.
+- Answers are reused instead of asked again: prices for 15 minutes, an item's orders for a minute, its sales
+  statistics for 30 minutes, riven auctions for 15 minutes, the item and riven lists for a day.
+- Requests follow what the player does (opening an item, a build or Baro's stock, grading a riven, the relic reward
+  screen in game), plus price alerts: those check only the items on the player's watchlist, every 5 minutes, each copy
+  of the app starting at its own random moment.
+- Endpoints: v2 `/items`, `/orders/item/{slug}/top`, `/riven/weapons` and `/riven/attributes`; v1
+  `/items/{slug}/statistics` and `/auctions/search`, which have no v2 version yet.
 
 ## Credits
 

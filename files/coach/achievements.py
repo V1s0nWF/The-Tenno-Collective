@@ -15,11 +15,13 @@ from . import net, store
 APP = "230410"
 DB = Path(__file__).resolve().parent.parent / "db"
 ICON = "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/230410/"
-RATES = "https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v0002/?gameid=230410&format=json"
-MR_NAMES = ["Initiate", "Silver Initiate", "Gold Initiate", "Novice", "Silver Novice", "Gold Novice", "Disciple",
-            "Silver Disciple", "Gold Disciple", "Seeker", "Silver Seeker", "Gold Seeker", "Hunter", "Silver Hunter",
-            "Gold Hunter", "Eagle", "Silver Eagle", "Gold Eagle", "Tiger", "Silver Tiger", "Gold Tiger", "Dragon",
-            "Silver Dragon", "Gold Dragon", "Sage", "Silver Sage", "Gold Sage", "Master", "Middle Master", "True Master"]
+RATES = ("https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v0002/"
+         "?gameid=230410&format=json")
+MR_NAMES = ["Initiate", "Silver Initiate", "Gold Initiate", "Novice", "Silver Novice", "Gold Novice",
+            "Disciple", "Silver Disciple", "Gold Disciple", "Seeker", "Silver Seeker", "Gold Seeker",
+            "Hunter", "Silver Hunter", "Gold Hunter", "Eagle", "Silver Eagle", "Gold Eagle",
+            "Tiger", "Silver Tiger", "Gold Tiger", "Dragon", "Silver Dragon", "Gold Dragon",
+            "Sage", "Silver Sage", "Gold Sage", "Master", "Middle Master", "True Master"]
 QUEST_OF = {"The War Within": "war_within", "Saya's Vigil": "sayas_vigil", "The Sacrifice": "sacrifice",
             "Some Assembly Required": "rising_tide", "Egg Timer": "kubrow"}
 # Cheap, easy-to-get weapons per class (credits blueprints or early drops), for the weapon-class achievements.
@@ -121,25 +123,31 @@ def steps_for(a, tips, mr=None):
         now = f" You're at Mastery Rank {mr}." if mr is not None else ""
         return {"cat": "Mastery Rank", "mr": rank, "guide": "mastery",
                 "steps": [f"Reach Mastery Rank {rank} ({need:,} mastery points).{now}",
-                          "Earn mastery by ranking new Warframes, weapons and companions to 30 and clearing star chart nodes (again on Steel Path).",
-                          "When the bar is full, press the 'Mastery Rank Up' button at the top of the pause menu and pass the test (one try a day)."]}
+                          "Earn mastery by ranking new Warframes, weapons and companions to 30 and clearing star chart "
+                          "nodes (again on Steel Path).",
+                          "When the bar is full, press the 'Mastery Rank Up' button at the top of the pause menu and "
+                          "pass the test (one try a day)."]}
     m = re.match(r"Reach Rank (\d+) with any (?:(two|three|five) )?(.+?)\.?$", desc)
     if m:
         rank, count, what = int(m.group(1)), {"two": 2, "three": 3, "five": 5}.get(m.group(2), 1), m.group(3)
         what = re.sub(r"\s+weapons?$", "", what)
         key = next((k for k in EASY if k.lower() in what.lower()), None)
         easy = EASY.get(key) or []
-        steps = [f"Level {count} different {what} {'weapons' if count > 1 else 'weapon'} to rank {rank}." if "Sentinel" not in what
-                 else f"Level {count} different Sentinels to rank {rank}." if count > 1 else f"Level a Sentinel to rank {rank}."]
+        steps = [f"Level {count} different {what} {'weapons' if count > 1 else 'weapon'} to rank {rank}."
+                 if "Sentinel" not in what
+                 else f"Level {count} different Sentinels to rank {rank}." if count > 1
+                 else f"Level a Sentinel to rank {rank}."]
         if easy:
             steps.append("Cheap ones to build: " + ", ".join(easy[:5]) + ".")
         steps.append("Fast leveling: Sanctuary Onslaught, or Hydron (Sedna) with a squad; see the leveling guide.")
         if count > 1:
-            steps.append("Steam missed it although you qualify? Rank up any one more weapon of this class past that rank: the check runs on rank-up.")
+            steps.append("Steam missed it although you qualify? Rank up any one more weapon of this class past that "
+                         "rank: the check runs on rank-up.")
         return {"cat": "Weapon mastery", "guide": "leveling", "steps": steps, "find": easy[0] if easy else None}
     m = re.match(r"(?:Earn|Find|Build|Play for) ([\d,]+)", desc)
     if m:
-        return {"cat": "Counters", "steps": [f"{desc} It counts up on its own as you play; only time inside missions counts for the hours ones."]}
+        return {"cat": "Counters", "steps": [f"{desc} It counts up on its own as you play; only time inside missions "
+                                             "counts for the hours ones."]}
     if desc.startswith("Reach Rank 2"):
         return {"cat": "Counters", "steps": ["Play your first mission or two after the tutorial."]}
     return {"cat": "Other", "steps": [desc]}
@@ -163,7 +171,8 @@ class Achievements:
         try:
             base = steam_dir()
             f = base / "appcache" / "stats" if base else None
-            newest = max((p.stat().st_mtime for p in f.glob(f"UserGameStats_*_{APP}.bin")), default=None) if f and f.exists() else None
+            newest = (max((p.stat().st_mtime for p in f.glob(f"UserGameStats_*_{APP}.bin")), default=None)
+                      if f and f.exists() else None)
             if self.list is None or newest != self.mtime:
                 achs, _, mtime = read_steam(base)
                 with self.lock:

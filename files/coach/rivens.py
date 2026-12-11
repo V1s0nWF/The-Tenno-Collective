@@ -19,7 +19,8 @@ V2 = "https://api.warframe.market/v2"
 COLUMN = {"kitgun": "pistol", "zaw": "melee"}  # warframe.market's riven types -> the wiki's columns
 LABELS = ((0.95, "Perfect"), (0.75, "Great"), (0.5, "Good"), (0.25, "Fair"), (0.0, "Low"))
 TOP_PRICE = 30000  # higher asks are "make an offer" placeholders (88888, 100000), not prices
-KUVA = (900, 1000, 1200, 1400, 1700, 2000, 2350, 2750, 3150, 3500)  # each cycle's cost (wiki); a locked trait doubles it
+# each cycle's cost (wiki); a locked trait doubles it
+KUVA = (900, 1000, 1200, 1400, 1700, 2000, 2350, 2750, 3150, 3500)
 WFCD_CAT = {"rifle": "Primary", "shotgun": "Primary", "pistol": "Secondary", "melee": "Melee", "archgun": "Arch-Gun"}
 _split = {}  # WFCD category -> (fetched at, {weapon name: damage split})
 
@@ -33,7 +34,8 @@ def better_than(qualities):
     k, s = len(qualities), sum(qualities)
     if not k:
         return None
-    return min(1.0, max(0.0, sum((-1) ** j * math.comb(k, j) * (s - j) ** k for j in range(int(s) + 1)) / math.factorial(k)))
+    return min(1.0, max(0.0, sum((-1) ** j * math.comb(k, j) * (s - j) ** k for j in range(int(s) + 1))
+                             / math.factorial(k)))
 
 
 def _to_v(shown, value, sign):
@@ -87,20 +89,22 @@ def grade(data, rtype, rank, traits):
                "range": [lo, hi], "best": hi if positive else lo, "unit": a["unit"], "shown": a["shown"]}
         if not -tol <= u <= 1 + tol:
             row["impossible"] = True
-            errors.append(f"{t.get('name') or t['slug']} {t['value']} can't come from this riven (rank {rank}, {len(pos)} "
-                          f"positive{'s' if len(pos) > 1 else ''}{' and a negative' if neg else ''}): it ranges from "
-                          f"{lo} to {hi}. Check the value, the rank and how many traits it has.")
+            errors.append(f"{t.get('name') or t['slug']} {t['value']} can't come from this riven (rank {rank}, "
+                          f"{len(pos)} positive{'s' if len(pos) > 1 else ''}{' and a negative' if neg else ''}): it "
+                          f"ranges from {lo} to {hi}. Check the value, the rank and how many traits it has.")
         out.append(row)
     qs = [r["quality"] for r in out if not r.get("impossible")]
     overall = round(sum(qs) / len(qs), 3) if qs else None
-    return {"traits": out, "errors": errors, "quality": overall, "label": label(overall) if overall is not None else None,
+    return {"traits": out, "errors": errors, "quality": overall,
+            "label": label(overall) if overall is not None else None,
             "better_than": round(better_than(qs), 3) if qs else None, "rank": rank}
 
 
 def kuva(rolls):
     """What a riven's cycles have cost so far, and what the next one costs."""
     cost = lambda i: KUVA[min(i, len(KUVA) - 1)]  # noqa: E731
-    return {"rolls": rolls, "spent": sum(cost(i) for i in range(rolls)), "next": cost(rolls), "next_locked": 2 * cost(rolls)}
+    return {"rolls": rolls, "spent": sum(cost(i) for i in range(rolls)), "next": cost(rolls),
+            "next_locked": 2 * cost(rolls)}
 
 
 def odds(data, col, pos, neg, lacks=()):
@@ -188,11 +192,13 @@ def auctions(settings, weapon, positive=(), negative=None, sort="price_asc", dir
 def _listing(a):
     it, owner = a.get("item") or {}, a.get("owner") or {}
     attrs = it.get("attributes") or []
-    return {"id": a.get("id"), "price": a.get("buyout_price") or a.get("starting_price"), "direct": a.get("is_direct_sell"),
+    return {"id": a.get("id"), "price": a.get("buyout_price") or a.get("starting_price"),
+            "direct": a.get("is_direct_sell"),
             "rank": it.get("mod_rank") or 0, "rolls": it.get("re_rolls"), "name": it.get("name"),
             "pos": sorted(x["url_name"] for x in attrs if x.get("positive")),
             "neg": next((x["url_name"] for x in attrs if not x.get("positive")), None),
-            "traits": [{"slug": x["url_name"], "value": x["value"], "positive": x.get("positive", True)} for x in attrs],
+            "traits": [{"slug": x["url_name"], "value": x["value"], "positive": x.get("positive", True)}
+                       for x in attrs],
             "seller": owner.get("ingame_name"), "status": owner.get("status")}
 
 
@@ -201,7 +207,9 @@ def _median(xs):
 
 
 def _graded(data, rtype, listing):
-    """A listing's roll quality, or None. Sellers often list a rank 0 riven with its max-rank numbers: try rank 8 too."""
+    """A listing's roll quality, or None.
+
+    Sellers often list a rank 0 riven with its max-rank numbers: try rank 8 too."""
     for rank in dict.fromkeys((listing["rank"], 8)):
         g = grade(data, rtype, rank, listing["traits"])
         if "error" not in g and not g["errors"]:
@@ -235,11 +243,13 @@ def report(data, settings, weapon, rank, traits, rolls=None):
         better = [x for x in graded if x["quality"] > g["quality"]]
         floor = [x for x in auctions(settings, weapon) if x["price"] and x["price"] < TOP_PRICE]
         # the rolls the market pays most for: the stats its dearest fixed-price rivens share
-        top = [x for x in auctions(settings, weapon, sort="price_desc", direct=True) if x["price"] and x["price"] < TOP_PRICE]
+        top = [x for x in auctions(settings, weapon, sort="price_desc", direct=True)
+               if x["price"] and x["price"] < TOP_PRICE]
         stat_share = Counter(s for x in top for s in x["pos"])
         best_pos = sorted(s for s, _ in stat_share.most_common(3))
         curse = Counter(x["neg"] for x in top).most_common(1)
-        best = {"pos": best_pos, "share": [{"slug": s, "share": round(n / len(top), 2)} for s, n in stat_share.most_common(6)],
+        best = {"pos": best_pos,
+                "share": [{"slug": s, "share": round(n / len(top), 2)} for s, n in stat_share.most_common(6)],
                 "no_curse": round(sum(1 for x in top if not x["neg"]) / len(top), 2) if top else None,
                 "curse": curse[0][0] if curse else None, "sample": len(top), "yours": best_pos == pos}
         if best_pos and best_pos != pos:
@@ -255,8 +265,10 @@ def report(data, settings, weapon, rank, traits, rolls=None):
                      "online": sum(1 for x in exact if x["status"] in ("ingame", "online")),
                      "cheapest": [{k: x[k] for k in ("price", "rank", "rolls", "quality", "status", "seller", "name")}
                                   for x in exact[:5]]},
-            "rank_among": round(sum(1 for x in graded if x["quality"] < g["quality"]) / len(graded), 3) if graded else None,
-            "graded": len(graded),  # the others' numbers don't fit: typos, or typed before Hotfix 44.1.3 evened out rivens
+            "rank_among": (round(sum(1 for x in graded if x["quality"] < g["quality"]) / len(graded), 3)
+                           if graded else None),
+            # the others' numbers don't fit: typos, or typed before Hotfix 44.1.3 evened out rivens
+            "graded": len(graded),
             "better": {"listings": len(better), "median": _median([x["price"] for x in better]),
                        "low": min((x["price"] for x in better), default=None)},
             "weapon": _prices(floor),

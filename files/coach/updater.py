@@ -20,7 +20,8 @@ from pathlib import Path
 from . import APP_NAME, VERSION, ed25519, net, store
 
 CODE = Path(os.environ.get("WARFRAME_COACH_CODE") or Path(__file__).resolve().parent.parent)
-ALLOWED = re.compile(r"^(wf_coach\.py|launcher\.py|update\.json|coach/[A-Za-z0-9_]+\.py|web/[A-Za-z0-9_.-]+\.(js|css|html|png|svg|ico)"
+ALLOWED = re.compile(r"^(wf_coach\.py|launcher\.py|update\.json|coach/[A-Za-z0-9_]+\.py"
+                     r"|web/[A-Za-z0-9_.-]+\.(js|css|html|png|svg|ico)"
                      r"|db/[A-Za-z0-9_.-]+\.json|assets/[A-Za-z0-9_.-]+\.(ico|png))$")
 
 
@@ -116,7 +117,8 @@ class Updater:
                 return
             target = store.HOME / "app" / m["version"]
             if (target / ".bad").exists():  # the launcher marked it: it crashed on start, so don't loop on it
-                self._set(state="error", error=f"Update {m['version']} didn't start on this PC; waiting for the next one.")
+                self._set(state="error",
+                          error=f"Update {m['version']} didn't start on this PC; waiting for the next one.")
                 return
             if self._staged(target, m):  # already downloaded on an earlier check: just waiting for a restart
                 self._set(state="ready", version=m["version"], notes=m.get("notes", []))
@@ -125,7 +127,8 @@ class Updater:
                 return
             self._set(state="downloading", version=m["version"])
             target = self._stage(base, m)
-            (store.HOME / "app" / "current.json").write_text(json.dumps({"dir": target.name, "version": m["version"]}), "utf-8")
+            (store.HOME / "app" / "current.json").write_text(json.dumps({"dir": target.name, "version": m["version"]}),
+                                                             "utf-8")
             self._set(state="ready", version=m["version"], notes=m.get("notes", []))
             note = f"Update {m['version']} is downloaded: open the coach and press Update now, or it applies next time."
             self.app.toast(note, "good", True)
@@ -147,7 +150,8 @@ class Updater:
         except (OSError, ValueError):
             return False
         return (cur.get("dir") == target.name and (target / ".ok").exists() and not (target / ".bad").exists()
-                and all((target / rel).is_file() and sha256(target / rel) == digest for rel, digest in m["files"].items()))
+                and all((target / rel).is_file() and sha256(target / rel) == digest
+                        for rel, digest in m["files"].items()))
 
     def _stage(self, base, m):
         root = store.HOME / "app"

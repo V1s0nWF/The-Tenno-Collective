@@ -38,7 +38,8 @@ def make_handler(app, port):
 
         # ---------- helpers ----------
         def _send(self, code, body, ctype="application/json; charset=utf-8", extra=None):
-            data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False, default=str).encode("utf-8")
+            data = (body if isinstance(body, bytes)
+                    else json.dumps(body, ensure_ascii=False, default=str).encode("utf-8"))
             self.send_response(code)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(data)))
@@ -77,7 +78,8 @@ def make_handler(app, port):
                     return self._send(200, app.game.search(q.get("q", ""), kinds=kinds) + builds.unlisted(
                         app.game, app.db["builds"], q.get("q", ""), kinds) if app.game.ready else [])
                 if url.path == "/api/info":
-                    return self._send(200, app.game.info(q.get("name", "")) if app.game.ready else {"error": "Game data is still loading."})
+                    return self._send(200, app.game.info(q.get("name", "")) if app.game.ready
+                                           else {"error": "Game data is still loading."})
                 if url.path == "/api/tierlist":
                     return self._send(200, app.tierlist())
                 if url.path == "/api/fissure_relics":
@@ -127,7 +129,8 @@ def make_handler(app, port):
                     return self._send(200, app.riven_attributes())
                 if url.path == "/api/relics":
                     # "Axi A17 Relic" or "axi a17 radiant" as the game writes it; A2 before A10
-                    term = " ".join(re.sub(r"\b(relic|intact|exceptional|flawless|radiant)\b", " ", q.get("q", "").lower()).split())
+                    term = " ".join(re.sub(r"\b(relic|intact|exceptional|flawless|radiant)\b", " ",
+                                           q.get("q", "").lower()).split())
                     names = [r for r in app.game.relics if term in r.lower()] if app.game.ready else []
                     names.sort(key=lambda r: (app.game.relics[r]["vaulted"],
                                               [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", r)]))
@@ -148,8 +151,10 @@ def make_handler(app, port):
             ctype = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
             if ctype.startswith("text/"):
                 ctype += "; charset=utf-8"
-            csp = ("default-src 'self'; img-src 'self' data: https://cdn.warframestat.us https://raw.githubusercontent.com "
-                   "https://warframe.market https://cdn.cloudflare.steamstatic.com; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'")
+            csp = ("default-src 'self'; "
+                   "img-src 'self' data: https://cdn.warframestat.us https://raw.githubusercontent.com "
+                   "https://warframe.market https://cdn.cloudflare.steamstatic.com; "
+                   "style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'")
             return self._send(200, target.read_bytes(), ctype, {"Content-Security-Policy": csp})
 
         def _events(self):
@@ -196,7 +201,8 @@ def make_handler(app, port):
                     if what == "world":
                         threading.Thread(target=app.world.refresh, daemon=True).start()
                     elif what == "game":
-                        threading.Thread(target=lambda: (app.game.load(force=True), app.changed("game")), daemon=True).start()
+                        threading.Thread(target=lambda: (app.game.load(force=True), app.changed("game")),
+                                         daemon=True).start()
                     return self._send(200, {"ok": True})
                 if url.path == "/api/update":
                     if not getattr(app, "updater", None):

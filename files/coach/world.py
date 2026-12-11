@@ -1,4 +1,5 @@
-"""Live world state (sortie, Archon Hunt, Baro, fissures, cycles...) via api.warframestat.us, which parses DE's world state."""
+"""Live world state (sortie, Archon Hunt, Baro, fissures, cycles...) via api.warframestat.us, which parses DE's
+world state."""
 import datetime as dt
 import re
 import threading
@@ -50,8 +51,9 @@ def summarize(ws):
     s = ws.get("sortie") or {}
     if s.get("variants"):
         out["sortie"] = {"expiry": s.get("expiry"), "boss": s.get("boss"), "faction": s.get("faction"),
-                         "missions": [{"node": v.get("node"), "type": v.get("missionType"), "modifier": v.get("modifier"),
-                                       "tip": v.get("modifierDescription")} for v in s["variants"]]}
+                         "missions": [{"node": v.get("node"), "type": v.get("missionType"),
+                                       "modifier": v.get("modifier"), "tip": v.get("modifierDescription")}
+                                      for v in s["variants"]]}
     a = ws.get("archonHunt") or {}
     if a.get("missions"):
         out["archonHunt"] = {"expiry": a.get("expiry"), "boss": a.get("boss"), "faction": a.get("faction"),
@@ -68,10 +70,13 @@ def summarize(ws):
                                      for i in vt.get("inventory") or []]}
     va = ws.get("vaultTrader") or {}
     if va.get("expiry"):
-        junk = ("Pack", "Bobble", "Accessor", "Armor", "Suit", "Dangle", "Crown", "Glyph", "Syandana", "Sigil", "Ephemera", "Skin")
+        junk = ("Pack", "Bobble", "Accessor", "Armor", "Suit", "Dangle", "Crown", "Glyph", "Syandana", "Sigil",
+                "Ephemera", "Skin")
         out["varzia"] = {"expiry": va.get("expiry"), "location": va.get("location"),
-                         "items": sorted({i["item"] for i in va.get("inventory") or [] if (i.get("item") or "").endswith(" Prime")
-                                          and not i["item"].startswith("M P V") and not any(j in i["item"] for j in junk)})[:40]}
+                         "items": sorted({i["item"] for i in va.get("inventory") or []
+                                          if (i.get("item") or "").endswith(" Prime")
+                                          and not i["item"].startswith("M P V")
+                                          and not any(j in i["item"] for j in junk)})[:40]}
     nw = ws.get("nightwave") or {}
     if nw.get("activeChallenges"):
         out["nightwave"] = {"season": nw.get("season"), "expiry": nw.get("expiry"),
@@ -79,9 +84,13 @@ def summarize(ws):
                                             "standing": c.get("reputation"), "daily": c.get("isDaily"),
                                             "elite": c.get("isElite"), "expiry": c.get("expiry")}
                                            for c in nw["activeChallenges"]]}
-    out["fissures"] = [{"node": _node(f.get("node")), "type": (f.get("missionType") or "").replace("_", " ").title() if "_" in (f.get("missionType") or "") else f.get("missionType"),
+    out["fissures"] = [{"node": _node(f.get("node")),
+                        # "Convoy_defense" reads "Convoy Defense"
+                        "type": ((f.get("missionType") or "").replace("_", " ").title()
+                                 if "_" in (f.get("missionType") or "") else f.get("missionType")),
                         "tier": f.get("tier"), "tierNum": f.get("tierNum"),
-                        "faction": None if re.fullmatch(r"\w+Node\d+", f.get("enemy") or "") else f.get("enemy"),  # "TauNode155": no faction yet
+                        # "TauNode155": no faction yet
+                        "faction": None if re.fullmatch(r"\w+Node\d+", f.get("enemy") or "") else f.get("enemy"),
                         "expiry": f.get("expiry"), "storm": f.get("isStorm"), "hard": f.get("isHard")}
                        for f in ws.get("fissures") or [] if not f.get("expired")]
     out["invasions"] = [{"node": i.get("node"), "desc": i.get("desc"), "completion": i.get("completion"),
@@ -92,11 +101,13 @@ def summarize(ws):
                        ("cambionCycle", "Cambion Drift"), ("zarimanCycle", "Zariman"), ("duviriCycle", "Duviri")):
         c = ws.get(key) or {}
         if c.get("expiry"):
-            cycles[label] = {"state": (c.get("state") or "").capitalize() or None, "expiry": c.get("expiry")}  # "fass" -> "Fass"
+            # "fass" -> "Fass"
+            cycles[label] = {"state": (c.get("state") or "").capitalize() or None, "expiry": c.get("expiry")}
     out["cycles"] = cycles
     dc = ws.get("duviriCycle") or {}
     out["circuit"] = {c.get("category"): [_pretty(x) for x in c.get("choices") or []] for c in dc.get("choices") or []}
-    out["events"] = [{"name": e.get("description"), "tooltip": e.get("tooltip"), "node": e.get("node"), "expiry": e.get("expiry"),
+    out["events"] = [{"name": e.get("description"), "tooltip": e.get("tooltip"), "node": e.get("node"),
+                      "expiry": e.get("expiry"),
                       "progress": e.get("health") if e.get("health") is not None else e.get("currentScore"),
                       "rewards": sorted({i for r in e.get("rewards") or [] for i in r.get("items") or []}),
                       # where an event's own node is a code ("Birog"), the Relay it sits beside says where to look
@@ -105,10 +116,12 @@ def summarize(ws):
     arch = []
     for x in ws.get("archimedeas") or []:
         kind = (x.get("typeKey") or x.get("type") or "").replace(" ", "")
-        arch.append({"type": kind, "name": {"CT_LAB": "Deep Archimedea", "CT_HEX": "Temporal Archimedea"}.get(kind, kind),
+        arch.append({"type": kind,
+                     "name": {"CT_LAB": "Deep Archimedea", "CT_HEX": "Temporal Archimedea"}.get(kind, kind),
                      "expiry": x.get("expiry"),
                      "missions": [{"type": m.get("missionType"), "deviation": (m.get("deviation") or {}).get("name"),
-                                   "risks": [r.get("name") for r in m.get("risks") or []]} for m in x.get("missions") or []]})
+                                   "risks": [r.get("name") for r in m.get("risks") or []]}
+                                  for m in x.get("missions") or []]})
     out["archimedea"] = arch
     de = ws.get("descendia") or {}
     if de.get("expiry"):
@@ -157,7 +170,8 @@ def _reward(side):
 def _between(a, b):
     try:
         now = utcnow()
-        return dt.datetime.fromisoformat(a.replace("Z", "+00:00")) <= now < dt.datetime.fromisoformat(b.replace("Z", "+00:00"))
+        return (dt.datetime.fromisoformat(a.replace("Z", "+00:00")) <= now
+                < dt.datetime.fromisoformat(b.replace("Z", "+00:00")))
     except (AttributeError, ValueError):
         return False
 
@@ -171,18 +185,23 @@ class World:
         self.fetched = None
         self.on_change = on_change
         self._stop = threading.Event()
+        self._fails = 0  # misses in a row
 
     def refresh(self):
         try:
             ws = net.get_json(URL, timeout=20)
             self.data = summarize(ws)
             self.fetched = time.time()
-            self.error = None
+            self.error, self._fails = None, 0
         except Exception as e:
-            if self.error is None:  # once per outage, not every minute
+            self._fails += 1
+            if self._fails == 1:  # once per outage, not every minute
                 store.log_error(f"world state fetch failed: {e}")
+            if self.data and self._fails < 3:  # one slow minute isn't worth a warning while the last copy is fresh
+                return
             self.error = ("The world-state service isn't answering right now (busy, or no internet): "
-                          + ("showing the last copy." if self.data else "timers and today's missions fill in once it's back."))
+                          + ("showing the last copy." if self.data
+                             else "timers and today's missions fill in once it's back."))
         if self.on_change:
             self.on_change("world")
 

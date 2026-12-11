@@ -3,6 +3,7 @@ import copy
 import datetime as dt
 import json
 import queue
+import random
 import re
 import threading
 import time
@@ -25,7 +26,8 @@ def _startup_enabled():
 
 DEFAULT_SETTINGS = {
     "theme": "lotus", "accent": None, "motion": "full", "density": "comfortable", "scale": 1.0, "glass": True,
-    "particles": True, "images": True, "focus": "balanced", "session_minutes": 60, "session_unlimited": False, "next_count": 10, "start_view": "coach", "avoid": [], "spoilers": False,
+    "particles": True, "images": True, "focus": "balanced", "session_minutes": 60, "session_unlimited": False,
+    "next_count": 10, "start_view": "coach", "avoid": [], "spoilers": False,
     "hud": {"enabled": True, "top": True, "opacity": 0.94, "next": True, "timers": True, "checklist": True,
             "location": True, "rewards": True, "hover": True, "tips": True, "keys": True,
             "size": 1.0, "fade": "normal", "peek": True},
@@ -35,11 +37,13 @@ DEFAULT_SETTINGS = {
     "platform": "pc", "crossplay": True, "read_log": True, "eelog_path": None,
     "notify": {"baro": True, "watch": True, "resets": True, "sound": False, "quests": True}, "clock24": True,
 }
-DEFAULT_PLAYER = {"mr": None, "quests": {}, "flags": {}, "standing": {}, "owned": {}, "goals": [], "done": {}, "ach": {},
+DEFAULT_PLAYER = {"mr": None, "quests": {}, "flags": {}, "standing": {}, "owned": {}, "goals": [], "done": {},
+                  "ach": {},
                   "guide_progress": {}, "dismissed": {}, "watch": [], "relic": None, "onboarded": False,
                   "seen_version": None, "next_id": None, "builds": [], "log_quests": {}, "last_loadout": None}
 SETTING_TYPES = {"theme": str, "accent": (str, type(None)), "motion": str, "density": str, "scale": (int, float),
-                 "glass": bool, "particles": bool, "images": bool, "focus": str, "session_minutes": int, "session_unlimited": bool, "next_count": int, "start_view": str, "avoid": list,
+                 "glass": bool, "particles": bool, "images": bool, "focus": str, "session_minutes": int,
+                 "session_unlimited": bool, "next_count": int, "start_view": str, "avoid": list,
                  "spoilers": bool, "hud": dict, "hotkeys": dict, "platform": str, "crossplay": bool, "read_log": bool,
                  "eelog_path": (str, type(None)), "notify": dict, "clock24": bool, "frameless": bool, "travel": dict}
 
@@ -48,7 +52,8 @@ BUILD_ID_FIELDS = ("item", "name", "mods", "arcanes", "from")
 # The travel macro presses keys and moves the mouse in the game. It stays in the publisher's own copy only: published
 # builds and updates leave coach/travel.py out (tools/publish_update.py, build_app.py), so they can't drive the game.
 MACRO = (Path(__file__).resolve().parent / "travel.py").exists()
-BARO_KINDS = ("Mod", "Primary", "Secondary", "Melee", "Arch-Gun", "Arch-Melee", "Archwing")  # worth an alert line when rare
+# worth an alert line when rare
+BARO_KINDS = ("Mod", "Primary", "Secondary", "Melee", "Arch-Gun", "Arch-Melee", "Archwing")
 BUILD_SOURCES = ("mine", "loadout", "guide", "starter", "import")  # where a saved build came from (My builds shows it)
 
 
@@ -217,7 +222,8 @@ class App:
     def world_changed(self):
         b = (self.world.data or {}).get("baro") or {}
         visit = b.get("activation")
-        if b.get("active") and visit and self.player.get("baro_alerted") != visit and self.settings["notify"].get("baro", True):
+        if (b.get("active") and visit and self.player.get("baro_alerted") != visit
+                and self.settings["notify"].get("baro", True)):
             with self.lock:  # once per visit, also when the coach starts after he arrived
                 self.player["baro_alerted"] = visit
                 store.save("player.json", self.player)
@@ -237,11 +243,14 @@ class App:
         builds_ += [{"id": None, "name": f'your equipped {it["name"]}', "item": it["name"], "mods": it["mods"],
                      "arcanes": it["arcanes"], "have": [it["name"]] + it["mods"] + it["arcanes"]}
                     for it in (loadout or {}).get("items") or []]
-        out = []
-        for it in b.get("inventory") or []:
-            name = it.get("item") or ""
+        out, stock = [], [it for it in b.get("inventory") or [] if it.get("item")]
+        # the wiki's names: "Neo O1 Relic (Intact)" has a market price as "Neo O1 Relic"
+        wiki = baro.names(idx, stock, today) if today else {}
+        for it in stock:
+            name = wiki.get(it["item"], it["item"])
             rec = self.game.items.get(name.lower()) if self.game.ready else None
-            out.append({"item": name, "ducats": it.get("ducats"), "credits": it.get("credits"), "kind": (rec or {}).get("kind"),
+            out.append({"item": name, "ducats": it.get("ducats"), "credits": it.get("credits"),
+                        "kind": (rec or {}).get("kind"),
                         "slug": self.game.market_by_name.get(name.lower()) if self.game.ready else None,
                         "history": baro.history(idx, name, today) if today else None,
                         "builds": baro.for_builds(name, builds_, have, self.game.cheaper) if self.game.ready else []})
@@ -256,15 +265,18 @@ class App:
             until = end.strftime("%a %H:%M" if self.settings.get("clock24", True) else "%a %I:%M %p")
         except (KeyError, TypeError, ValueError):
             until = "Sunday"
-        mine = [f'{i["item"]} ({"upgrades" if x["kind"] == "upgrade" else "for"} {x["build"]})' for i in items for x in i["builds"][:1]]
-        rare = [i["item"] for i in items if (i["history"] or {}).get("label") in ("New", "Rare") and i["kind"] in BARO_KINDS]
+        mine = [f'{i["item"]} ({"upgrades" if x["kind"] == "upgrade" else "for"} {x["build"]})'
+                for i in items for x in i["builds"][:1]]
+        rare = [i["item"] for i in items
+                if (i["history"] or {}).get("label") in ("New", "Rare") and i["kind"] in BARO_KINDS]
         text = f"Baro Ki'Teer is at {b.get('location')} until {until}."
         if mine:
             text += " For your builds: " + "; ".join(mine[:3]) + "."
         if rare:
             text += " Rare this time: " + ", ".join(rare[:3]) + "."
         names = list(dict.fromkeys(i["item"] for i in items if i["builds"]))
-        short = f"Baro Ki'Teer: {b.get('location')} until {until}." + (f" For your builds: {', '.join(names[:2])}." if names else "")
+        short = (f"Baro Ki'Teer: {b.get('location')} until {until}."
+                 + (f" For your builds: {', '.join(names[:2])}." if names else ""))
         return text + " World tab: his whole stock with prices.", short
 
     def baro_report(self):
@@ -297,7 +309,8 @@ class App:
                 lines = [q["where"], start]
             else:
                 lines = ["Esc > Codex > Quests", f"Choose {q.get('name', c['title'])} and press Start."]
-                rest = re.sub(r"^Codex > Quests(?: after [^,.]*)?[,.]\s*", "", start)  # the first two lines say that part
+                # the first two lines say that part
+                rest = re.sub(r"^Codex > Quests(?: after [^,.]*)?[,.]\s*", "", start)
                 if rest:
                     lines.append(rest[0].upper() + rest[1:])
         elif c.get("activity"):
@@ -313,12 +326,14 @@ class App:
             src = next(iter(self.game.sources(c["item"])), None)
             if src and src["kind"] == "mission":
                 node = src.get("node_info") or {"name": src["node"], "planet": src["planet"], "type": src["type"]}
-                lines = [f"{src['type']}{', rotation ' + src['rotation'] if src.get('rotation') else ''}: {src.get('chance')}% per run"]
+                lines = [f"{src['type']}{', rotation ' + src['rotation'] if src.get('rotation') else ''}: "
+                         f"{src.get('chance')}% per run"]
             elif src and src["kind"] == "relic":
                 farm = (src.get("farm") or [None])[0]
                 lines = [f"{src['label']} ({'vaulted: buy it or trade' if src.get('vaulted') else 'farmable'})"]
                 if farm:
-                    node = farm.get("node_info") or {"name": farm["node"], "planet": farm["planet"], "type": farm["type"]}
+                    node = farm.get("node_info") or {"name": farm["node"], "planet": farm["planet"],
+                                                     "type": farm["type"]}
                     lines.append(f"Farm the relic at {farm['label']}, then open it in a Void Fissure.")
             elif src:
                 lines = [src["label"]]
@@ -336,7 +351,8 @@ class App:
         if node:
             lv = node.get("levels") or [None, None]
             lines = [self._chart_path(node) or f"Esc > Navigation > {node.get('planet')} > {node.get('name')}",
-                     " · ".join(x for x in (node.get("type"), node.get("faction"), f"lv {lv[0]}-{lv[1]}" if lv[0] else "") if x)] + lines
+                     " · ".join(x for x in (node.get("type"), node.get("faction"),
+                                            f"lv {lv[0]}-{lv[1]}" if lv[0] else "") if x)] + lines
         target = {"planet": node.get("planet"), "node": node.get("name"), "id": node.get("id")} if node else None
         if target and node.get("steel") is not None:
             target["steel"] = bool(node["steel"])
@@ -390,7 +406,8 @@ class App:
         if self.travel is None:
             from .travel import Travel
             self.travel = Travel(self)
-        return self.travel.go(target.get("planet"), target.get("node"), target.get("id"), start=start, skip_esc=skip_esc,
+        return self.travel.go(target.get("planet"), target.get("node"), target.get("id"), start=start,
+                              skip_esc=skip_esc,
                               say=lambda text: self.toast(text, "info"), steel=target.get("steel"),
                               tau_done=self._quest_done("tau"))
 
@@ -451,7 +468,8 @@ class App:
                 self.travel.on_hover(st.get("id"), st.get("at") or 0)
             if self.settings["hud"].get("hover", True):
                 self.broadcast("hover", self.node_report(st.get("id"), st.get("name")))
-        if kind in ("login", "quest", "questend", "mr", "starxp", "level", "loaded", "restart", "rewards", "end", "arcanes", "loadout"):
+        if kind in ("login", "quest", "questend", "mr", "starxp", "level", "loaded", "restart", "rewards", "end",
+                    "arcanes", "loadout"):
             self.changed("log")
 
     # ---------- the full picture for the UI ----------
@@ -461,7 +479,8 @@ class App:
             player = copy.deepcopy(self.player)
             settings = copy.deepcopy(self.settings)
         log = self.log.snapshot()
-        log["quests"] = {**(player.get("log_quests") or {}), **(log.get("quests") or {})}  # this session's log has the last word
+        # this session's log has the last word
+        log["quests"] = {**(player.get("log_quests") or {}), **(log.get("quests") or {})}
         running = (log.get("quest_now") or [None])[0]
         if (log.get("place") or "").startswith("Quest") and running and running != log.get("quest_done"):
             key = running.replace("/Lotus/Types/Keys/", "")
@@ -482,7 +501,8 @@ class App:
             ok, missing = engine.check(g.get("requires"), pv, self.db)
             guides.append({k: g.get(k) for k in ("id", "title", "category", "summary", "minutes", "focus", "goal")}
                           | {"available": ok, "missing": missing,
-                             "progress": len((player.get("guide_progress") or {}).get(g["id"], [])), "steps": len(g["steps"])})
+                              "progress": len((player.get("guide_progress") or {}).get(g["id"], [])),
+                              "steps": len(g["steps"])})
         if (wd.get("circuit") or {}).get("hard"):  # next week's Steel Path adapters, from the wiki's rotation
             wd = dict(wd, circuit=dict(wd["circuit"], next=builds.circuit_next(self.db["incarnons"]["circuit"],
                                                                                  wd["circuit"]["hard"])))
@@ -490,10 +510,13 @@ class App:
             "version": self.version, "app": VERSION, "now": iso(now),
             "whatsNew": WHATS_NEW if player.get("seen_version") != VERSION else [],
             "settings": settings, "player": player,
-            "view": {k: pv[k] for k in ("mr", "mr_known", "mr_band", "mr_source", "flags", "standing", "quests", "detected")},
+            "view": {k: pv[k] for k in
+                     ("mr", "mr_known", "mr_band", "mr_source", "flags", "standing", "quests", "detected")},
             "log": log, "world": wd, "worldError": self.world.error, "worldFetched": self.world.fetched,
             "game": {"ready": self.game.ready, "error": self.game.error, "updated": self.game.updated},
-            "tasks": task_list, "next": cards[:settings.get("next_count", 10)], "plan": engine.session_plan(cards, None if settings.get("session_unlimited") else settings.get("session_minutes", 60)),
+            "tasks": task_list, "next": cards[:settings.get("next_count", 10)],
+            "plan": engine.session_plan(cards, None if settings.get("session_unlimited")
+                                               else settings.get("session_minutes", 60)),
             "progress": engine.progress(pv, self.db), "essentials": self.db["essentials"]["groups"],
             "missing": engine.missing_essentials(pv, self.db)[:12], "guides": guides,
             "focusLabels": engine.FOCUS_LABELS,
@@ -504,13 +527,19 @@ class App:
             "hotkeysTaken": sorted(getattr(self.window, "taken", ())),
             "lastHotkey": getattr(self.window, "last_key", None),
             "lastFocus": getattr(self.window, "last_focus", None),
-            "travel": {"planets": self._chart_planets(), "last": getattr(self.travel, "last", None), "available": MACRO},
+            "travel": {"planets": self._chart_planets(), "last": getattr(self.travel, "last", None),
+                       "available": MACRO},
             "loadout": loadout,
             "deal": self.deal if self.deal and time.time() - self.deal["at"] < DEAL_FOR else None,
-            "goalLabels": {g["id"]: (next((x["title"] for x in self.db["guides"]["guides"] if x["id"] == g.get("guide")), None)
-                                     or (f'Achievement: {achs[g["achievement"]]["name"]}' if g.get("achievement") in achs else None)
-                                     or next((f'Build: {b["name"]}' for b in player["builds"] if b["id"] == g.get("build")), None)
-                                     or g.get("item") or "Goal") for g in player.get("goals") or []},
+            # each goal's name: its guide's title, its achievement or build, else the item it asks for
+            "goalLabels": {g["id"]: (next((x["title"] for x in self.db["guides"]["guides"]
+                                           if x["id"] == g.get("guide")), None)
+                                     or (f'Achievement: {achs[g["achievement"]]["name"]}'
+                                         if g.get("achievement") in achs else None)
+                                     or next((f'Build: {b["name"]}' for b in player["builds"]
+                                              if b["id"] == g.get("build")), None)
+                                     or g.get("item") or "Goal")
+                           for g in player.get("goals") or []},
         }
 
     # ---------- builds, tier lists and fissures ----------
@@ -525,7 +554,8 @@ class App:
 
     @staticmethod
     def _fitted(loadout):
-        return sorted({n for it in (loadout or {}).get("items") or [] for n in [it["name"]] + it["mods"] + it["arcanes"]})
+        return sorted({n for it in (loadout or {}).get("items") or []
+                       for n in [it["name"]] + it["mods"] + it["arcanes"]})
 
     def build_report(self, bid):
         """Everything one build needs: what you have, where to get the rest, Endo, trade links, cheaper versions."""
@@ -568,7 +598,8 @@ class App:
                          "where": ["Nightwave Cred offerings, Invasions and events, or the in-game Market."]})
         if b.get("forma"):
             rows.append({"name": f"Forma x{b['forma']}", "key": "Forma", "kind": "Forma", "have": "Forma" in have,
-                         "where": ["Void Relic rewards (very common), Nightwave Cred offerings, or the in-game Market."]})
+                         "where": ["Void Relic rewards (very common), Nightwave Cred offerings, "
+                                   "or the in-game Market."]})
         need = [r for r in rows if not r["have"]]
         return {"build": b, "rows": rows, "ready": len(rows) - len(need), "total": len(rows),
                 "endo": sum(r.get("endo") or 0 for r in need), "next": need[0]["name"] if need else None,
@@ -628,7 +659,8 @@ class App:
                     if alt:
                         r["alt"] = alt
                 elif g.ready:  # new gear the item data doesn't list yet can still open its builds
-                    new = next((x for x in builds.unlisted(g, self.db["builds"], r["name"]) if x["name"] == r["name"]), None)
+                    new = next((x for x in builds.unlisted(g, self.db["builds"], r["name"]) if x["name"] == r["name"]),
+                               None)
                     if new:
                         r.update(builds=True, kind=new["kind"])
                 out.append(r)
@@ -693,7 +725,8 @@ class App:
         traits = []
         for t in (body.get("traits") or [])[:4]:
             try:
-                traits.append({"slug": str(t["slug"]), "value": float(t["value"]), "positive": bool(t.get("positive", True))})
+                traits.append({"slug": str(t["slug"]), "value": float(t["value"]),
+                               "positive": bool(t.get("positive", True))})
             except (KeyError, TypeError, ValueError):
                 return {"error": "Every trait needs a stat and a number."}
         try:
@@ -723,19 +756,23 @@ class App:
         prices = {r["slug"]: r["platinum"] for r in rewards if r.get("slug")}
         best = max(rewards, key=lambda r: r["platinum"] or 0) if rewards else None
         ducats = {r["slug"]: r["ducats"] for r in rewards if r.get("slug")}
-        return {"relic": name, "vaulted": rel["vaulted"], "rewards": sorted(rewards, key=lambda r: -(r["platinum"] or 0)),
+        return {"relic": name, "vaulted": rel["vaulted"],
+                "rewards": sorted(rewards, key=lambda r: -(r["platinum"] or 0)),
                 "value": self.game.relic_value(name, prices), "ducats": self.game.relic_value(name, ducats),
                 "best": best and best["item"]}
 
     def _watcher(self):
         """Check watched items every 5 minutes, and at once when an alert is added; tell the player when a price
-        crosses their line. A buy alert names the cheapest seller in game, so the copy key can hand over the whisper."""
+        crosses their line. A buy alert names the cheapest seller in game, so the copy key can hand over the whisper.
+        Each copy of the app starts at its own random moment, so players' checks don't reach warframe.market at once."""
+        due = time.time() + random.uniform(30, 300)
         while not self._stop.is_set():
             asked = self._watch_now.wait(20)
             if self._stop.is_set():
                 return
-            if not asked and int(time.time()) % 300 > 25:
+            if not asked and time.time() < due:
                 continue
+            due = time.time() + 300
             self._watch_now.clear()
             with self.lock:
                 watch = [dict(w) for w in self.player.get("watch") or []]
@@ -769,7 +806,8 @@ class App:
                 self.changed("watch")
 
     def _watch_price(self, w):
-        """(price, seller): a buy alert looks at players selling in game right now; others use the usual lowest price."""
+        """(price, seller): a buy alert looks at players selling in game right now; others use the usual lowest
+        price."""
         if not w.get("below"):
             return self.price(w["slug"], w.get("rank"), max_age=240), None
         top = market.top_orders(w["slug"], self.settings, w.get("rank"))
@@ -784,8 +822,8 @@ class App:
                          "seller": seller["name"], "at": time.time(),
                          "whisper": market.whisper(seller["name"], w["name"], w["last"], True, w.get("rank"))}
             if self.settings["notify"].get("watch", True):
-                self.toast(f'{w["name"]} is {w["last"]}p from {seller["name"]} (your alert: {w["below"]}p). Press {key} '
-                           "in game to copy their whisper, then paste it in chat.", "market", True)
+                self.toast(f'{w["name"]} is {w["last"]}p from {seller["name"]} (your alert: {w["below"]}p). '
+                           f"Press {key} in game to copy their whisper, then paste it in chat.", "market", True)
                 self.broadcast("deal", dict(self.deal, key=key))  # after the toast: the HUD keeps this one panel
         elif self.settings["notify"].get("watch", True):
             line = f'buy at {w["below"]}p or less' if w.get("below") else f'sell at {w["above"]}p or more'
@@ -820,12 +858,14 @@ class App:
                     return {"error": "Pick a Warframe or weapon first."}
 
                 def names(xs, n):
-                    return [x.strip()[:80] for x in (xs if isinstance(xs, list) else [])[:n] if isinstance(x, str) and x.strip()]
+                    return [x.strip()[:80] for x in (xs if isinstance(xs, list) else [])[:n]
+                            if isinstance(x, str) and x.strip()]
 
                 rec = {"name": str(b.get("name") or item).strip()[:60], "item": item, "mods": names(b.get("mods"), 12),
                        "arcanes": names(b.get("arcanes"), 4), "forma": max(0, min(int(b.get("forma") or 0), 20)),
                        "reactor": bool(b.get("reactor")), "from": str(b.get("from") or "").strip()[:160] or None,
-                       "url": b["url"][:500] if isinstance(b.get("url"), str) and b["url"].startswith("https://") else None,
+                       "url": (b["url"][:500] if isinstance(b.get("url"), str) and b["url"].startswith("https://")
+                               else None),
                        "source": b.get("source") if b.get("source") in BUILD_SOURCES else None}
                 parts = set([item, "Forma", "Orokin Reactor", "Orokin Catalyst"] + rec["mods"] + rec["arcanes"])
                 old = next((x for x in p["builds"] if x["id"] == b.get("id")), None)
@@ -892,8 +932,10 @@ class App:
                     goal["build"] = op["build"]
                 else:
                     return {"error": "Nothing to add."}
-                same = next((g for g in p["goals"] if g.get("guide") == goal.get("guide") and g.get("item") == goal.get("item")
-                             and g.get("achievement") == goal.get("achievement") and g.get("build") == goal.get("build")), None)
+                same = next((g for g in p["goals"]
+                             if g.get("guide") == goal.get("guide") and g.get("item") == goal.get("item")
+                             and g.get("achievement") == goal.get("achievement")
+                             and g.get("build") == goal.get("build")), None)
                 if not same:
                     p["goals"].append(goal)
                 p["next_id"] = f"goal:{(same or goal)['id']}"  # a goal you just chose becomes your next step
@@ -930,8 +972,8 @@ class App:
                 if p.get("next_id") == op.get("id"):
                     p["next_id"] = None
                 hours = op.get("hours")
-                p["dismissed"][str(op.get("id"))[:200]] = ("forever" if hours is None else
-                                                           iso(now + dt.timedelta(hours=max(0.0, min(8760.0, float(hours))))))
+                p["dismissed"][str(op.get("id"))[:200]] = (
+                    "forever" if hours is None else iso(now + dt.timedelta(hours=max(0.0, min(8760.0, float(hours))))))
             elif kind == "undismiss_all":
                 p["dismissed"] = {}
             elif kind == "watch_add":

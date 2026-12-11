@@ -27,7 +27,9 @@ PART_WORDS = {"Blueprint", "Chassis", "Neuroptics", "Systems", "Barrel", "Receiv
               "Buckle", "Chain", "Motor", "Casing", "Engine", "Capsule", "Weapon Pod", "Heatsink", "Core",
               "Left Gauntlet", "Right Gauntlet"}
 # The node may hold brackets ("The Index: Endurance (High Risk)") and Tau's places can lack the type ("Fornax/Survival")
-PLACE_RE = re.compile(r"^(?P<planet>[^/]+)/(?P<node>.+?)(?: \((?:<b>)?(?P<type>[^<)]+)(?:</b>)?\))?(?:, Rotation (?P<rot>[A-Z]))?$")
+PLACE_RE = re.compile(r"^(?P<planet>[^/]+)/(?P<node>.+?)"  # Planet/Node
+                      r"(?: \((?:<b>)?(?P<type>[^<)]+)(?:</b>)?\))?"  # (Type), sometimes in <b> tags
+                      r"(?:, Rotation (?P<rot>[A-Z]))?$")  # , Rotation A
 RELIC_RE = re.compile(r"^(Lith|Meso|Neo|Axi|Requiem|Vanguard) \w+ Relic(?: \((\w+)\))?$")
 REFINE = {None: "Intact", "Exceptional": "Exceptional", "Flawless": "Flawless", "Radiant": "Radiant"}
 # An Intact relic's reward chance gives its tier; the drop tables' own rarity labels don't (25.33% rows say "Uncommon")
@@ -35,7 +37,8 @@ RELIC_TIER = {25.33: "Common", 11.0: "Uncommon", 2.0: "Rare"}
 RELIC_CODE = re.compile(r"(?:Lith|Meso|Neo|Axi) [A-Z]\d+")  # the drop tables also hold junk like "Requiem undefined"
 
 # Hotfix 45.0.2 renamed the Caustic mods; warframe.market still lists the old names (checked 2026-12-11).
-RENAMED = {"Caustic Induction": "Caustic Trigger", "Caustic Ruinate": "Caustic Ravage", "Caustic Fortuity": "Caustic Scope",
+RENAMED = {"Caustic Induction": "Caustic Trigger", "Caustic Ruinate": "Caustic Ravage",
+           "Caustic Fortuity": "Caustic Scope",
            "Caustic Span": "Caustic Reach", "Caustic Bloodlust": "Caustic Furor", "Caustic Severity": "Caustic Edge",
            "Caustic Barillet": "Caustic Ammo Chain"}
 # Vendor sources the drop tables don't list (checked on the wiki, 2026-12-09; Tau gear 2026-12-11).
@@ -53,10 +56,24 @@ VENDORS = [
     ("Melee Scourge", "Fornax bounties and the Fornax Alliance vendor."),
     ("Secondary Dauntless", "Fornax bounties and the Fornax Alliance vendor."),
     ("Shotgun Chipflip", "Fornax bounties and the Fornax Alliance vendor."),
+    ("Mk1-", "The in-game Market sells it ready-built for 15,000 Credits."),
+]
+# How to get gear known by its name's start where no shop sells it (wiki, checked 2026-12-12)
+GET_BY_NAME = [
+    ("Kuva ", "A Kuva Lich carries it: each Lich has one Kuva weapon, yours when you vanquish or convert the Lich."),
+    ("Tenet ", "A Sister of Parvos carries it: each Sister has one Tenet weapon, yours when you vanquish or convert "
+               "her. Ergo Glast in any Relay also sells Tenet melee weapons and spearguns for 40 Corrupted Holokeys."),
 ]
 # A line of context where the drop tables' source names don't explain themselves (checked on the wiki 2026-12-11).
 TIPS = {name.lower(): "The Hokra Brothers drop it: in Tau's Steel Path they hunt you instead of the Acolytes."
         for name in ("Arcane Barricade", "Arcane Investment", "Arcane Thermodynamic", "Magus Phase", "Secondary Targe")}
+# How to get gear that never drops from a mission: Clan Dojo research, the in-game Market, Nightwave, vendors
+# (db/acquire.json, made by tools/acquire.py from the wiki)
+try:
+    ACQUIRE = {k.lower(): v for k, v in json.loads(
+        (Path(__file__).resolve().parent.parent / "db" / "acquire.json").read_text("utf-8"))["items"].items()}
+except (OSError, ValueError, KeyError):
+    ACQUIRE = {}
 
 
 def _clean(s):
@@ -79,7 +96,8 @@ def parse_place(place):
                 "label": place}
     if "Bounty" in place or place.startswith(("Earth/Cetus", "Venus/Orb Vallis", "Deimos/Cambion")):
         return {"kind": "bounty", "label": place.replace("<b>", "").replace("</b>", "")}
-    m = re.fullmatch(r"(.+?) \(Level \d+ - \d+\)", place)  # an enemy: "Hokra-Zef (Level 0 - 100)", "Taro Crewship (Level ...)"
+    # an enemy: "Hokra-Zef (Level 0 - 100)", "Taro Crewship (Level ...)"
+    m = re.fullmatch(r"(.+?) \(Level \d+ - \d+\)", place)
     if m:
         return {"kind": "enemy", "label": m[1]}
     return {"kind": "other", "label": place.replace("<b>", "").replace("</b>", "")}
@@ -149,12 +167,14 @@ class GameData:
             if not name:
                 continue
             en = x["i18n"]["en"]
-            market[x["slug"]] = {"slug": x["slug"], "name": name, "ducats": x.get("ducats"), "maxRank": x.get("maxRank"),
+            market[x["slug"]] = {"slug": x["slug"], "name": name, "ducats": x.get("ducats"),
+                                 "maxRank": x.get("maxRank"),
                                  "vaulted": x.get("vaulted"), "tags": x.get("tags", []),
                                  "thumb": WFM_IMG + en["thumb"] if en.get("thumb") else None,
                                  "set": x.get("setRoot", False)}
             market_by_name[name.lower()] = x["slug"]
-        for new, old in RENAMED.items():  # the game's new name finds the market's old listing until the market renames it
+        # the game's new name finds the market's old listing until the market renames it
+        for new, old in RENAMED.items():
             slug = market_by_name.get(old.lower())
             if slug and new.lower() not in market_by_name:
                 market_by_name[new.lower()] = slug
@@ -213,7 +233,8 @@ class GameData:
             relics[base] = {"name": base, "vaulted": bool(x.get("vaulted")), "rewards": rewards}
             for r in rewards:
                 part_relics.setdefault(r["item"].lower(), []).append(base)
-            items.setdefault(base.lower(), {"name": base, "kind": "Relic", "tradable": True, "vaulted": bool(x.get("vaulted")),
+            items.setdefault(base.lower(), {"name": base, "kind": "Relic", "tradable": True,
+                                            "vaulted": bool(x.get("vaulted")),
                                             "slug": market_by_name.get((base + " Relic").lower())})
 
         new_relics, dropping = {}, set()  # relics the item data doesn't list yet (it lags DE's updates by days)
@@ -224,7 +245,8 @@ class GameData:
                 dropping.add(item[:-6])
             if src["kind"] == "relic" and src["refine"] != "Intact":
                 continue  # one line per relic is enough; refinement odds are shown with the relic
-            if src["kind"] == "relic" and src["relic"] not in relics and RELIC_CODE.fullmatch(src["relic"]):  # tiered by Intact chance
+            # tiered by Intact chance
+            if src["kind"] == "relic" and src["relic"] not in relics and RELIC_CODE.fullmatch(src["relic"]):
                 tier = RELIC_TIER.get(round(float(x.get("chance") or 0), 2), x.get("rarity"))
                 new_relics.setdefault(src["relic"], []).append({"item": item, "rarity": tier, "chance": x.get("chance"),
                                                                "slug": market_by_name.get(item.lower())})
@@ -234,7 +256,8 @@ class GameData:
             relics[base] = {"name": base, "vaulted": base not in dropping, "rewards": rewards}
             for r in rewards:
                 part_relics.setdefault(r["item"].lower(), []).append(base)
-            items.setdefault(base.lower(), {"name": base, "kind": "Relic", "tradable": True, "vaulted": base not in dropping,
+            items.setdefault(base.lower(), {"name": base, "kind": "Relic", "tradable": True,
+                                            "vaulted": base not in dropping,
                                             "slug": market_by_name.get((base + " Relic").lower())})
 
         sol_by_id = sol if isinstance(sol, dict) else {}
@@ -249,7 +272,8 @@ class GameData:
             if sid not in nodes_by_id and info.get("value"):
                 m = re.match(r"^(.*) \((.*)\)$", info["value"])
                 name, planet = (m.group(1), m.group(2)) if m else (info["value"], "")
-                rec = {"id": sid, "name": name, "planet": planet, "type": info.get("type"), "faction": info.get("enemy"),
+                rec = {"id": sid, "name": name, "planet": planet, "type": info.get("type"),
+                       "faction": info.get("enemy"),
                        "levels": [None, None], "mr": 0}
                 nodes_by_id[sid] = rec
                 nodes.setdefault(f"{name}|{planet}".lower(), rec)
@@ -279,7 +303,8 @@ class GameData:
             for s in srcs:
                 if s["kind"] == "mission":
                     node_drops.setdefault(f'{s["node"]}|{s["planet"]}'.lower(), []).append(
-                        {"item": items.get(low, {}).get("name") or _title(low), "rotation": s.get("rotation"), "chance": s.get("chance")})
+                        {"item": items.get(low, {}).get("name") or _title(low), "rotation": s.get("rotation"),
+                         "chance": s.get("chance")})
         return {"items": items, "drops": drops, "relics": relics, "part_relics": part_relics, "nodes": nodes,
                 "nodes_by_id": nodes_by_id, "market": market, "market_by_name": market_by_name,
                 "search_list": sorted(search.values()), "node_drops": node_drops, "by_unique": by_unique}
@@ -310,7 +335,8 @@ class GameData:
                 words.append((len(low), name, kind))
             elif q in low:
                 contains.append((len(low), name, kind))
-        out = [dict(name=n, kind=k) for _, n, k in sorted(starts)[:limit] + sorted(words)[:limit] + sorted(contains)[:limit]]
+        out = [dict(name=n, kind=k)
+               for _, n, k in sorted(starts)[:limit] + sorted(words)[:limit] + sorted(contains)[:limit]]
         return out[:limit]
 
     def info(self, name):
@@ -326,10 +352,12 @@ class GameData:
             if rec["kind"] == "Item":  # gear the item data doesn't know yet: the market's tags say what it is
                 tags = m.get("tags", [])  # a rifle mod is tagged "primary" too: mod and arcane come first
                 rec["kind"] = ("Mod" if "mod" in tags else "Arcane" if "arcane_enhancement" in tags else
-                               next((k for k in ("Warframe", "Primary", "Secondary", "Melee") if k.lower() in tags), "Item"))
+                               next((k for k in ("Warframe", "Primary", "Secondary", "Melee") if k.lower() in tags),
+                                    "Item"))
         if not rec.get("parts") and low not in self.items:
             # after an update the drop tables name new gear (Kullervo Prime, Vondar) days before the item data does
-            parts = sorted({p for p in [*self.drops, *self.part_relics] if p.startswith(low + " ") and _is_part(p[len(low) + 1:])})
+            parts = sorted({p for p in [*self.drops, *self.part_relics]
+                            if p.startswith(low + " ") and _is_part(p[len(low) + 1:])})
             if parts:
                 rec["parts"] = [_title(p, rec["name"]) for p in parts]
         if rec.get("parts"):
@@ -356,7 +384,8 @@ class GameData:
                 s["vaulted"] = rel["vaulted"] if rel else None
                 if not s["vaulted"]:
                     # copies: the cached drop records are shared by every request
-                    s["farm"] = [dict(f) for f in self.drops.get((s["relic"] + " relic").lower(), []) if f["kind"] == "mission"]
+                    s["farm"] = [dict(f) for f in self.drops.get((s["relic"] + " relic").lower(), [])
+                                 if f["kind"] == "mission"]
                     s["farm"] = sorted(s["farm"], key=lambda f: (not _charted(f["node"], f["planet"]),
                                                                  -(f.get("chance") or 0)))[:3]
                     for f in s["farm"]:
@@ -368,13 +397,23 @@ class GameData:
         for prefix, text in VENDORS:
             if low.startswith(prefix.lower()):
                 out.insert(0, {"kind": "vendor", "label": text, "chance": 100})
+        for prefix, text in GET_BY_NAME:
+            if low.startswith(prefix.lower()):
+                out.insert(0, {"kind": "get", "label": text, "chance": None})
+        if low in ACQUIRE:
+            out.insert(0, {"kind": "get", "label": ACQUIRE[low], "chance": None})
         if low in TIPS:
             out.insert(0, {"kind": "tip", "label": TIPS[low], "chance": None})
         cur = self.curated.get(low)
         if cur:
             note = " (wiki players' pick)" if not cur.get("verified") else ""
-            out = [{"kind": "farm", "label": spot + note, "chance": None} for spot in cur["spots"]] +                   ([{"kind": "planet", "label": "Drops on: " + ", ".join(cur["planets"]), "chance": None}] if cur["planets"] else []) +                   ([{"kind": "tip", "label": cur["note"], "chance": None}] if cur.get("note") else []) + out
-        kind_rank = {"farm": -3, "planet": -2, "tip": -1, "vendor": 0, "mission": 1, "bounty": 2, "relic": 3, "enemy": 4, "other": 5}
+            out = ([{"kind": "farm", "label": spot + note, "chance": None} for spot in cur["spots"]]
+                   + ([{"kind": "planet", "label": "Drops on: " + ", ".join(cur["planets"]), "chance": None}]
+                      if cur["planets"] else [])
+                   + ([{"kind": "tip", "label": cur["note"], "chance": None}] if cur.get("note") else [])
+                   + out)
+        kind_rank = {"farm": -3, "planet": -2, "tip": -1, "vendor": 0, "get": 0, "mission": 1, "bounty": 2, "relic": 3,
+                     "enemy": 4, "other": 5}
         # a place on today's star chart before one that isn't (PvP Conclave, removed nodes), whatever their chances
         out.sort(key=lambda s: (s.get("vaulted") is True, s.get("charted") is False, kind_rank.get(s["kind"], 9),
                                 -(s.get("chance") or 0)))
@@ -385,7 +424,8 @@ class GameData:
         rel = self.relics.get(relic)
         if not rel:
             return None
-        odds = {"Intact": (25.33, 11, 2), "Exceptional": (23.33, 13, 4), "Flawless": (20, 17, 6), "Radiant": (16.67, 20, 10)}
+        odds = {"Intact": (25.33, 11, 2), "Exceptional": (23.33, 13, 4), "Flawless": (20, 17, 6),
+                "Radiant": (16.67, 20, 10)}
         res = {}
         for ref, (c, u, r) in odds.items():
             ev = 0.0
@@ -439,15 +479,20 @@ class GameData:
         m = re.match(r"^(.*?) \((.*)\)$", node_label or "")
         if not m:
             return []
-        rows = [r for r in self.node_drops.get(f"{m.group(1)}|{m.group(2)}".lower(), []) if r["item"].endswith(" Relic")]
+        rows = [r for r in self.node_drops.get(f"{m.group(1)}|{m.group(2)}".lower(), [])
+                if r["item"].endswith(" Relic")]
         rows.sort(key=lambda r: -(r.get("chance") or 0))
-        return [{"relic": r["item"][:-6], "rotation": r.get("rotation"), "chance": r.get("chance")} for r in rows[:limit]]
+        return [{"relic": r["item"][:-6], "rotation": r.get("rotation"), "chance": r.get("chance")}
+                for r in rows[:limit]]
 
     def cheaper(self, name):
         """A cheaper or easier version of a mod, weapon or Warframe that does the same job, if the game has one."""
         n = _clean(name)
-        tries = [SWAPS.get(n)] + [n[len(p):] for p in ("Primed ", "Umbral ", "Archon ", "Amalgam ", "Kuva ", "Tenet ", "Prisma ")
-                                  if n.startswith(p)] + [n[:-len(s)] for s in (" Prime", " Wraith", " Vandal") if n.endswith(s)]
+        # its listed swap, then the name without a prefix (Primed Flow: Flow) or a suffix (Soma Prime: Soma)
+        tries = ([SWAPS.get(n)]
+                 + [n[len(p):] for p in ("Primed ", "Umbral ", "Archon ", "Amalgam ", "Kuva ", "Tenet ", "Prisma ")
+                    if n.startswith(p)]
+                 + [n[:-len(s)] for s in (" Prime", " Wraith", " Vandal") if n.endswith(s)])
         for t in tries:
             if t and t.lower() != n.lower() and t.lower() in self.items:
                 return self.items[t.lower()]["name"]
@@ -457,10 +502,12 @@ class GameData:
 LOADOUT_KINDS = ["Warframe", "Primary", "Secondary", "Melee", "Arch-Gun", "Arch-Melee", "Archwing", "Pet", "Sentinel",
                  "SentinelWeapons"]
 # Galvanized mods and a few others whose cheaper base mod has a different name (checked on the wiki, 2026-12-09).
-SWAPS = {"Galvanized Chamber": "Split Chamber", "Galvanized Aptitude": "Rifle Aptitude", "Galvanized Scope": "Argon Scope",
-         "Galvanized Hell": "Hell's Chamber", "Galvanized Savvy": "Shotgun Savvy", "Galvanized Diffusion": "Barrel Diffusion",
-         "Galvanized Shot": "Sure Shot", "Galvanized Crosshairs": "Hydraulic Crosshairs", "Galvanized Steel": "True Steel",
-         "Umbral Fiber": "Steel Fiber", "Amalgam Ripkas True Steel": "True Steel"}
+SWAPS = {"Galvanized Chamber": "Split Chamber", "Galvanized Aptitude": "Rifle Aptitude",
+         "Galvanized Scope": "Argon Scope", "Galvanized Hell": "Hell's Chamber",
+         "Galvanized Savvy": "Shotgun Savvy", "Galvanized Diffusion": "Barrel Diffusion",
+         "Galvanized Shot": "Sure Shot", "Galvanized Crosshairs": "Hydraulic Crosshairs",
+         "Galvanized Steel": "True Steel", "Umbral Fiber": "Steel Fiber",
+         "Amalgam Ripkas True Steel": "True Steel"}
 ENDO_BASE = {"Common": 10, "Uncommon": 20, "Rare": 30, "Legendary": 40}
 
 
@@ -548,9 +595,11 @@ def _charted(node, planet):
 
 
 def _dedupe(sources):
+    """One line per place. The drop tables list some places twice, as an enemy and as another source ('Derelict
+    Vault', 4.17% both times): those read the same, so they count once."""
     seen, out = set(), []
     for s in sources:
-        key = (s["kind"], s.get("label"), s.get("rotation"))
+        key = ("drop" if s["kind"] in ("enemy", "other") else s["kind"], s.get("label"), s.get("rotation"))
         if key not in seen:
             seen.add(key)
             out.append(s)
