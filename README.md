@@ -1,7 +1,5 @@
 # The Tenno Collective
 
-*Formerly Warframe Coach: same app, new name.*
-
 **A free companion app for Warframe on Windows that always knows what you should do next.**
 
 [![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.4_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
