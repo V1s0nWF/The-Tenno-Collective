@@ -30,6 +30,9 @@ PART_WORDS = {"Blueprint", "Chassis", "Neuroptics", "Systems", "Barrel", "Receiv
 PLACE_RE = re.compile(r"^(?P<planet>[^/]+)/(?P<node>.+?)(?: \((?:<b>)?(?P<type>[^<)]+)(?:</b>)?\))?(?:, Rotation (?P<rot>[A-Z]))?$")
 RELIC_RE = re.compile(r"^(Lith|Meso|Neo|Axi|Requiem|Vanguard) \w+ Relic(?: \((\w+)\))?$")
 REFINE = {None: "Intact", "Exceptional": "Exceptional", "Flawless": "Flawless", "Radiant": "Radiant"}
+# An Intact relic's reward chance gives its tier; the drop tables' own rarity labels don't (25.33% rows say "Uncommon")
+RELIC_TIER = {25.33: "Common", 11.0: "Uncommon", 2.0: "Rare"}
+RELIC_CODE = re.compile(r"(?:Lith|Meso|Neo|Axi) [A-Z]\d+")  # the drop tables also hold junk like "Requiem undefined"
 
 # Hotfix 45.0.2 renamed the Caustic mods; warframe.market still lists the old names (checked 2026-12-11).
 RENAMED = {"Caustic Induction": "Caustic Trigger", "Caustic Ruinate": "Caustic Ravage", "Caustic Fortuity": "Caustic Scope",
@@ -213,13 +216,26 @@ class GameData:
             items.setdefault(base.lower(), {"name": base, "kind": "Relic", "tradable": True, "vaulted": bool(x.get("vaulted")),
                                             "slug": market_by_name.get((base + " Relic").lower())})
 
+        new_relics, dropping = {}, set()  # relics the item data doesn't list yet (it lags DE's updates by days)
         for x in slim:
             item = _clean(x.get("item"))
             src = parse_place(x.get("place", ""))
+            if item.endswith(" Relic"):
+                dropping.add(item[:-6])
             if src["kind"] == "relic" and src["refine"] != "Intact":
                 continue  # one line per relic is enough; refinement odds are shown with the relic
+            if src["kind"] == "relic" and src["relic"] not in relics and RELIC_CODE.fullmatch(src["relic"]):  # tiered by Intact chance
+                tier = RELIC_TIER.get(round(float(x.get("chance") or 0), 2), x.get("rarity"))
+                new_relics.setdefault(src["relic"], []).append({"item": item, "rarity": tier, "chance": x.get("chance"),
+                                                               "slug": market_by_name.get(item.lower())})
             src.update(chance=_pct(x.get("chance")), rarity=x.get("rarity"))
             drops.setdefault(item.lower(), []).append(src)
+        for base, rewards in new_relics.items():
+            relics[base] = {"name": base, "vaulted": base not in dropping, "rewards": rewards}
+            for r in rewards:
+                part_relics.setdefault(r["item"].lower(), []).append(base)
+            items.setdefault(base.lower(), {"name": base, "kind": "Relic", "tradable": True, "vaulted": base not in dropping,
+                                            "slug": market_by_name.get((base + " Relic").lower())})
 
         sol_by_id = sol if isinstance(sol, dict) else {}
         for x in raw["Node"]:
@@ -430,7 +446,7 @@ class GameData:
     def cheaper(self, name):
         """A cheaper or easier version of a mod, weapon or Warframe that does the same job, if the game has one."""
         n = _clean(name)
-        tries = [SWAPS.get(n)] + [n[len(p):] for p in ("Primed ", "Umbral ", "Archon ", "Amalgam ", "Kuva ", "Tenet ")
+        tries = [SWAPS.get(n)] + [n[len(p):] for p in ("Primed ", "Umbral ", "Archon ", "Amalgam ", "Kuva ", "Tenet ", "Prisma ")
                                   if n.startswith(p)] + [n[:-len(s)] for s in (" Prime", " Wraith", " Vandal") if n.endswith(s)]
         for t in tries:
             if t and t.lower() != n.lower() and t.lower() in self.items:
@@ -522,9 +538,9 @@ def _charted(node, planet):
     key = (node, planet)
     if key not in _charted_memo:
         try:
-            from . import travel  # the macro's map and name matching (Windows only, like the coach)
-            chart = _charted_memo.setdefault("chart", travel.load_chart())
-            pkey, rec = travel.find(chart, planet or "", node)
+            from . import starchart  # the star chart map and its name matching
+            chart = _charted_memo.setdefault("chart", starchart.load_chart())
+            pkey, rec = starchart.find(chart, planet or "", node)
             _charted_memo[key] = pkey is None or rec is not None
         except Exception:
             _charted_memo[key] = True

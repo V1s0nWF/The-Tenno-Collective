@@ -200,7 +200,7 @@ class Hud:
                 self.hidden = False
             elif kind == "toast":
                 t = json.loads(data)
-                self.panels["alert"] = (time.time() + (25 if t.get("sticky") else 12), "Coach", [(t.get("text", ""), "", "")])
+                self.panels["alert"] = (time.time() + (25 if t.get("sticky") else 12), "Coach", [(t.get("hud") or t.get("text", ""), "", "")])
             elif kind == "deal":  # a price alert hit: it stays up 2 minutes, or until the whisper is copied
                 d = json.loads(data)
                 if d.get("copied"):
@@ -280,7 +280,7 @@ class Hud:
                   ("Weekly", next((t["resets"] for t in st["tasks"] if t["period"] == "weekly"), None)),
                   ("Sortie", (w.get("sortie") or {}).get("expiry"))]
         if (w.get("baro") or {}).get("active"):
-            timers.append(("Baro", w["baro"]["expiry"]))
+            timers.append(("Baro leaves", w["baro"]["expiry"]))  # he is here: the time is until he goes
         now = time.time()
         panels = [(k, p[1], tuple(p[2])) for k, p in sorted(self.panels.items()) if p[0] > now]
         hk = st["settings"].get("hotkeys") or {}

@@ -1,18 +1,44 @@
 """Small HTTP helpers: JSON downloads with a disk cache and per-host rate limits."""
 import json
+import math
 import threading
 import time
 import urllib.error
 import urllib.request
 from urllib.parse import urlparse
 
-from . import store
+from . import VERSION, store
 
-UA = "WarframeCoach/1.0 (desktop helper)"
+UA = f"TheTennoCollective/{VERSION} (desktop helper)"  # who is asking, for the sites' admins
 # warframe.market asks for at most 3 requests a second.
 _MIN_GAP = {"api.warframe.market": 0.36}
 _last = {}
 _gap_lock = threading.Lock()
+_backoff = {}  # host -> (until, strikes): the site said "too many requests" (HTTP 429)
+
+
+class Busy(urllib.error.URLError):
+    """A site asked us to slow down: its requests wait as long as it said, without asking it again meanwhile."""
+
+    def __str__(self):
+        return str(self.reason)
+
+
+def _busy(host, seconds):
+    site = host.removeprefix("api.") if host else "The site"
+    return Busy(f"{site} asked the coach to slow down: try again in {math.ceil(seconds)} s")
+
+
+def _slow_down(host, retry_after):
+    """Wait as long as the site says (Retry-After), else 5, 10, 20... seconds; never more than 10 minutes."""
+    strikes = (_backoff.get(host) or (0, 0))[1] + 1
+    try:
+        wait = float(retry_after)
+    except (TypeError, ValueError):
+        wait = 5 * 2 ** (strikes - 1)
+    wait = min(max(wait, 1), 600)
+    _backoff[host] = (time.monotonic() + wait, strikes)
+    return wait
 
 
 def _wait_turn(host):
@@ -28,14 +54,22 @@ def _wait_turn(host):
 
 
 def get_bytes(url, headers=None, timeout=25):
-    _wait_turn(urlparse(url).hostname)
+    host = urlparse(url).hostname
+    left = (_backoff.get(host) or (0, 0))[0] - time.monotonic()
+    if left > 0:  # still asked to wait: don't ask again yet
+        raise _busy(host, left)
+    _wait_turn(host)
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "identity", **(headers or {})})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.read()
+            data = r.read()
     except urllib.error.HTTPError as e:
         e.close()  # the error still carries its status code
+        if e.code == 429:
+            raise _busy(host, _slow_down(host, e.headers.get("Retry-After"))) from e
         raise
+    _backoff.pop(host, None)  # it answered: earlier strikes are forgotten
+    return data
 
 
 def get_json(url, headers=None, timeout=25):

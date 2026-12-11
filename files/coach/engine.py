@@ -10,7 +10,7 @@ DB = Path(__file__).resolve().parent.parent / "db"
 
 def load_db():
     return {name: json.loads((DB / f"{name}.json").read_text("utf-8"))
-            for name in ("quests", "activities", "guides", "essentials", "tierlists", "builds", "incarnons", "rivens")}
+            for name in ("quests", "activities", "guides", "essentials", "tierlists", "builds", "incarnons", "rivens", "baro")}
 
 
 FOCUS_LABELS = {"balanced": "Balanced", "progress": "Story and unlocks", "power": "Get stronger", "mastery": "Mastery Rank",

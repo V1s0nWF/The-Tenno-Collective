@@ -4,9 +4,9 @@
 
 **A free companion app for Warframe on Windows that always knows what you should do next.**
 
-[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.3_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.4_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
 
-**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.3, 16 MB). This link always gives you the newest version.
+**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.4, 16 MB). This link always gives you the newest version.
 
 The Tenno Collective sits in your tray and keeps one question answered: *what's the best thing to do right now?* It works
 out your next step from the live world state, your daily and weekly resets, your goals and what your game log says
@@ -92,20 +92,10 @@ current Prime Resurgence. Type a code like **A21** for a straight answer with th
 - **Find:** where any item drops, the best node to farm it, which relics have it and which vendor sells it.
 - **Achievements:** all 193 on Steam, easiest first, with how to get each one.
 - **World:** Sortie, Archon Hunt, Baro Ki'Teer, Nightwave and the open-world cycles, live.
+- **Baro Ki'Teer:** an alert when he arrives, then his whole stock with how rare each item is, its warframe.market
+  price, and the mods your builds still need highlighted.
 - 8 themes, rebindable hotkeys, a borderless window that lives in the tray, **Ctrl+K** to search everything and a
   one-minute tour.
-
-### Travel macro (optional, off by default)
-Turn it on in Settings and F7 takes you there. It opens Navigation, zooms the star chart all the way out and puts
-your pointer on the right planet in about 3 seconds. You click the planet, and it moves your pointer onto the mission
-node. *Also start the mission* clicks the node for you too. Every planet and node is mapped (352 places, checked in
-the game), plus Railjack's Proxima regions, Duviri, Höllvania's NavNow and the Dark Refractory; it can switch the Steel
-Path on or off and finds the Kuva Fortress wherever it has drifted. Railjack, Duviri and Höllvania spots are only
-pointed at, never clicked.
-
-> **Warning:** the travel macro presses keys and moves and clicks your mouse in the game. Digital Extremes' rules
-> forbid automation that interacts with the game. Leave it off unless you accept that risk. Everything else in the
-> coach only reads.
 
 ## Safe by design
 
@@ -114,8 +104,8 @@ pointed at, never clicked.
 - **It never** reads the game's memory or network traffic, changes game files, looks at your screen, asks for a
   password, or sends anything about you anywhere. Your data stays in `C:\Users\<you>\.warframe_coach`, and the
   coach's page runs only on your own PC (127.0.0.1).
-- **It never presses keys or clicks for you**, except the travel macro, which you have to switch on yourself. The
-  clipboard is only written when you press a button or the copy key.
+- **It never presses keys or clicks for you.** F7 only shows the way on the HUD. The clipboard is only written when
+  you press a button or the copy key.
 - **Signed updates:** every update in this repository is signed. The app checks the signature and every file's
   fingerprint before using anything, and asks you before installing. If an update ever fails to start, the app goes
   back to the version it came with.
@@ -127,7 +117,7 @@ two scanners is a common false positive for packaged Python apps), or compare it
 Get-FileHash "$env:USERPROFILE\Downloads\WarframeCoach-windows.zip"
 ```
 
-For version 1.2.3 it should show `2F6829DF74C0EE9DCFFEEC752F0F32C5D38495CFEDCF57192BA76ED58D801D43`.
+For version 1.2.4 it should show `FE7F396D47F13ACD6F341FBEFC96BDCA066715B88A179E44B36C06AE108D7CE2`.
 
 ## What's in this repository
 

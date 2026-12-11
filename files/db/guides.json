@@ -327,7 +327,7 @@
   },
   {
    "id": "rivens", "title": "Riven mods", "category": "Endgame", "focus": ["power", "plat"], "minutes": 30,
-   "summary": "Rivens add random stats to one weapon. After the riven rework all weapons share one roll range.",
+   "summary": "Rivens add random stats to one weapon. Since Hotfix 44.1.3, every weapon's Rivens share one roll range.",
    "requires": {"quests": ["war_within"]},
    "steps": [
     {"text": "Sorties and Archon Hunts drop Rivens (~28% of Sortie rewards).", "activity": "sortie"},
@@ -335,7 +335,7 @@
     {"text": "Teshin sells Kitgun, Zaw, Rifle and Shotgun Rivens for 75 Steel Essence when they rotate in.", "activity": "teshin"},
     {"text": "Unveil the Riven by finishing its challenge, then reroll with Kuva (cost rises each roll) or sell it."}
    ],
-   "tips": ["Melee and pistol rivens are the most common sortie Rivens.", "Use the Market tab to check what a weapon's Riven sells for before rolling."],
+   "tips": ["Melee and pistol Rivens are the most common Sortie Rivens.", "Use Market > Rivens to grade your Riven and see what ones like it sell for before rolling."],
    "sources": [
     {"title": "Riven Mods", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Riven_Mods"}
    ]

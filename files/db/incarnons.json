@@ -178,7 +178,7 @@
      "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
     },
     {
-     "text": "Kill 30 Enemies with this weapons Incarnon Form.",
+     "text": "Kill 30 Enemies with this weapon's Incarnon Form.",
      "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
     },
     {
@@ -949,11 +949,11 @@
      "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
     },
     {
-     "text": "Kill 100 Enemies with this weapons Incarnon Form.",
+     "text": "Kill 100 Enemies with this weapon's Incarnon Form.",
      "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
     },
     {
-     "text": "Activate this weapons Incarnon Form 15 times in-mission.",
+     "text": "Activate this weapon's Incarnon Form 15 times in-mission.",
      "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: switch back after each transformation and refill the gauge before the next one."
     }
    ]

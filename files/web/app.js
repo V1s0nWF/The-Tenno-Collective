@@ -532,7 +532,7 @@ function rivenResult(d) {
     const whisper = r => `/w ${r.seller} Hi! I want to buy your ${d.weapon.name} ${r.name ? r.name.replace(/^./, c => c.toUpperCase()) : ''} riven for ${r.price} platinum. (warframe.market)`;
     market = `<h3 style="margin-top:4px">${icon('coin')} On warframe.market</h3>
       <div class="src"><span class="tag accent">your stats</span><div><div>${prices(m.same)}${m.same.online ? `, ${m.same.online} seller${m.same.online > 1 ? 's' : ''} online` : ''}.</div>
-        ${m.rank_among != null ? `<div class="tiny dim">Your roll is better than ${Math.round(m.rank_among * 100)}% of ${m.graded < m.same.listings ? `the ${m.graded} whose numbers fit this riven (the other ${m.same.listings - m.graded} have typos, or numbers from before Hotfix 44.1.3 evened out riven stats)` : 'them'}.${m.better.listings ? ` ${m.better.listings} better roll${m.better.listings > 1 ? 's' : ''} ask from ${m.better.low}p (middle ${m.better.median}p).` : ' None listed rolls these stats better.'}</div>` : ''}</div></div>
+        ${m.rank_among != null ? `<div class="tiny dim">Your roll is better than ${Math.round(m.rank_among * 100)}% of ${m.graded < m.same.listings ? `the ${m.graded} whose numbers fit this riven (the other ${m.same.listings - m.graded} have typos, or numbers from before Hotfix 44.1.3 evened out riven stats)` : 'them'}.${m.better.listings ? ` ${m.better.listings} better roll${m.better.listings > 1 ? 's' : ''} ask from ${m.better.low}p (middle ${m.better.median}p).` : ' No listed riven rolls these stats better.'}</div>` : ''}</div></div>
       ${b.pos?.length ? `<div class="src"><span class="tag warn">sells best</span><div><div>${b.yours ? '<b>You have it:</b> ' : ''}${nameList(b.pos)}${b.curse ? `, usually with a ${esc(rivName(b.curse))} curse` : ''}.</div>
         <div class="tiny dim">How often each stat is on the ${b.sample} priciest fixed-price ${wn} rivens: ${b.share.map(s => `${esc(rivName(s.slug))} ${Math.round(s.share * 100)}%`).join(' · ')}.</div>
         ${b.yours ? '' : `<div class="tiny dim">That roll: ${prices(b)}.</div>`}</div></div>` : ''}
@@ -610,12 +610,13 @@ VIEW_RENDER.market = () => {
     <div class="bigsearch"><input id="relicq" type="search" placeholder="e.g. Axi A17" value="${esc(S.relicq || '')}" data-input="relicq" style="padding-left:14px"><div id="relicsug"></div></div>
     ${rd ? (rd.error ? `<p class="bad small">${esc(rd.error)}</p>` : `<div class="row between" style="margin-top:12px"><b>${esc(rd.relic)}</b>${rd.vaulted ? '<span class="tag warn">Vaulted</span>' : '<span class="tag good">Farmable</span>'}</div>
       ${rd.rewards.map(r => `<div class="src"><span class="tag ${r.rarity === 'Rare' ? 'warn' : r.rarity === 'Uncommon' ? 'info' : ''}">${esc(r.rarity)}</span><span>${esc(r.item)}</span><span class="pct">${r.platinum != null ? `<span class="plat">${r.platinum}</span>` : '–'} <span class="tiny dim">${r.ducats ? r.ducats + 'd' : ''}</span></span></div>`).join('')}
-      ${rd.value ? `<div class="tiny dim" style="margin-top:8px">Average value: ${Object.entries(rd.value).map(([k, v]) => `${k} ${v}p`).join(' · ')}</div>` : ''}
+      ${rd.value ? `<div class="tiny dim" style="margin-top:8px">Average value: ${Object.entries(rd.value).map(([k, v]) => `${k} ${v}p`).join(' · ')}${rd.ducats?.Intact ? ` · ${Math.round(rd.ducats.Intact)} to ${Math.round(rd.ducats.Radiant)} ducats` : ''}</div>
+        <div class="tiny" style="margin-top:4px">${refineTip(rd.value)}</div>` : ''}
       <button class="small ${st.player.relic === rd.relic ? '' : 'primary'}" style="margin-top:10px" data-act="relic-use" data-name="${esc(rd.relic)}">${st.player.relic === rd.relic ? 'Used on the reward screen' : 'Use on the reward screen'}</button>`) : ''}</div>`;
   const deal = st.deal;
   const watch = (st.player.watch || []).length ? `<div class="card reveal" style="--i:5"><h3>${icon('bell')} Price alerts</h3><div class="tiny dim">Checked every 5 minutes, even while you play.</div>
     ${deal ? `<div class="nodechip" style="display:block;margin-top:10px">${icon('bell')} <b>${esc(deal.name)}</b>: ${deal.price}p from ${esc(deal.seller)}<div class="row wrap" style="margin-top:8px"><button class="small primary" data-act="copy" data-what="Whisper" data-text="${esc(deal.whisper)}">${icon('copy')} Copy whisper</button><span class="tiny dim">or press ${esc(key('copy'))} in game</span></div></div>` : ''}
-    ${st.player.watch.map(w => `<div class="src"><span class="tag ${w.below && w.last != null && w.last <= w.below ? 'good' : ''}">${w.last != null ? w.last + 'p' : '…'}</span><button class="linkbtn" data-act="market-open" data-slug="${esc(w.slug)}">${esc(w.name)}</button><span class="row"><span class="tiny dim">${w.below ? `alert at ${w.below}p` : ''}${w.above ? `over ${w.above}p` : ''}</span><button class="icon ghost small" data-act="watch-remove" data-slug="${esc(w.slug)}" title="Stop this alert">${icon('x')}</button></span></div>`).join('')}</div>` : '';
+    ${st.player.watch.map(w => `<div class="src"><span class="tag ${w.last != null && ((w.below && w.last <= w.below) || (w.above && w.last >= w.above)) ? 'good' : ''}" title="Cheapest seller in game when last checked">${w.last != null ? w.last + 'p' : '…'}</span><button class="linkbtn" data-act="market-open" data-slug="${esc(w.slug)}">${esc(w.name)}</button><span class="row"><span class="tiny dim">${w.below ? `buy at ${w.below}p or less` : ''}${w.above ? `sell at ${w.above}p or more` : ''}</span><button class="icon ghost small" data-act="watch-remove" data-slug="${esc(w.slug)}" title="Stop this alert">${icon('x')}</button></span></div>`).join('')}</div>` : '';
   const rivensOn = S.mtab === 'rivens';
   const tabs = `<div class="seg"><button class="${rivensOn ? '' : 'on'}" data-act="mtab" data-value="items">Items</button><button class="${rivensOn ? 'on' : ''}" data-act="mtab" data-value="rivens">${icon('star')} Rivens</button></div>`;
   return `<div class="pagehead"><div><h1>Market</h1><p>Live warframe.market prices. Buying and selling happens in game: the coach copies the whisper, you paste it in chat. No account or password needed.</p></div>${tabs}</div>
@@ -725,7 +726,7 @@ VIEW_RENDER.world = () => {
   const tile = (title, ic, body, i, extra = '') => `<div class="card tile reveal" style="--i:${i}"><h3>${icon(ic)} ${title} ${extra}</h3>${body}</div>`;
   const ul = arr => arr?.length ? `<ul>${arr.map(x => `<li>${x}</li>`).join('')}</ul>` : '<div class="dim small" style="margin-top:8px">Nothing right now.</div>';
   const tiles = [];
-  if (w.baro) tiles.push(tile("Baro Ki'Teer", 'star', `<div class="muted small" style="margin-top:6px">${w.baro.active ? `At ${esc(w.baro.location)} · leaves in ${until(w.baro.expiry)}` : `Arrives at ${esc(w.baro.location)} in ${until(w.baro.activation)}`}</div>${w.baro.active ? ul(w.baro.inventory.slice(0, 30).map(i => `${esc(i.item)} <span class="dim">${i.ducats ?? ''}d</span>`)) : ''}`, 0));
+  if (w.baro && !w.baro.active) tiles.push(tile("Baro Ki'Teer", 'star', `<div class="muted small" style="margin-top:6px">${w.baro.active ? `At ${esc(w.baro.location)} · leaves in ${until(w.baro.expiry)}` : `Arrives at ${esc(w.baro.location)} in ${until(w.baro.activation)}`}</div>${w.baro.active ? ul(w.baro.inventory.slice(0, 30).map(i => `${esc(i.item)} <span class="dim">${i.ducats ?? ''}d</span>`)) : ''}`, 0));
   if (w.sortie) tiles.push(tile('Sortie', 'event', ul(w.sortie.missions.map(m => `<b>${esc(m.type)}</b> · ${esc(m.node)} <span class="dim">· ${esc(m.modifier)}</span>`)), 1, `<span class="tag">${until(w.sortie.expiry)}</span>`));
   if (w.archonHunt) tiles.push(tile('Archon Hunt', 'target', ul(w.archonHunt.missions.map(m => `${esc(m.type)} · ${esc(m.node)}`)), 2, `<span class="tag">${until(w.archonHunt.expiry)}</span>`));
   if (w.teshin) tiles.push(tile("Teshin's weekly item", 'coin', `<p class="small"><b>${esc(w.teshin.item)}</b> for ${w.teshin.cost} Steel Essence</p>`, 3, `<span class="tag">${until(w.teshin.expiry)}</span>`));
@@ -748,8 +749,32 @@ VIEW_RENDER.world = () => {
     ${RELIC_TIERS.includes(S.fissure) ? relicPanel(S.fissure) : `<div class="tiny dim" style="margin-top:10px">${S.fissure === 'Omnia' ? 'Omnia fissures take a relic of any tier.' : 'Pick a tier to see which of its relics are dropping right now.'}</div>`}</div>`;
   const news = w.news?.length ? `<div class="card reveal" style="--i:12"><h3>News</h3>${w.news.map(n => `<a class="row small" style="padding:6px 0" href="${esc(n.link)}" target="_blank" rel="noopener">${icon('ext')} ${esc(n.message)}</a>`).join('')}</div>` : '';
   return `<div class="pagehead"><div><h1>World</h1><p>Live from DE's world state (via warframestat.us), refreshed every minute${S.st.worldFetched ? ` · last ${timeOf(S.st.worldFetched)}` : ''}.</p></div><button class="small" data-act="refresh" data-what="world">${icon('refresh')} Refresh</button></div>
-  <div class="masonry">${tiles.join('')}</div><div class="cols">${fiss}${news}</div>`;
+  ${w.baro?.active ? baroCard(w.baro) : ''}<div class="masonry">${tiles.join('')}</div><div class="cols">${fiss}${news}</div>`;
 };
+// Baro while he's here: every item's rarity (how often he brings it, from the wiki), price, and the builds that need it
+const RARITY_TAG = { New: 'accent', Rare: 'warn', Uncommon: 'info', Common: '' };
+function baroCard(b) {
+  const d = S.baroData;
+  const monthYear = s => new Date(s).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+  const rarity = h => h ? `<span class="tag ${RARITY_TAG[h.label]}" title="${esc(h.label === 'New' ? 'He has never brought it before'
+    : `Brought ${plural(h.times, 'time')} since 2023${h.last ? `; last time ${monthYear(h.last)}, ${plural(h.gap, 'visit')} ago` : ''}`)}">${h.label}</span>` : '';
+  const row = i => `<div class="baro-row ${i.builds.length ? 'hl' : ''}"><div><div><b>${esc(i.item)}</b> ${i.kind ? `<span class="tag">${esc(kindLabel(i.kind))}</span>` : ''} ${rarity(i.history)}</div>
+      ${i.builds.map(x => `<div class="tiny accent" style="margin-top:3px">${x.kind === 'upgrade' ? `Upgrades ${esc(x.replaces)} in` : 'Needed by'} ${x.id ? `<button class="linkbtn" data-act="build-open" data-id="${esc(x.id)}">${esc(x.build)}</button>` : esc(x.build)}${x.kind === 'upgrade' ? '' : " (you don't have it yet)"}</div>`).join('')}
+      ${i.history?.last ? `<div class="tiny dim" style="margin-top:2px">Last time ${monthYear(i.history.last)} (${plural(i.history.gap, 'visit')} ago) · ${plural(i.history.times, 'time')} since 2023</div>` : i.history?.label === 'New' ? '<div class="tiny dim" style="margin-top:2px">First time he brings it</div>' : ''}</div>
+      <div class="needside"><span class="tiny dim">${i.ducats} ducats · ${(i.credits || 0).toLocaleString()} cr</span>${i.platinum != null ? `<span class="price plat" title="Cheapest in-game seller on warframe.market">${i.platinum}</span>` : ''}
+        ${i.slug ? `<button class="small" data-act="market-open" data-slug="${esc(i.slug)}" title="Prices and sellers in the Market tab">${icon('coin')} Market</button>` : ''}</div></div>`;
+  const body = !d ? '<div class="skeleton" style="height:160px;margin-top:12px"></div>' : d.error ? `<p class="bad small">${esc(d.error)}</p>` : (() => {
+    const mine = d.items.filter(i => i.builds.length), gear = d.items.filter(i => !i.builds.length && i.kind), rest = d.items.filter(i => !i.builds.length && !i.kind);
+    const rare = d.items.filter(i => ['New', 'Rare'].includes(i.history?.label)).length;
+    return `<div class="row wrap" style="margin-top:8px"><span class="tag">${plural(d.items.length, 'item')}</span>${mine.length ? `<span class="tag accent">${mine.length} for your builds</span>` : ''}${rare ? `<span class="tag warn">${rare} rare</span>` : ''}</div>
+      ${mine.length ? `<h4 style="margin-top:14px">For your builds</h4>${mine.map(row).join('')}` : ''}
+      ${gear.length ? `<h4 style="margin-top:14px">Mods and weapons</h4>${gear.map(row).join('')}` : ''}
+      ${rest.length ? `<button class="small ghost" data-act="toggle" data-key="baroAll" style="margin-top:10px">${S.baroAll ? 'Hide' : 'Show'} cosmetics and the rest (${rest.length})</button>${S.baroAll ? rest.map(row).join('') : ''}` : ''}
+      <div class="tiny dim" style="margin-top:10px">Rarity counts his PC visits since 2023, when the wiki's record is complete: Rare is once at most, Common five times or more. Prices are the cheapest in-game seller on warframe.market.</div>`;
+  })();
+  return `<div class="card reveal" style="--i:0;margin-bottom:var(--gap)"><div class="row between top"><div><h2>${icon('star')} Baro Ki'Teer is here</h2>
+    <div class="small muted" style="margin-top:4px">At ${esc(b.location)} · leaves in ${until(b.expiry)}. Bring Ducats and Credits.</div></div></div>${body}</div>`;
+}
 const RELIC_TIERS = ['Lith', 'Meso', 'Neo', 'Axi', 'Requiem'];
 function relicPanel(tier) {
   const d = S.relicTiers[tier];
@@ -775,6 +800,11 @@ function relicPanel(tier) {
     <div class="tiny dim" style="margin-top:8px">Green ones drop in missions now. Click any relic for its rewards and the best places to farm it.</div></div>`;
 }
 AFTER.world = () => {
+  if (S.st.world?.baro?.active && !S.baroLoading && (!S.baroData || Date.now() - S.baroData.at > 600000)) {  // every 10 minutes
+    S.baroLoading = true;
+    api.get('/api/baro').then(x => { S.baroData = { ...x, at: Date.now() }; }).catch(e => { S.baroData = { error: e.message, at: Date.now() }; })
+      .finally(() => { S.baroLoading = false; S.last = ''; render(); });
+  }
   const t = S.fissure, d = S.relicTiers[t];
   if (!RELIC_TIERS.includes(t) || d?.loading || (d && Date.now() - d.at < 600000)) return;  // refresh every 10 minutes
   S.relicTiers[t] = { ...(d || {}), loading: true };
@@ -841,6 +871,12 @@ AFTER.tiers = () => {
   api.get('/api/tierlist').then(d => { S.tierData = d; }).catch(e => toast(e.message, 'error')).finally(() => { S.tierLoading = false; S.last = ''; render(); });
 };
 
+function refineTip(v) {  // what refining does to a relic's average platinum (Radiant needs 100 Void Traces)
+  const gain = v.Radiant - v.Intact;
+  if (gain >= Math.max(1, v.Intact * 0.15)) return `Radiant raises its average by ${gain.toFixed(1)}p: its best parts are the rarer ones.`;
+  if (gain <= -0.5) return `Refining lowers its average by ${(-gain).toFixed(1)}p: its best part is a common one, so open it Intact.`;
+  return 'Refining barely changes its average: open it Intact unless you want a rarer part.';
+}
 // ----- Builds -----
 // Three parts: My builds (every saved build, grouped by item), Find a build (guides, starter builds, an empty one) and
 // Import (an Overframe page pasted with Ctrl+A, Ctrl+C). A build saves as you change it; Save also renames it.
@@ -1060,13 +1096,13 @@ VIEW_RENDER.settings = () => {
       <div class="setting"><div></div><span class="row small" title="When a price alert hits, this copies the seller's whisper">Copy deal ${segSet('hotkeys', key('copy'), fkeys, 'copy')}</span></div>
       ${(S.st.hotkeysTaken || []).filter(k => Object.values(s.hotkeys || {}).includes(k)).map(k => `<div class="nodechip warnchip">${icon('bell')} ${esc(k)} is also used by another program (an overlay or recorder?), so pressing it may do two things. Pick another key above.</div>`).join('')}
     </div>
-    <div class="card reveal" style="--i:4"><h3>${icon('route')} Travel macro</h3>
+    ${S.st.travel?.available ? `    <div class="card reveal" style="--i:4"><h3>${icon('route')} Travel macro</h3>
       <div class="nodechip warnchip">${icon('bell')} This one presses keys and moves the mouse in the game for you. DE's rules forbid automation that interacts with the game "in any way", so it's off unless you turn it on, and any risk to your account is yours.</div>
       ${sw('travel', s.travel?.enabled, `Take me there with ${esc(key('route'))}`, 'From your Orbiter: opens Navigation (or POM-2 PC and Tau for Höllvania and the Dark Refractory), switches to the Railjack or Duviri chart when needed and waits on the right planet or region. You click it; it puts you on the node. Move away to stop it.', 'enabled')}
-      ${sw('travel', s.travel?.start, 'Also start the mission', 'After your planet click it clicks a star chart node too; the game gives you a few seconds to cancel. Railjack, Duviri and Höllvania spots are only pointed at.', 'start')}
+      ${sw('travel', s.travel?.start, 'Also start the mission', 'After your planet click, it clicks a star chart node too; the game gives you a few seconds to cancel. Railjack, Duviri and Höllvania spots are only pointed at.', 'start')}
       <div class="setting"><div><div>Star chart mapped</div><div class="d">${esc((S.st.travel?.planets || []).join(', ') || 'none yet')}. The Tau system's chart opens after the Tau quest: until it's mapped, the HUD gives directions.</div></div><button class="small" data-act="travel-test" title="Opens Navigation now and goes to your next step's node">${icon('play')} Try it</button></div>
       ${S.st.travel?.last ? `<div class="tiny dim">Last run: ${esc(S.st.travel.last.name)} (${esc(S.st.travel.last.planet)}) ready in ${S.st.travel.last.seconds}s (not counting your click)${S.st.travel.last.result ? ` · ${S.st.travel.last.result === 'ok' ? 'landed on the right node' : esc(S.st.travel.last.result)}` : ''}</div>` : ''}
-    </div>
+    </div>` : ''}
     <div class="card reveal" style="--i:5"><h3>App and updates</h3>
       <div class="setting"><div><div>Desktop and Start menu</div><div class="d">Start the coach like any app: no console window.</div></div><button class="small" data-act="shortcuts">${icon('pin')} Add shortcuts</button></div>
       <div class="setting"><div><div>Start with Windows</div><div class="d">Waits quietly in the tray; ${key('panel')} or the tray icon opens it.</div></div><button class="switch ${S.st.startup ? 'on' : ''}" data-act="startup" data-value="${S.st.startup ? 0 : 1}" aria-label="Start with Windows"></button></div>
@@ -1078,7 +1114,7 @@ VIEW_RENDER.settings = () => {
       ${sw('notify', S.st.settings.notify?.resets !== false, 'Daily and weekly reset reminders', 'A note in the coach and the HUD when the dailies (00:00 UTC) or weeklies (Monday) reset.', 'resets')}
       <p class="small dim">Version ${esc(S.st.app)}. Updates are signed by the publisher and checked file by file before they're used.</p>
     </div>
-    <div class="card reveal" style="--i:6"><h3>About and safety</h3><p class="small muted">The Tenno Collective ${esc(S.st.app)}. It only reads the EE.log text file the game writes, plus public data: DE's world state (via warframestat.us), community item and drop-table data (WFCD) and warframe.market's public prices. It never reads game memory or network traffic and never changes game files. It presses keys for you only if you turn on the travel macro. DE's rule: third-party tools are used at your own risk.</p>
+    <div class="card reveal" style="--i:6"><h3>About and safety</h3><p class="small muted">The Tenno Collective ${esc(S.st.app)}. It only reads the EE.log text file the game writes, plus public data: DE's world state (via warframestat.us), community item and drop-table data (WFCD) and warframe.market's public prices. It never reads game memory or network traffic and never changes game files. ${S.st.travel?.available ? 'It presses keys for you only if you turn on the travel macro.' : 'It never presses keys or clicks for you.'} DE's rule: third-party tools are used at your own risk.</p>
       <p class="small dim">This product isn't affiliated with or endorsed by Digital Extremes. Warframe is a trademark of Digital Extremes Ltd.</p>
       <span class="row"><button class="small" data-act="restart">${icon('refresh')} Restart the coach</button><button class="small" data-act="quit">${icon('x')} Quit the coach</button></span></div>
   </div></div>`;
@@ -1098,7 +1134,7 @@ function renderHud() {
   const daily = st.tasks.filter(t => (t.period === 'daily' || t.period === 'sortie') && !t.locked);
   const w = st.world || {};
   const timers = [['Daily', st.tasks.find(t => t.period === 'daily')?.resets], ['Weekly', st.tasks.find(t => t.period === 'weekly')?.resets], ['Sortie', w.sortie?.expiry],
-    [w.baro?.active ? 'Baro' : null, w.baro?.expiry]].filter(t => t[0] && t[1]);
+    [w.baro?.active ? 'Baro leaves' : null, w.baro?.expiry]].filter(t => t[0] && t[1]);
   const panels = Object.values(S.hudPanels).filter(p => p.until > Date.now()).map(p => p.html).join('');
   const html = `<div class="hudbox">
     <div class="hudbar" id="hudgrip"><svg viewBox="0 0 64 64" class="logo"><path d="M32 4 58 20v24L32 60 6 44V20z"/><path class="core" d="M32 16 46 24v16l-14 8-14-8V24z"/></svg>
@@ -1176,8 +1212,8 @@ function showOnboarding() {
   const st = S.st, v = st.view, log = st.log || {};
   const steps = [
     () => `<h2>Welcome to The Tenno Collective</h2><p class="muted">It always tells you what to do next, based on your progress, your goals and today's world state.</p>
-      <div class="card flat small" style="margin-top:14px"><b>What it reads</b><ul class="muted"><li>Your game log (EE.log): name, quests the game checks, Mastery band, where you are, the relic reward screen.</li><li>Public data: world state, drop tables, warframe.market prices.</li></ul>
-      <b>What it never does</b><ul class="muted"><li>Read game memory or network traffic, change game files, or play for you. It only presses keys if you switch on the travel macro in Settings.</li></ul><span class="dim">DE's rule: third-party tools are used at your own risk.</span></div>`,
+      <div class="card flat small" style="margin-top:14px"><b>What it reads</b><ul class="muted"><li>Your game log (EE.log): name, quests the game checks, Mastery band, where you are, your loadout, the relic reward screen.</li><li>Steam's achievement file for Warframe, on your PC: your Mastery Rank and achievements.</li><li>Public data: world state, item data, drop tables, warframe.market prices.</li></ul>
+      <b>What it never does</b><ul class="muted"><li>${st.travel?.available ? 'Read game memory or network traffic, change game files, or play for you. It only presses keys if you switch on the travel macro in Settings.' : 'Read game memory or network traffic, change game files, press keys or click for you, or play for you.'}</li></ul><span class="dim">DE's rule: third-party tools are used at your own risk.</span></div>`,
     () => `<h2>Your progress</h2><p class="muted">${log.found ? `Found your log${log.name ? ` for <b>${esc(log.name)}</b>` : ''}.` : 'No game log yet: start Warframe once and the coach fills this in.'}
       ${v.mr_source === 'steam' ? ` Your Steam achievements say Mastery Rank ${v.mr}.` : v.mr_band ? ` Your Mastery icon says rank ${v.mr_band[0]}-${v.mr_band[1]}.` : ''}</p>
       <div class="setting"><div>Mastery Rank</div><input id="onbmr" type="number" min="0" max="40" value="${st.player.mr ?? (v.mr_known ? v.mr : '')}" style="width:90px" data-act="mr"></div>
@@ -1224,15 +1260,15 @@ const TOUR = [
   { view: 'today', sel: '#view', title: 'Today', text: 'Every daily and weekly task you can do, with real reset times. Tick them off; the ticks clear themselves at reset.' },
   { view: 'guides', sel: '#view', title: 'Guides', text: 'Step-by-step farms. “Make this my goal” puts a guide at the top of your next steps and on the HUD.' },
   { view: 'find', sel: '.bigsearch', title: 'Find', text: 'Type any item, mod, Warframe or resource: where it drops, the best node, which relics, which vendor.' },
-  { view: 'builds', sel: '#view', title: 'Builds', text: 'Your current loadout, read from the game log. Track it or plan a new build: the coach lists every mod and part you still need, where to farm it, its warframe.market price and a cheaper swap.' },
+  { view: 'builds', sel: '#view', title: 'Builds', text: 'Your own library of builds: save what you used in your last mission, find builds for any Warframe or weapon, or import one from Overframe. Each build lists every mod and part you still need, where to farm it, its warframe.market price and a cheaper swap.' },
   { view: 'tiers', sel: '#view', title: 'Tier lists', text: 'Warframes, weapons and mods ranked from current tier lists. Make anything a goal, see how to farm it, or open it on warframe.market.' },
-  { view: 'market', sel: '#view', title: 'Market', text: 'Live warframe.market prices. Copy a whisper or a trade-chat line, and pick the relic you’re opening so the HUD prices its rewards.' },
+  { view: 'market', sel: '#view', title: 'Market', text: 'Live warframe.market prices: copy a whisper or a trade-chat line. The Rivens tab grades and prices a riven; the Relic helper prices a relic’s rewards on the HUD when you open it.' },
   { view: 'achievements', sel: '#view', title: 'Achievements', text: 'Your Steam achievements, easiest first, with how to get each one. Make any of them a goal.' },
   { view: 'progress', sel: '#view', title: 'Progress', text: 'Quests, unlocks and key gear. The coach fills in what your game log shows; your own ticks always win.' },
   { view: 'world', sel: '#view', title: 'World', text: 'Live sortie, Archon Hunt, Baro, fissures, Nightwave and open-world cycles. Pick a fissure tier to see which of its relics drop right now.' },
-  { view: 'settings', sel: '#view', title: 'Settings', text: 'Themes, HUD options, hotkeys, the travel macro and updates all live here.' },
+  { view: 'settings', sel: '#view', title: 'Settings', text: () => `Themes, HUD options, hotkeys${S.st.travel?.available ? ', the travel macro' : ''} and updates all live here.` },
   { view: 'coach', sel: '#top', title: 'Search and the window', text: 'Ctrl+K searches everything. Drag this bar to move the window and its bottom-right corner to resize it; – hides it, × closes it (the coach keeps running in the tray).' },
-  { view: 'coach', title: 'In game', text: () => `${key('panel')} opens or hides the coach, ${key('hud')} shows or hides the HUD, and ${key('route')} shows where to go (or takes you there if you turn on the travel macro in Settings). The HUD also prices relic rewards and describes star chart nodes as you hover them.` },
+  { view: 'coach', title: 'In game', text: () => `${key('panel')} opens or hides the coach, ${key('hud')} shows or hides the HUD, and ${key('route')} shows where to go${S.st.travel?.available ? ' (or takes you there if you turn on the travel macro in Settings)' : ' on the HUD'}. The HUD also prices relic rewards and describes star chart nodes as you hover them.` },
 ];
 function startTour(i = 0) { closeOverlay(); S.tour = i; S.noAnim = true; drawTour(); }
 function endTour() { S.tour = null; S.noAnim = false; $("#tour")?.remove(); }
@@ -1536,7 +1572,7 @@ function connect() {
   });
   es.addEventListener('toast', e => {
     const t = JSON.parse(e.data);
-    if (HUD) hudPanel('alert', `<div class="hudpanel"><h4>${icon('bell')} Coach</h4>${esc(t.text)}</div>`, t.sticky ? 25 : 12);
+    if (HUD) hudPanel('alert', `<div class="hudpanel"><h4>${icon('bell')} Coach</h4>${esc(t.hud || t.text)}</div>`, t.sticky ? 25 : 12);  // the HUD's own short line, if any
     else toast(t.text, t.kind, t.sticky ? 0 : 5000);
   });
   es.addEventListener('route', e => {

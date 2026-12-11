@@ -7,8 +7,9 @@ import re
 import threading
 import time
 import uuid
+from pathlib import Path
 
-from . import VERSION, WHATS_NEW, builds, engine, gamedata, market, rivens, store
+from . import VERSION, WHATS_NEW, baro, builds, engine, gamedata, market, rivens, starchart, store
 from .achievements import Achievements
 from .eelog import LogWatcher
 from .gamedata import GameData
@@ -44,6 +45,10 @@ SETTING_TYPES = {"theme": str, "accent": (str, type(None)), "motion": str, "dens
 
 
 BUILD_ID_FIELDS = ("item", "name", "mods", "arcanes", "from")
+# The travel macro presses keys and moves the mouse in the game. It stays in the publisher's own copy only: published
+# builds and updates leave coach/travel.py out (tools/publish_update.py, build_app.py), so they can't drive the game.
+MACRO = (Path(__file__).resolve().parent / "travel.py").exists()
+BARO_KINDS = ("Mod", "Primary", "Secondary", "Melee", "Arch-Gun", "Arch-Melee", "Archwing")  # worth an alert line when rare
 BUILD_SOURCES = ("mine", "loadout", "guide", "starter", "import")  # where a saved build came from (My builds shows it)
 
 
@@ -204,16 +209,78 @@ class App:
         elif mark[0] != seen[0]:
             self.toast("Daily reset: the Sortie, your dailies and Nightwave's daily acts are fresh.")
 
-    def toast(self, text, kind="info", sticky=False):
-        """A note in the coach window and, so you see it in game, in the HUD."""
-        t = {"id": uuid.uuid4().hex[:8], "text": text, "kind": kind, "sticky": sticky, "at": time.time()}
+    def toast(self, text, kind="info", sticky=False, hud=None):
+        """A note in the coach window and, so you see it in game, in the HUD (`hud`: a shorter line for it)."""
+        t = {"id": uuid.uuid4().hex[:8], "text": text, "kind": kind, "sticky": sticky, "at": time.time(), "hud": hud}
         self.broadcast("toast", t)
 
     def world_changed(self):
-        baro = (self.world.data or {}).get("baro") or {}
-        if self._baro is not None and baro.get("active") and not self._baro and self.settings["notify"].get("baro", True):
-            self.toast(f"Baro Ki'Teer just arrived at {baro.get('location')}. Bring Ducats and Credits.", "market", True)
-        self._baro = bool(baro.get("active"))
+        b = (self.world.data or {}).get("baro") or {}
+        visit = b.get("activation")
+        if b.get("active") and visit and self.player.get("baro_alerted") != visit and self.settings["notify"].get("baro", True):
+            with self.lock:  # once per visit, also when the coach starts after he arrived
+                self.player["baro_alerted"] = visit
+                store.save("player.json", self.player)
+            full, short = self._baro_news(b)
+            self.toast(full, "market", True, hud=short)
+        self._baro = bool(b.get("active"))
+
+    def _baro_items(self, b):
+        """Baro's stock with each item's rarity (how often he brings it) and the saved builds that need it."""
+        idx, today = baro.index(self.db.get("baro")), (b.get("activation") or "")[:10]
+        with self.lock:
+            builds_ = copy.deepcopy(self.player.get("builds") or [])
+            last = copy.deepcopy(self.player.get("last_loadout"))
+        loadout = self._loadout(self.log.snapshot().get("loadout") or last)
+        have = {n.lower() for n in self._fitted(loadout)}
+        # what you're running right now counts too: Primed Heated Charge upgrades the Heated Charge you have equipped
+        builds_ += [{"id": None, "name": f'your equipped {it["name"]}', "item": it["name"], "mods": it["mods"],
+                     "arcanes": it["arcanes"], "have": [it["name"]] + it["mods"] + it["arcanes"]}
+                    for it in (loadout or {}).get("items") or []]
+        out = []
+        for it in b.get("inventory") or []:
+            name = it.get("item") or ""
+            rec = self.game.items.get(name.lower()) if self.game.ready else None
+            out.append({"item": name, "ducats": it.get("ducats"), "credits": it.get("credits"), "kind": (rec or {}).get("kind"),
+                        "slug": self.game.market_by_name.get(name.lower()) if self.game.ready else None,
+                        "history": baro.history(idx, name, today) if today else None,
+                        "builds": baro.for_builds(name, builds_, have, self.game.cheaper) if self.game.ready else []})
+        return out
+
+    def _baro_news(self, b):
+        """The arrival alert: where, until when, what your builds need and what's rare this time; and a line short
+        enough for the HUD, read at a glance in game (where, until when, the items your builds need)."""
+        items = self._baro_items(b)
+        try:
+            end = dt.datetime.fromisoformat(b["expiry"].replace("Z", "+00:00")).astimezone()
+            until = end.strftime("%a %H:%M" if self.settings.get("clock24", True) else "%a %I:%M %p")
+        except (KeyError, TypeError, ValueError):
+            until = "Sunday"
+        mine = [f'{i["item"]} ({"upgrades" if x["kind"] == "upgrade" else "for"} {x["build"]})' for i in items for x in i["builds"][:1]]
+        rare = [i["item"] for i in items if (i["history"] or {}).get("label") in ("New", "Rare") and i["kind"] in BARO_KINDS]
+        text = f"Baro Ki'Teer is at {b.get('location')} until {until}."
+        if mine:
+            text += " For your builds: " + "; ".join(mine[:3]) + "."
+        if rare:
+            text += " Rare this time: " + ", ".join(rare[:3]) + "."
+        names = list(dict.fromkeys(i["item"] for i in items if i["builds"]))
+        short = f"Baro Ki'Teer: {b.get('location')} until {until}." + (f" For your builds: {', '.join(names[:2])}." if names else "")
+        return text + " World tab: his whole stock with prices.", short
+
+    def baro_report(self):
+        """Baro's stock this visit with rarity, warframe.market prices and the builds that need each item."""
+        b = (self.world.data or {}).get("baro") or {}
+        if not b.get("activation"):
+            return {"error": "No word on Baro yet: the world state hasn't loaded."}
+        items = self._baro_items(b)
+        for i in items:  # network: outside the lock, cached 15 minutes
+            try:
+                i["platinum"] = self.price(i["slug"]) if i["slug"] else None
+            except Exception:
+                i["platinum"] = None
+        order = {"Mod": 0, "Primary": 1, "Secondary": 1, "Melee": 1, "Arch-Gun": 1, "Arch-Melee": 1}
+        items.sort(key=lambda i: (not i["builds"], order.get(i["kind"], 2), -(i.get("platinum") or 0), i["item"]))
+        return {k: b.get(k) for k in ("active", "location", "activation", "expiry")} | {"items": items}
 
     def route(self):
         """Plain directions to the place the top next step needs."""
@@ -278,11 +345,10 @@ class App:
     def _chart_path(self, node):
         """The HUD's 'Esc > ...' line from the star chart map: it knows Railjack regions, Duviri, Höllvania..."""
         try:
-            from . import travel
             if not hasattr(self, "_chart"):
-                self._chart = travel.load_chart()
-            return travel.directions(self._chart, node.get("planet"), node.get("name"), node.get("id"))
-        except Exception:  # not on Windows: the plain line
+                self._chart = starchart.load_chart()
+            return starchart.directions(self._chart, node.get("planet"), node.get("name"), node.get("id"))
+        except Exception:  # an odd map entry: the plain line
             return None
 
     def _chart_planets(self):
@@ -310,7 +376,7 @@ class App:
         if self.hud:
             self.hud.show()
         tr = self.settings.get("travel") or {}
-        if tr.get("enabled") and r.get("target"):
+        if MACRO and tr.get("enabled") and r.get("target"):
             if (self.log.snapshot().get("place") or "") != "Orbiter":
                 self.toast("The travel macro starts from your Orbiter: follow the HUD directions from here.", "info")
                 return r
@@ -319,6 +385,8 @@ class App:
         return r
 
     def travel_to(self, target, start=False, skip_esc=False):
+        if not MACRO:  # published builds don't carry the macro (see MACRO)
+            return {"ok": False, "text": "This version has no travel macro: F7 shows the way on the HUD."}
         if self.travel is None:
             from .travel import Travel
             self.travel = Travel(self)
@@ -436,7 +504,7 @@ class App:
             "hotkeysTaken": sorted(getattr(self.window, "taken", ())),
             "lastHotkey": getattr(self.window, "last_key", None),
             "lastFocus": getattr(self.window, "last_focus", None),
-            "travel": {"planets": self._chart_planets(), "last": getattr(self.travel, "last", None)},
+            "travel": {"planets": self._chart_planets(), "last": getattr(self.travel, "last", None), "available": MACRO},
             "loadout": loadout,
             "deal": self.deal if self.deal and time.time() - self.deal["at"] < DEAL_FOR else None,
             "goalLabels": {g["id"]: (next((x["title"] for x in self.db["guides"]["guides"] if x["id"] == g.get("guide")), None)
@@ -654,8 +722,10 @@ class App:
             rewards.append(dict(r, platinum=p, ducats=ducats))
         prices = {r["slug"]: r["platinum"] for r in rewards if r.get("slug")}
         best = max(rewards, key=lambda r: r["platinum"] or 0) if rewards else None
+        ducats = {r["slug"]: r["ducats"] for r in rewards if r.get("slug")}
         return {"relic": name, "vaulted": rel["vaulted"], "rewards": sorted(rewards, key=lambda r: -(r["platinum"] or 0)),
-                "value": self.game.relic_value(name, prices), "best": best and best["item"]}
+                "value": self.game.relic_value(name, prices), "ducats": self.game.relic_value(name, ducats),
+                "best": best and best["item"]}
 
     def _watcher(self):
         """Check watched items every 5 minutes, and at once when an alert is added; tell the player when a price
@@ -718,8 +788,8 @@ class App:
                            "in game to copy their whisper, then paste it in chat.", "market", True)
                 self.broadcast("deal", dict(self.deal, key=key))  # after the toast: the HUD keeps this one panel
         elif self.settings["notify"].get("watch", True):
-            line = f'under {w["below"]}' if w.get("below") else f'over {w["above"]}'
-            self.toast(f'{w["name"]}: {w["last"]}p on warframe.market (your line: {line}).', "market", True)
+            line = f'buy at {w["below"]}p or less' if w.get("below") else f'sell at {w["above"]}p or more'
+            self.toast(f'{w["name"]}: {w["last"]}p on warframe.market (your alert: {line}).', "market", True)
 
     def copy_deal(self):
         """The copy key: put the waiting deal's whisper on the clipboard. Runs only on the player's own key press."""

@@ -6,13 +6,15 @@ an X-Coach header (a web page in your browser can't add it without our permissio
 import json
 import mimetypes
 import queue
+import re
 import threading
 import urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import builds, market, store
+from . import builds, market, net, store
+from .app import MACRO
 
 
 def engine_mr(app):
@@ -115,6 +117,8 @@ def make_handler(app, port):
                     return self._send(200, hits[:15])
                 if url.path == "/api/achievements":
                     return self._send(200, app.achievement_list(None, engine_mr(app)))
+                if url.path == "/api/baro":
+                    return self._send(200, app.baro_report())
                 if url.path == "/api/relic":
                     return self._send(200, app.relic_report(q.get("name")))
                 if url.path == "/api/riven/weapons":
@@ -122,13 +126,16 @@ def make_handler(app, port):
                 if url.path == "/api/riven/attributes":
                     return self._send(200, app.riven_attributes())
                 if url.path == "/api/relics":
-                    term = q.get("q", "").lower()
+                    # "Axi A17 Relic" or "axi a17 radiant" as the game writes it; A2 before A10
+                    term = " ".join(re.sub(r"\b(relic|intact|exceptional|flawless|radiant)\b", " ", q.get("q", "").lower()).split())
                     names = [r for r in app.game.relics if term in r.lower()] if app.game.ready else []
-                    names.sort(key=lambda r: (app.game.relics[r]["vaulted"], r))
+                    names.sort(key=lambda r: (app.game.relics[r]["vaulted"],
+                                              [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", r)]))
                     return self._send(200, [{"name": r, "vaulted": app.game.relics[r]["vaulted"]} for r in names[:30]])
                 return self._static(url.path)
             except (urllib.error.URLError, TimeoutError, OSError) as e:
-                return self._send(502, {"error": f"Couldn't reach the service ({e.__class__.__name__}). Try again in a moment."})
+                return self._send(502, {"error": str(e) if isinstance(e, net.Busy) else
+                                        f"Couldn't reach the service ({e.__class__.__name__}). Try again in a moment."})
             except Exception as e:
                 store.log_error(f"GET {url.path} failed", e)
                 return self._send(500, {"error": "Something went wrong; details are in errors.log."})
@@ -200,6 +207,8 @@ def make_handler(app, port):
                         threading.Thread(target=app.updater.check, kwargs={"manual": True}, daemon=True).start()
                     return self._send(200, {"ok": True})
                 if url.path == "/api/travel":  # run the travel macro to a node now (Settings' test button)
+                    if not MACRO:  # published builds don't carry it
+                        return self._send(200, app.travel_to({}))
                     target = {k: str(body[k]) for k in ("planet", "node", "id") if body.get(k)}
                     if not target.get("planet"):
                         target = (app.route().get("target") or {})
@@ -219,6 +228,9 @@ def make_handler(app, port):
                 return self._send(404, {"error": "not found"})
             except (ValueError, TypeError, KeyError, OverflowError) as e:
                 return self._send(400, {"error": f"Bad request: {e}"})
+            except (urllib.error.URLError, TimeoutError) as e:  # a site down, or asking us to slow down
+                return self._send(502, {"error": str(e) if isinstance(e, net.Busy) else
+                                        f"Couldn't reach the service ({e.__class__.__name__}). Try again in a moment."})
             except Exception as e:
                 store.log_error(f"POST {url.path} failed", e)
                 return self._send(500, {"error": "Something went wrong; details are in errors.log."})

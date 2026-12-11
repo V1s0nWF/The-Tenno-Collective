@@ -9,7 +9,6 @@ Prices: warframe.market's riven auctions, the asking prices of direct sales (up 
 import math
 import statistics
 import time
-import urllib.error
 from collections import Counter
 from urllib.parse import urlencode
 
@@ -22,7 +21,6 @@ LABELS = ((0.95, "Perfect"), (0.75, "Great"), (0.5, "Good"), (0.25, "Fair"), (0.
 TOP_PRICE = 30000  # higher asks are "make an offer" placeholders (88888, 100000), not prices
 KUVA = (900, 1000, 1200, 1400, 1700, 2000, 2350, 2750, 3150, 3500)  # each cycle's cost (wiki); a locked trait doubles it
 WFCD_CAT = {"rifle": "Primary", "shotgun": "Primary", "pistol": "Secondary", "melee": "Melee", "archgun": "Arch-Gun"}
-_wait_until = [0.0]  # after warframe.market says "too many requests", when it lets the coach search again
 _split = {}  # WFCD category -> (fetched at, {weapon name: damage split})
 
 
@@ -140,22 +138,8 @@ def lacks(data, weapon):
 # ---------------- warframe.market ----------------
 
 def _get(url, settings):
-    """warframe.market (net spaces its requests). Its riven search allows only a few a minute: after a 429, wait as
-    long as its Retry-After says instead of asking again."""
-    left = _wait_until[0] - time.time()
-    if left > 0:
-        raise RuntimeError(f"it's limiting riven searches, try again in {math.ceil(left)} s")
-    try:
-        return net.get_json(url, market.headers(settings))
-    except urllib.error.HTTPError as e:
-        if e.code != 429:
-            raise
-        try:
-            wait = float(e.headers.get("Retry-After") or 60)
-        except (TypeError, ValueError):
-            wait = 60
-        _wait_until[0] = time.time() + min(max(wait, 5), 600)
-        raise RuntimeError(f"it's limiting riven searches, try again in {math.ceil(min(max(wait, 5), 600))} s") from e
+    """warframe.market. net spaces the requests and, after a "too many requests", waits as long as the site says."""
+    return net.get_json(url, market.headers(settings))
 
 
 def weapons(settings):
@@ -278,6 +262,6 @@ def report(data, settings, weapon, rank, traits, rolls=None):
             "weapon": _prices(floor),
             "best": best,
             "url": "https://warframe.market/auctions/search?" + urlencode(q, safe=",/")}
-    except Exception as e:  # offline or warframe.market down: the grade still stands
-        out["market"] = {"error": f"Couldn't ask warframe.market: {e}"}
+    except Exception as e:  # offline, warframe.market down or asking us to wait: the grade still stands
+        out["market"] = {"error": str(e) if isinstance(e, net.Busy) else f"Couldn't ask warframe.market: {e}"}
     return out
