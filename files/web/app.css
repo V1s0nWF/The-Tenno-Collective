@@ -160,7 +160,7 @@ body:not(.glass) .card, body:not(.glass) #nav { backdrop-filter: none; backgroun
 .row.wrap { flex-wrap: wrap; }
 .row.between { justify-content: space-between; }
 .row.top { align-items: flex-start; }
-.stack > * + * { margin-top: var(--gap); } .stack-s > * + * { margin-top: 8px; }
+.stack > * + * { margin-top: var(--gap); }
 .sep { height: 1px; background: var(--line); margin: 14px 0; border: 0; }
 .pagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px;
   flex-wrap: wrap; }
@@ -372,6 +372,12 @@ table.orders { width: 100%; border-collapse: collapse; font-size: .88rem; }
 table.orders th { text-align: left; font: 600 .68rem/1 var(--head); letter-spacing: .12em; text-transform: uppercase;
   color: var(--fg3); padding: 8px 6px; border-bottom: 1px solid var(--line); }
 table.orders td { padding: 8px 6px; border-bottom: 1px solid color-mix(in srgb, var(--fg) 5%, transparent); }
+/* a long player name gives way ("…", the whole name on hover) so the table fits its card in narrower windows */
+table.orders td:first-child { width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; }
+table.orders td:last-child { white-space: nowrap; }
+/* sellers and buyers side by side when each table has room, one above the other when not */
+.orderpair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
 table.orders tr { transition: background .2s; }
 table.orders tbody tr:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
 table.orders .price { font: 700 1rem/1 var(--head); color: var(--accent2); font-variant-numeric: tabular-nums; }

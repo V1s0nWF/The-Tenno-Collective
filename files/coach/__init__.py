@@ -1,17 +1,15 @@
 """The Tenno Collective (called Warframe Coach up to 1.1.5): tells you what to do next in Warframe."""
 
 APP_NAME = "The Tenno Collective"
-VERSION = "1.2.5"
+VERSION = "1.2.6"
 
 WHATS_NEW = [
-    "Tier lists, Find and your builds now say where every item comes from, even the ones no mission drops: which Clan "
-    "Dojo lab researches it, the Market, Nightwave, Cephalon Melica, a Kuva Lich or a Sister of Parvos.",
-    "Baro Ki'Teer's card uses each item's proper name, so every item gets its rarity. His permanent stock says "
-    "\"Always\" instead of \"New\", and the relics he sells show their warframe.market price.",
-    "First-run setup lights up your choices as you click them. Price alerts no longer check on the same minute as "
-    "everyone else's app: each copy starts at its own moment, then checks every 5 minutes.",
-    "Fewer false alarms: one slow minute from the world-state service no longer flashes the red banner. Five "
-    "achievement tips are corrected, long Overframe build titles end at a whole word, and a mod no longer lists the "
-    "same drop place twice.",
-    "Under the hood, the app's code was tidied up so anyone can read and check it easily.",
+    "Whispers the coach copies for you now end with \"(warframe.market via TheTennoCollective)\", as "
+    "warframe.market's developers asked: buying, selling and price alerts. A riven seller's whisper is now the "
+    "site's own short greeting.",
+    "The Riven helper keeps to warframe.market's limit of 10 riven searches a minute. Past it, it still grades your "
+    "riven and says how many seconds to wait for the prices.",
+    "The Market tab's seller and buyer lists fit narrower windows: a long name ends in \"…\" (hover for all of it), "
+    "and the two lists sit one above the other when there isn't room side by side.",
+    "The HUD and Hide buttons at the top name your own hotkeys, also after you change them.",
 ]

@@ -82,10 +82,21 @@ def _weighted_median(rows):
     return round(statistics.median(vals)) if vals else None
 
 
+# Every copy/paste message the app hands out is built here: warframe.market's own wording, which its terms (section 11)
+# ask apps to keep, ending with this tag naming the app, as the site's developers asked (2026-12-12).
+WHISPER_TAG = "(warframe.market via TheTennoCollective)"
+
+
 def whisper(name, item, price, buying=True, rank=None):
+    """The site's whisper to a player selling (buying=True) or buying an item, tagged with the app's name."""
     label = f"{item} (rank {rank})" if rank is not None else item
     verb = "buy" if buying else "sell"
-    return f'/w {name} Hi! I want to {verb}: "{label}" for {price} platinum. (warframe.market)'
+    return f'/w {name} Hi! I want to {verb}: "{label}" for {price} platinum. {WHISPER_TAG}'
+
+
+def contract_whisper(name):
+    """The site's whisper to a riven's seller: only a greeting (the riven's page holds the rest), tagged."""
+    return f"/w {name} Hi! {WHISPER_TAG}"
 
 
 def suggest(top, st):

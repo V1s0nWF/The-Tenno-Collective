@@ -8,7 +8,6 @@ import time
 from . import net, store
 
 URL = "https://api.warframestat.us/pc/?language=en"
-FALLBACK = "https://api.warframe.com/cdn/worldState.php"  # raw DE data; only used to show the service is up
 
 
 def utcnow():
@@ -39,10 +38,6 @@ def weekly_key(now=None):
     now = now or utcnow()
     monday = now - dt.timedelta(days=now.weekday())
     return "W" + monday.strftime("%Y-%m-%d")
-
-
-def _txt(*parts):
-    return " · ".join(p for p in parts if p)
 
 
 def summarize(ws):

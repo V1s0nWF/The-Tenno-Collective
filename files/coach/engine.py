@@ -32,10 +32,6 @@ TASK_VALUE = {"archon_hunt": 30, "sortie": 22, "incursions": 20, "circuit_sp": 2
               "relay_blessing": 3, "varzia": 9, "arbitration": 9}
 
 
-def now_utc():
-    return W.utcnow()
-
-
 def _parse(ts):
     try:
         return dt.datetime.fromisoformat(str(ts).replace("Z", "+00:00"))

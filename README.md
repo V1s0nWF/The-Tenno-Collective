@@ -2,9 +2,9 @@
 
 **A free companion app for Warframe on Windows that always knows what you should do next.**
 
-[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.5_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.6_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
 
-**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.5, 16 MB). This link always gives you the newest version.
+**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.6, 16 MB). This link always gives you the newest version.
 
 The Tenno Collective sits in your tray and keeps one question answered: *what's the best thing to do right now?* It works
 out your next step from the live world state, your daily and weekly resets, your goals and what your game log says
@@ -117,7 +117,7 @@ two scanners is a common false positive for packaged Python apps), or compare it
 Get-FileHash "$env:USERPROFILE\Downloads\WarframeCoach-windows.zip"
 ```
 
-For version 1.2.5 it should show `64D0DE5A590B547F93AAC004FE5E295D771B2827DB6F71561BFEF370F68200F6`.
+For version 1.2.6 it should show `5EBED7585FDEFCBE70A9A37FB665004E694577CA8F934B3FC509D8C9A62D0828`.
 
 ## What's in this repository
 
@@ -147,6 +147,11 @@ a note on what it does.
 - Read-only public API: no account, no sign-in, nothing posted. Trades happen in game; the app only copies a whisper
   for the player to paste in chat.
 - Every request names the app: `User-Agent: TheTennoCollective/<version> (desktop helper)`.
+- Whispers the app copies for chat use the site's own wording and name the app, as the site's developers asked:
+  `/w Player Hi! I want to buy: "Item" for 10 platinum. (warframe.market via TheTennoCollective)` (or "sell"),
+  and `/w Player Hi! (warframe.market via TheTennoCollective)` for a riven's seller. All are built in
+  `files/coach/market.py`.
+- At most 10 riven searches a minute (the site's limit for contracts), on top of the 3 requests a second below.
 - At most about 3 requests a second per app (0.36 s apart). When the site answers 429, the app waits as long as
   `Retry-After` says (or 5, 10, 20 s and so on, up to 10 minutes) and sends it nothing meanwhile.
 - Answers are reused instead of asked again: prices for 15 minutes, an item's orders for a minute, its sales

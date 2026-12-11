@@ -335,12 +335,18 @@ function renderChips() {
 
 // ---------------- render ----------------
 // Redraws the open tab, but only touches the page when its HTML changed (keeps focus, typing and scrolling).
+function keyTitles() {  // the top bar's tooltips name your own hotkeys
+  const hud = $('[data-act="toggle-hud"]'), hide = $('[data-act="win-hide"]');
+  if (hud) hud.title = `Show or hide the in-game HUD (${key('hud')})`;
+  if (hide) hide.title = `Hide (${key('panel')} brings it back)`;
+}
 function render(nav = false) {
   if (!S.st) return;
   applySettings();
   if (HUD) return renderHud();
   renderNav();
   renderChips();
+  keyTitles();
   const v = $('#view');
   const html = (VIEW_RENDER[S.view] || VIEW_RENDER.coach)();
   if (nav || html !== S.last) {
@@ -831,7 +837,7 @@ function orderTable(rows, buying) {  // in-game sellers or buyers; the button co
       + ` <span class="tiny dim">${r.rep ? `+${r.rep}` : ''}</span>`;
     const whisper = `<button class="small" data-act="copy" data-text="${esc(r.whisper)}" title="${esc(r.whisper)}">`
       + `${icon('copy')} ${buying ? 'Buy' : 'Sell to'}</button>`;
-    return `<tr><td>${player}</td>
+    return `<tr><td title="${esc(r.name)}">${player}</td>
       <td class="price plat">${r.platinum}</td><td>${r.quantity ?? ''}</td>${ranked ? `<td>${r.rank ?? ''}</td>` : ''}
       <td style="text-align:right">${whisper}</td></tr>`;
   };
@@ -954,8 +960,6 @@ function rivenMarket(d) {  // warframe.market's listings: rivens with your stats
   const prices = p => p.listings
     ? `${p.listings}${p.listings >= 100 ? '+' : ''} listed from <b class="plat">${p.low}</b>, middle ${p.median}p`
     : 'none listed right now';
-  const whisper = r => `/w ${r.seller} Hi! I want to buy your ${d.weapon.name} ${r.name ? capital(r.name) : ''} riven`
-    + ` for ${r.price} platinum. (warframe.market)`;
   const online = m.same.online ? `, ${m.same.online} seller${m.same.online > 1 ? 's' : ''} online` : '';
   let standing = '';  // how your roll compares with the listed ones
   if (m.rank_among != null) {
@@ -980,8 +984,8 @@ function rivenMarket(d) {  // warframe.market's listings: rivens with your stats
         ${b.yours ? '' : `<div class="tiny dim">That roll: ${prices(b)}.</div>`}</div></div>`;
   }
   const listing = r => {
-    const copy = r.seller ? `<button class="small" data-act="copy" data-what="Whisper" data-text="${esc(whisper(r))}">`
-      + `${icon('copy')} Whisper</button>` : '';
+    const copy = r.whisper ? `<button class="small" data-act="copy" data-what="Whisper" data-text="${esc(r.whisper)}">`
+      + `${icon('copy')} Whisper</button>` : '';  // the coach builds it in the site's own wording
     return `<div class="src"><span class="tag ${rivCls(r.quality)}">${rivQ(r.quality)}/100</span>
         <div><div><b class="plat">${r.price}</b> · ${esc(capital(r.name || ''))} · rank ${r.rank}
           · ${r.rolls ?? '?'} rolls</div>
@@ -1117,7 +1121,7 @@ function itemPanel(d) {
 </div>
       ${alertBox(d, watching)}
     </div>
-    <div class="grid g2">
+    <div class="grid orderpair">
       <div class="card reveal" style="--i:2"><h3>Sellers online</h3>
         <div class="tiny dim" style="margin-bottom:6px">Cheapest players who are in game. “Buy” copies the
           whisper.</div>

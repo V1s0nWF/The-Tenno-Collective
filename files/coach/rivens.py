@@ -4,12 +4,14 @@ Grading (db/rivens.json, made by tools/rivens.py from the wiki): a trait's value
 with W between 0.9 and 1.1 (u = 0 to 1), so a shown value gives away its roll quality u = (W - 0.9) / 0.2. A negative
 trait is better the smaller it is, so its quality is 1 - u. "Better than X% of rolls" assumes every value in a trait's
 range is equally likely, which is what the formula's u describes.
-Prices: warframe.market's riven auctions, the asking prices of direct sales (up to 100 per search, kept 15 minutes).
+Prices: warframe.market's riven auctions, the asking prices of direct sales (up to 100 per search, kept 15 minutes,
+at most 10 searches a minute as warframe.market's terms ask).
 """
 import math
 import statistics
+import threading
 import time
-from collections import Counter
+from collections import Counter, deque
 from urllib.parse import urlencode
 
 from . import gamedata, market, net
@@ -146,6 +148,26 @@ def _get(url, settings):
     return net.get_json(url, market.headers(settings))
 
 
+# warframe.market's terms (section 11, read 2026-12-12): at most 3 requests a second for listings, which net spaces,
+# and 10 a minute for contracts, which riven searches are
+CONTRACTS_PER_MINUTE = 10
+_contracts = deque()  # when this copy's riven searches of the last minute went out
+_contracts_lock = threading.Lock()
+
+
+def _contract_turn():
+    """Count a riven search against the 10 a minute, or say how long until the next one may go."""
+    with _contracts_lock:
+        now = time.monotonic()
+        while _contracts and now - _contracts[0] >= 60:
+            _contracts.popleft()
+        if len(_contracts) >= CONTRACTS_PER_MINUTE:
+            wait = math.ceil(60 - (now - _contracts[0]))
+            raise net.Busy(f"warframe.market allows {CONTRACTS_PER_MINUTE} riven searches a minute: "
+                           f"try again in {wait} s")
+        _contracts.append(now)
+
+
 def weapons(settings):
     """Riven weapons: [{slug, name, type, group, thumb}], from warframe.market (kept a day)."""
     data, _ = net.cached_json(f"{V2}/riven/weapons", "wfm_riven_weapons.json", 86400, market.headers(settings))
@@ -184,6 +206,7 @@ def auctions(settings, weapon, positive=(), negative=None, sort="price_asc", dir
     url = f"{V1}/auctions/search?{urlencode(q, safe=',/')}"
 
     def fetch():
+        _contract_turn()  # only searches that are sent count: an answer from the cache costs nothing
         raw = _get(url, settings)
         return [_listing(a) for a in (raw.get("payload") or {}).get("auctions") or [] if a.get("visible", True)]
     return market._cached(("riven", url), 900, fetch)
@@ -259,12 +282,14 @@ def report(data, settings, weapon, rank, traits, rolls=None):
             best.update(_prices(exact))
         q = {"type": "riven", "weapon_url_name": weapon, "positive_stats": ",".join(pos),
              "negative_stats": neg or "none", "polarity": "any", "sort_by": "price_asc"}
+        keep = ("price", "rank", "rolls", "quality", "status", "seller", "name")
+        cheapest = [dict({k: x[k] for k in keep}, whisper=market.contract_whisper(x["seller"]) if x["seller"] else None)
+                    for x in exact[:5]]
         out["market"] = {
             "same": {"listings": len(exact), "low": min((x["price"] for x in exact), default=None),
                      "median": _median([x["price"] for x in exact]),
                      "online": sum(1 for x in exact if x["status"] in ("ingame", "online")),
-                     "cheapest": [{k: x[k] for k in ("price", "rank", "rolls", "quality", "status", "seller", "name")}
-                                  for x in exact[:5]]},
+                     "cheapest": cheapest},
             "rank_among": (round(sum(1 for x in graded if x["quality"] < g["quality"]) / len(graded), 3)
                            if graded else None),
             # the others' numbers don't fit: typos, or typed before Hotfix 44.1.3 evened out rivens
