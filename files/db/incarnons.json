@@ -1,0 +1,1282 @@
+{
+ "_about": {
+  "checked": "2026-12-11",
+  "source": "wiki.warframe.com: Incarnon, The Circuit and each Incarnon's own page",
+  "circuit": "weeks[i] is offered in the Steel Path Circuit when (whole weeks since epoch) mod len(weeks) == i; weeks start Monday 00:00 UTC."
+ },
+ "get": {
+  "genesis": "Steel Path Circuit in Duviri (after The Duviri Paradox and Angels of the Zariman, with the Steel Path unlocked): tiers 5 and 10 each let you pick one of the week's five adapters. Or buy this week's adapter once from Cavalero for 120 Platinum, installing resources included. Cavalero in the Chrysalith (Zariman) installs it on a weapon you own.",
+  "zariman": "After Angels of the Zariman, buy its blueprint from Cavalero in the Chrysalith (Zariman) with The Holdfasts standing. Needs Mastery Rank 14; the blueprint can be traded.",
+  "sanctum": "After Whispers in the Walls and The Deadlock Protocol: a rotation reward from Armatus (Deimos, Disruption), or buy the blueprint and parts from Loid in Sanctum Anatomica with Vessel Capillaries.",
+  "isleweaver": "After The Hex, collect Scuttler Husks in Isleweaver (Duviri) and buy the blueprint from Acrithis or Dominus Thrax in the Dormizone."
+ },
+ "circuit": {
+  "epoch": "2026-04-20",
+  "weeks": [
+   [
+    "Vectis",
+    "Stug",
+    "Ballistica",
+    "Destreza",
+    "Obex"
+   ],
+   [
+    "Braton",
+    "Lato",
+    "Skana",
+    "Paris",
+    "Kunai"
+   ],
+   [
+    "Boar",
+    "Gammacor",
+    "Angstrum",
+    "Gorgon",
+    "Anku"
+   ],
+   [
+    "Bo",
+    "Latron",
+    "Furis",
+    "Furax",
+    "Strun"
+   ],
+   [
+    "Lex",
+    "Magistar",
+    "Boltor",
+    "Bronco",
+    "Ceramic Dagger"
+   ],
+   [
+    "Torid",
+    "Dual Toxocyst",
+    "Dual Ichor",
+    "Miter",
+    "Atomos"
+   ],
+   [
+    "Ack & Brunt",
+    "Soma",
+    "Vasto",
+    "Nami Solo",
+    "Burston"
+   ],
+   [
+    "Zylok",
+    "Sibear",
+    "Dread",
+    "Despair",
+    "Hate"
+   ],
+   [
+    "Dera",
+    "Sybaris",
+    "Cestra",
+    "Sicarus",
+    "Okina"
+   ]
+  ]
+ },
+ "genesis": {
+  "Ack & Brunt": {
+   "slot": "melee",
+   "applies": [
+    "Ack & Brunt"
+   ],
+   "install": "20 Pathos Clamps, 70 Dracroots, and 300 Ariette Scales.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Activate this weapon's Incarnon form 6 times in a mission.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: the form lasts 3 minutes (90 seconds for Innodem, Ruvox and Obex) and can't be started again while it's on."
+    },
+    {
+     "text": "Reach 10x combo 10 times.",
+     "where": "Build combo to 10x, spend it with a heavy attack, build it again: one long fight on Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Angstrum": {
+   "slot": "gun",
+   "applies": [
+    "Angstrum",
+    "Prisma Angstrum"
+   ],
+   "install": "20 Pathos Clamps, 70 Ueymag, and 80 Lamentus.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 30 enemies afflicted with 4 or more status effects.",
+     "where": "Abilities that spread many status effects make it easy: Secondary Encumber, Voruna's Fangs of Raksh, Koumei's Bunraku, or Citrine's Fractured Blast and Prismatic Gem. Lower your Ability Strength so they don't steal the kills."
+    }
+   ]
+  },
+  "Anku": {
+   "slot": "melee",
+   "applies": [
+    "Anku"
+   ],
+   "install": "20 Pathos Clamps, 70 Ueymag, and 300 Ariette Scale.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Activate this weapon's Incarnon form 10 times.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: the form lasts 3 minutes (90 seconds for Innodem, Ruvox and Obex) and can't be started again while it's on."
+    },
+    {
+     "text": "Kill 100 enemies with slide attacks with this weapon.",
+     "where": "Slide through the crowds of Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Atomos": {
+   "slot": "gun",
+   "applies": [
+    "Atomos"
+   ],
+   "install": "20 Pathos Clamps, 70 Yao Shrubs and 80 Lamentus.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 30 enemies afflicted with 4 or more status effects.",
+     "where": "Abilities that spread many status effects make it easy: Secondary Encumber, Voruna's Fangs of Raksh, Koumei's Bunraku, or Citrine's Fractured Blast and Prismatic Gem. Lower your Ability Strength so they don't steal the kills."
+    }
+   ]
+  },
+  "Ballistica": {
+   "slot": "gun",
+   "applies": [
+    "Ballistica",
+    "Ballistica Prime",
+    "Rakta Ballistica"
+   ],
+   "install": "20 Pathos Clamps, 80 Kovnik, and 60 Silphsela.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 30 Enemies with this weapons Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 30 Enemies without reloading.",
+     "where": "A crowd of weak enemies, such as Helene (Saturn, Defense); add Ammo Stock if the magazine is small. Turning into the Incarnon form counts as a reload."
+    }
+   ]
+  },
+  "Bo": {
+   "slot": "melee",
+   "applies": [
+    "Bo",
+    "Mk1-Bo",
+    "Bo Prime"
+   ],
+   "install": "20 Pathos Clamps, 70 Dracroot, and 80 Kovnik.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Activate this weapon's Incarnon form 6 times in a mission.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: the form lasts 3 minutes (90 seconds for Innodem, Ruvox and Obex) and can't be started again while it's on."
+    },
+    {
+     "text": "Kill 40 enemies with slide attacks.",
+     "where": "Slide through the crowds of Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Boar": {
+   "slot": "gun",
+   "applies": [
+    "Boar",
+    "Boar Prime"
+   ],
+   "install": "20 Pathos Clamps, 60 Rune Marrow, and 60 Tasoma Extract.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 30 enemies without reloading.",
+     "where": "A crowd of weak enemies, such as Helene (Saturn, Defense); add Ammo Stock if the magazine is small. Turning into the Incarnon form counts as a reload."
+    }
+   ]
+  },
+  "Boltor": {
+   "slot": "gun",
+   "applies": [
+    "Boltor",
+    "Boltor Prime",
+    "Telos Boltor"
+   ],
+   "install": "20 Pathos Clamps, 60 Rune Marrow, and 60 Silphsela.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 40 enemies while sliding.",
+     "where": "Slide through the crowds of Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Braton": {
+   "slot": "gun",
+   "applies": [
+    "Braton",
+    "Mk1-Braton",
+    "Braton Prime",
+    "Braton Vandal"
+   ],
+   "install": "20 Pathos Clamps, 60 Rune Marrow, and 60 Tasoma Extract.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 30 enemies without reloading. (For the purposes of this challenge, the Incarnon transformation itself is counted as a reload.)",
+     "where": "A crowd of weak enemies, such as Helene (Saturn, Defense); add Ammo Stock if the magazine is small. Turning into the Incarnon form counts as a reload."
+    }
+   ]
+  },
+  "Bronco": {
+   "slot": "gun",
+   "applies": [
+    "Bronco",
+    "Bronco Prime"
+   ],
+   "install": "20 Pathos Clamps, 70 Yao Shrub, and 100 Nacreous Pebble.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 10 enemies within 8 seconds 6 times.",
+     "where": "Dense waves of weak enemies: Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Burston": {
+   "slot": "gun",
+   "applies": [
+    "Burston",
+    "Burston Prime"
+   ],
+   "install": "20 Pathos Clamps, 60 Rune Marrow, and 20 Maw Fang.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Get 40 weakpoint hits with this weapon in Incarnon form in a single mission.",
+     "where": "Low-level Grineer have easy heads: Helene (Saturn, Defense) or Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Ceramic Dagger": {
+   "slot": "melee",
+   "applies": [
+    "Ceramic Dagger"
+   ],
+   "install": "20 Pathos Clamps, 70 Dracroot, and 80 Connla Sprouts.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Activate this weapon's Incarnon form 6 times in a mission.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: the form lasts 3 minutes (90 seconds for Innodem, Ruvox and Obex) and can't be started again while it's on."
+    },
+    {
+     "text": "Kill 20 unalerted enemies with a Finisher Attack.",
+     "where": "Finish enemies that haven't noticed you: a low-level Spy or Capture, or turn invisible (Loki, Ivara)."
+    }
+   ]
+  },
+  "Cestra": {
+   "slot": "gun",
+   "applies": [
+    "Cestra"
+   ],
+   "install": "20 Pathos Clamps, 150 Saggen Pearl, and 80 Kovnik.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 30 enemies without reloading.",
+     "where": "A crowd of weak enemies, such as Helene (Saturn, Defense); add Ammo Stock if the magazine is small. Turning into the Incarnon form counts as a reload."
+    }
+   ]
+  },
+  "Dera": {
+   "slot": "gun",
+   "applies": [
+    "Dera",
+    "Dera Vandal"
+   ],
+   "install": "20 Pathos Clamps, 80 Eevani, and 70 Ueymag.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 30 enemies afflicted with 4 or more Status Effects.",
+     "where": "Abilities that spread many status effects make it easy: Secondary Encumber, Voruna's Fangs of Raksh, Koumei's Bunraku, or Citrine's Fractured Blast and Prismatic Gem. Lower your Ability Strength so they don't steal the kills."
+    }
+   ]
+  },
+  "Despair": {
+   "slot": "gun",
+   "applies": [
+    "Despair"
+   ],
+   "install": "20 Pathos Clamps, 60 Silphsela and 70 Yao Shrub.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 40 enemies within 10m.",
+     "where": "Fight up close in a crowd: Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Destreza": {
+   "slot": "melee",
+   "applies": [
+    "Destreza",
+    "Destreza Prime"
+   ],
+   "install": "20 Pathos Clamps, 70 Dracroot, and 60 Rune Marrow.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Activate this weapon's Incarnon form 6 times in a mission.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: the form lasts 3 minutes (90 seconds for Innodem, Ruvox and Obex) and can't be started again while it's on."
+    },
+    {
+     "text": "Reach 10x Combo Multiplier 10 times.",
+     "where": "Build combo to 10x, spend it with a heavy attack, build it again: one long fight on Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Dread": {
+   "slot": "gun",
+   "applies": [
+    "Dread"
+   ],
+   "install": "20 Pathos Clamps, 60 Rune Marrow and 60 Tasoma Extract.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 40 enemies that are at least 40m away.",
+     "where": "Open maps with long sightlines: the Plains of Eidolon (Earth) or Orb Vallis (Venus)."
+    }
+   ]
+  },
+  "Dual Ichor": {
+   "slot": "melee",
+   "applies": [
+    "Dual Ichor"
+   ],
+   "install": "20 Pathos Clamps, 60 Rune Marrow and 80 Kovnik.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Activate this weapon's Incarnon form 6 times.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: the form lasts 3 minutes (90 seconds for Innodem, Ruvox and Obex) and can't be started again while it's on."
+    },
+    {
+     "text": "Kill 29 enemies with Heavy Attacks.",
+     "where": "Low-level crowds, so each heavy attack kills: Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Dual Toxocyst": {
+   "slot": "gun",
+   "applies": [
+    "Dual Toxocyst"
+   ],
+   "install": "20 Pathos Clamps, 70 Yao Shrubs and 80 Eevani.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Get 17 consecutive headshots.",
+     "where": "Body shots and companion hits reset the count. Headshots on invulnerable targets count, so the easy way is the Eidolon Teralyst's big head on the Plains of Eidolon at night."
+    }
+   ]
+  },
+  "Furax": {
+   "slot": "melee",
+   "applies": [
+    "Furax",
+    "Mk1-Furax",
+    "Furax Wraith"
+   ],
+   "install": "20 Pathos Clamps, 70 Dracroot, and 300 Ariette Scales.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Activate this weapon's Incarnon form 6 times in a mission.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: the form lasts 3 minutes (90 seconds for Innodem, Ruvox and Obex) and can't be started again while it's on."
+    },
+    {
+     "text": "Kill 30 enemies affected by Lifted Status.",
+     "where": "Heavy slam attacks lift nearby enemies; kill them while they hang in the air, on Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Furis": {
+   "slot": "gun",
+   "applies": [
+    "Furis",
+    "Mk1-Furis"
+   ],
+   "install": "20 Pathos Clamps, 70 Yao Shrubs, and 80 Lamentus.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 30 enemies afflicted with 4 or more status effects.",
+     "where": "Abilities that spread many status effects make it easy: Secondary Encumber, Voruna's Fangs of Raksh, Koumei's Bunraku, or Citrine's Fractured Blast and Prismatic Gem. Lower your Ability Strength so they don't steal the kills."
+    }
+   ]
+  },
+  "Gammacor": {
+   "slot": "gun",
+   "applies": [
+    "Gammacor",
+    "Synoid Gammacor"
+   ],
+   "install": "20 Pathos Clamps, 70 Ueymag, and 80 Lamentus.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 30 enemies while airborne.",
+     "where": "Bullet jump and aim glide over the crowds of Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Gorgon": {
+   "slot": "gun",
+   "applies": [
+    "Gorgon",
+    "Gorgon Wraith",
+    "Prisma Gorgon"
+   ],
+   "install": "20 Pathos Clamps, 60 Rune Marrow, and 60 Tasoma Extract.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 30 enemies without reloading. (For the purposes of this challenge, the Incarnon transformation itself is counted as a reload.)",
+     "where": "A crowd of weak enemies, such as Helene (Saturn, Defense); add Ammo Stock if the magazine is small. Turning into the Incarnon form counts as a reload."
+    }
+   ]
+  },
+  "Hate": {
+   "slot": "melee",
+   "applies": [
+    "Hate"
+   ],
+   "install": "20 Pathos Clamp, 70 Dracroot and 20 Maw Fang.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Activate this weapon's Incarnon form 6 times in a mission.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: the form lasts 3 minutes (90 seconds for Innodem, Ruvox and Obex) and can't be started again while it's on."
+    },
+    {
+     "text": "Perform 20 Finisher Attacks with only a Melee Weapon equipped.",
+     "where": "Knock enemies down first (heavy slam attacks do it), then use the finisher on them, on Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Kunai": {
+   "slot": "gun",
+   "applies": [
+    "Kunai",
+    "Mk1-Kunai"
+   ],
+   "install": "20 Pathos Clamps, 70 Yao Shrubs, and 80 Eevani.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 60 enemies within 10m.",
+     "where": "Fight up close in a crowd: Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Lato": {
+   "slot": "gun",
+   "applies": [
+    "Lato",
+    "Lato Prime",
+    "Lato Vandal"
+   ],
+   "install": "20 Pathos Clamps, 70 Yao Shrubs, and 100 Nacreous Pebbles.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Get 40 headshots in a single mission.",
+     "where": "Low-level Grineer have easy heads: Helene (Saturn, Defense) or Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Latron": {
+   "slot": "gun",
+   "applies": [
+    "Latron",
+    "Latron Prime",
+    "Latron Wraith"
+   ],
+   "install": "20 Pathos Clamps, 60 Rune Marrow, and 20 Maw Fangs.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 30 enemies that are at least 40m away.",
+     "where": "Open maps with long sightlines: the Plains of Eidolon (Earth) or Orb Vallis (Venus)."
+    }
+   ]
+  },
+  "Lex": {
+   "slot": "gun",
+   "applies": [
+    "Lex",
+    "Lex Prime"
+   ],
+   "install": "20 Pathos Clamps, 70 Yao Shrubs, and 150 Saggen Pearls.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Get 5 headshots with this weapon in Incarnon form in a single mission.",
+     "where": "Low-level Grineer have easy heads: Helene (Saturn, Defense) or Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Magistar": {
+   "slot": "melee",
+   "applies": [
+    "Magistar",
+    "Sancti Magistar"
+   ],
+   "install": "20 Pathos Clamps, 70 Dracroot, and 150 Aggristone.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Activate this weapon's Incarnon form 6 times in a mission.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: the form lasts 3 minutes (90 seconds for Innodem, Ruvox and Obex) and can't be started again while it's on."
+    },
+    {
+     "text": "Perform 20 downed Finisher attacks.",
+     "where": "Knock enemies down first (heavy slam attacks do it), then use the finisher on them, on Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Miter": {
+   "slot": "gun",
+   "applies": [
+    "Miter"
+   ],
+   "install": "20 Pathos Clamps, 60 Rune Marrow and 60 Tasoma Extract.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 31 enemies with Bleed status.",
+     "where": "Mod it for Slash status so most targets bleed, then fight low-level crowds on Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Nami Solo": {
+   "slot": "melee",
+   "applies": [
+    "Nami Solo"
+   ],
+   "install": "20 Pathos Clamps, 70 Dracroot, and 150 Aggristones.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Activate this weapon's Incarnon form 6 times in a mission.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: the form lasts 3 minutes (90 seconds for Innodem, Ruvox and Obex) and can't be started again while it's on."
+    },
+    {
+     "text": "Perform 40 Finisher Attacks with Melee Weapon equipped.",
+     "where": "Knock enemies down first (heavy slam attacks do it), then use the finisher on them, on Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Obex": {
+   "slot": "melee",
+   "applies": [
+    "Obex",
+    "Prisma Obex"
+   ],
+   "install": "20 Pathos Clamps, 100 Nacreous Pebble, and 80 Lamentus.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Activate this weapon's Incarnon Form 6 times in a mission.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: the form lasts 3 minutes (90 seconds for Innodem, Ruvox and Obex) and can't be started again while it's on."
+    },
+    {
+     "text": "Reach 10x Combo Multiplier 10 times.",
+     "where": "Build combo to 10x, spend it with a heavy attack, build it again: one long fight on Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Okina": {
+   "slot": "melee",
+   "applies": [
+    "Okina",
+    "Okina Prime"
+   ],
+   "install": "20 Pathos Clamps, 20 Maw Fang, and 80 Lamentus.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Activate this weapon's Incarnon form 6 times in a mission.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: the form lasts 3 minutes (90 seconds for Innodem, Ruvox and Obex) and can't be started again while it's on."
+    },
+    {
+     "text": "Reach 10x Combo Multiplier 10 times.",
+     "where": "Build combo to 10x, spend it with a heavy attack, build it again: one long fight on Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Paris": {
+   "slot": "gun",
+   "applies": [
+    "Paris",
+    "Mk1-Paris",
+    "Paris Prime"
+   ],
+   "install": "20 Pathos Clamps, 60 Rune Marrow, and 60 Silphsela.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 60 enemies while being at least 4m above them.",
+     "where": "Bullet jump and aim glide over the crowds of Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Sibear": {
+   "slot": "melee",
+   "applies": [
+    "Sibear"
+   ],
+   "install": "20 Pathos Clamps, 70 Dracroot, and 80 Connla Sprouts.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Activate this weapon's Incarnon form 6 times in a mission.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: the form lasts 3 minutes (90 seconds for Innodem, Ruvox and Obex) and can't be started again while it's on."
+    },
+    {
+     "text": "Kill 30 Lifted enemies.",
+     "where": "Heavy slam attacks lift nearby enemies; kill them while they hang in the air, on Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Sicarus": {
+   "slot": "gun",
+   "applies": [
+    "Sicarus",
+    "Sicarus Prime"
+   ],
+   "install": "20 Pathos Clamps, 100 Nacreous Pebble, and 150 Aggristone.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Get 40 weakpoint hits with this weapon in Incarnon form in a single mission.",
+     "where": "Low-level Grineer have easy heads: Helene (Saturn, Defense) or Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Skana": {
+   "slot": "melee",
+   "applies": [
+    "Skana",
+    "Skana Prime",
+    "Prisma Skana"
+   ],
+   "install": "20 Pathos Clamps, 70 Dracroot, and 80 Connla Sprouts.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Activate this weapon's Incarnon form 6 times in a mission.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: the form lasts 3 minutes (90 seconds for Innodem, Ruvox and Obex) and can't be started again while it's on."
+    },
+    {
+     "text": "Reach 10x Combo Multiplier 10 times.",
+     "where": "Build combo to 10x, spend it with a heavy attack, build it again: one long fight on Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Soma": {
+   "slot": "gun",
+   "applies": [
+    "Soma",
+    "Soma Prime"
+   ],
+   "install": "20 Pathos Clamps, 60 Rune Marrow, and 60 Silphsela.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 10 enemies within 8 seconds 10 times in one mission.",
+     "where": "Dense waves of weak enemies: Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Strun": {
+   "slot": "gun",
+   "applies": [
+    "Strun",
+    "Mk1-Strun",
+    "Strun Prime",
+    "Strun Wraith"
+   ],
+   "install": "20 Pathos Clamps, 60 Rune Marrow, and 60 Tasoma Extract.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 30 enemies within 10m.",
+     "where": "Fight up close in a crowd: Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Stug": {
+   "slot": "gun",
+   "applies": [
+    "Stug"
+   ],
+   "install": "20 Pathos Clamps, 150 Aggristone, and 60 Tasoma Extract.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 Enemies with this weapons Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Activate this weapons Incarnon Form 15 times in-mission.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: switch back after each transformation and refill the gauge before the next one."
+    }
+   ]
+  },
+  "Sybaris": {
+   "slot": "gun",
+   "applies": [
+    "Sybaris",
+    "Dex Sybaris",
+    "Sybaris Prime"
+   ],
+   "install": "20 Pathos Clamps, 150 Saggen Pearl, and 70 Ueymag.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Get 40 weakpoint hits with this weapon in Incarnon form in a single mission.",
+     "where": "Low-level Grineer have easy heads: Helene (Saturn, Defense) or Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Torid": {
+   "slot": "gun",
+   "applies": [
+    "Torid"
+   ],
+   "install": "20 Pathos Clamps, 60 Rune Marrow and 20 Maw Fangs.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Activate Incarnon Form 15 times.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: switch back after each transformation and refill the gauge before the next one."
+    }
+   ]
+  },
+  "Vasto": {
+   "slot": "gun",
+   "applies": [
+    "Vasto",
+    "Vasto Prime"
+   ],
+   "install": "20 Pathos Clamps, 70 Yao Shrub, and 150 Saggen Pearl.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 30 enemies while airborne.",
+     "where": "Bullet jump and aim glide over the crowds of Hydron (Sedna, Defense)."
+    }
+   ]
+  },
+  "Vectis": {
+   "slot": "gun",
+   "applies": [
+    "Vectis",
+    "Vectis Prime"
+   ],
+   "install": "20 Pathos Clamps, 80 Eevani, and 150 Saggen Pearls.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 30 enemies that are at least 40m away.",
+     "where": "Open maps with long sightlines: the Plains of Eidolon (Earth) or Orb Vallis (Venus)."
+    }
+   ]
+  },
+  "Zylok": {
+   "slot": "gun",
+   "applies": [
+    "Zylok",
+    "Zylok Prime"
+   ],
+   "install": "20 Pathos Clamps, 70 Yao Shrubs, and 100 Nacreous Pebbles.",
+   "challenges": [
+    {
+     "text": "Complete a solo mission with this weapon equipped.",
+     "where": "Set matchmaking to Solo and finish any short mission with it equipped, such as a Capture."
+    },
+    {
+     "text": "Kill 100 enemies with this weapon's Incarnon Form.",
+     "where": "Fill the Incarnon gauge, then switch into a big crowd: Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Kill 20 enemies with 4 or more active Status Effects.",
+     "where": "Abilities that spread many status effects make it easy: Secondary Encumber, Voruna's Fangs of Raksh, Koumei's Bunraku, or Citrine's Fractured Blast and Prismatic Gem. Lower your Ability Strength so they don't steal the kills."
+    }
+   ]
+  }
+ },
+ "natural": {
+  "Felarx": {
+   "from": "zariman",
+   "slot": "gun",
+   "challenges": [
+    {
+     "text": "Kill 100 enemies with the Felarx.",
+     "where": "Any mission; low-level crowds such as Hydron (Sedna, Defense) are quickest."
+    },
+    {
+     "text": "Kill 8 Eximus with the Felarx's Incarnon Transmutation.",
+     "where": "Every third wave of a Defense mission is full of Eximus, so Hydron (Sedna, Defense) works; Höllvania missions and Netracells have plenty too."
+    },
+    {
+     "text": "Land 20 headshots on Void Angels with Primary fire without reloading.",
+     "where": "Oro Works (Zariman, Void Armageddon): a Ravenous Void Angel appears after every successful cycle, so you get many tries. Every Zariman mission also has one sleeping Angel you can wake."
+    },
+    {
+     "text": "Close 12 Ruptures in Void Flood.",
+     "where": "Everview Arc (Zariman, Void Flood). Put Vitoplast into each Rupture yourself, or it doesn't count."
+    },
+    {
+     "text": "Complete a Solo mission with an Incarnon Weapon equipped in every slot.",
+     "where": "Put Incarnon weapons in all three slots (Genesis ones count, an Exalted weapon doesn't) and finish any mission solo."
+    }
+   ]
+  },
+  "Innodem": {
+   "from": "zariman",
+   "slot": "melee",
+   "challenges": [
+    {
+     "text": "Kill 100 enemies with the Innodem.",
+     "where": "Any mission; low-level crowds such as Hydron (Sedna, Defense) are quickest."
+    },
+    {
+     "text": "Activate Incarnon Form 6 times in a mission.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: the form lasts 3 minutes (90 seconds for Innodem, Ruvox and Obex) and can't be started again while it's on."
+    },
+    {
+     "text": "Complete 3 Heavy Attacks on Thrax Centurions or Legates.",
+     "where": "The Greenway (Zariman, Mobile Defense) or Tuvul Commons (Zariman, Void Cascade), where Thrax show up most."
+    },
+    {
+     "text": "Close 12 Ruptures in Void Flood.",
+     "where": "Everview Arc (Zariman, Void Flood). Put Vitoplast into each Rupture yourself, or it doesn't count."
+    },
+    {
+     "text": "Complete a Solo mission with an Incarnon Weapon equipped in every slot.",
+     "where": "Put Incarnon weapons in all three slots (Genesis ones count, an Exalted weapon doesn't) and finish any mission solo."
+    }
+   ]
+  },
+  "Laetum": {
+   "from": "zariman",
+   "slot": "gun",
+   "challenges": [
+    {
+     "text": "Kill 100 enemies with the Laetum.",
+     "where": "Any mission; low-level crowds such as Hydron (Sedna, Defense) are quickest."
+    },
+    {
+     "text": "Kill 8 Eximus with the Laetum's Incarnon Transmutation.",
+     "where": "Every third wave of a Defense mission is full of Eximus, so Hydron (Sedna, Defense) works; Höllvania missions and Netracells have plenty too."
+    },
+    {
+     "text": "Land 8 headshots on Void Angels with Primary fire without reloading.",
+     "where": "Oro Works (Zariman, Void Armageddon): a Ravenous Void Angel appears after every successful cycle, so you get many tries. Every Zariman mission also has one sleeping Angel you can wake."
+    },
+    {
+     "text": "Close 12 Ruptures in Void Flood.",
+     "where": "Everview Arc (Zariman, Void Flood). Put Vitoplast into each Rupture yourself, or it doesn't count."
+    },
+    {
+     "text": "Complete a Solo mission with an Incarnon Weapon equipped in every slot.",
+     "where": "Put Incarnon weapons in all three slots (Genesis ones count, an Exalted weapon doesn't) and finish any mission solo."
+    }
+   ]
+  },
+  "Onos": {
+   "from": "sanctum",
+   "slot": "gun",
+   "challenges": [
+    {
+     "text": "Kill 100 enemies with the Onos.",
+     "where": "Any mission; low-level crowds such as Hydron (Sedna, Defense) are quickest."
+    },
+    {
+     "text": "Kill 8 Eximus with the Onos's Incarnon Transmutation.",
+     "where": "Every third wave of a Defense mission is full of Eximus, so Hydron (Sedna, Defense) works; Höllvania missions and Netracells have plenty too."
+    },
+    {
+     "text": "Get 5 headshots on Scathing and Mocking Whispers in Albrecht's Laboratories with Primary fire without reloading.",
+     "where": "Any Albrecht's Laboratories mission on Deimos, such as Persto (Survival): touch a floating Grimoire to summon a Whisper."
+    },
+    {
+     "text": "Open 20 Conduits in Disruption on Armatus, Deimos.",
+     "where": "Armatus (Deimos, Disruption)."
+    },
+    {
+     "text": "Complete a Solo mission with an Incarnon Weapon equipped in every slot.",
+     "where": "Put Incarnon weapons in all three slots (Genesis ones count, an Exalted weapon doesn't) and finish any mission solo."
+    }
+   ]
+  },
+  "Phenmor": {
+   "from": "zariman",
+   "slot": "gun",
+   "challenges": [
+    {
+     "text": "Kill 100 enemies with the Phenmor.",
+     "where": "Any mission; low-level crowds such as Hydron (Sedna, Defense) are quickest."
+    },
+    {
+     "text": "Kill 8 Eximus with the Phenmor's Incarnon Transmutation.",
+     "where": "Every third wave of a Defense mission is full of Eximus, so Hydron (Sedna, Defense) works; Höllvania missions and Netracells have plenty too."
+    },
+    {
+     "text": "Land 20 headshots on Void Angels with Primary fire without reloading.",
+     "where": "Oro Works (Zariman, Void Armageddon): a Ravenous Void Angel appears after every successful cycle, so you get many tries. Every Zariman mission also has one sleeping Angel you can wake."
+    },
+    {
+     "text": "Close 12 Ruptures in Void Flood.",
+     "where": "Everview Arc (Zariman, Void Flood). Put Vitoplast into each Rupture yourself, or it doesn't count."
+    },
+    {
+     "text": "Complete a Solo mission with an Incarnon Weapon equipped in every slot.",
+     "where": "Put Incarnon weapons in all three slots (Genesis ones count, an Exalted weapon doesn't) and finish any mission solo."
+    }
+   ]
+  },
+  "Praedos": {
+   "from": "zariman",
+   "slot": "melee",
+   "challenges": [
+    {
+     "text": "Kill 100 enemies with the Praedos.",
+     "where": "Any mission; low-level crowds such as Hydron (Sedna, Defense) are quickest."
+    },
+    {
+     "text": "Activate Incarnon Form 6 times in a mission.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: the form lasts 3 minutes (90 seconds for Innodem, Ruvox and Obex) and can't be started again while it's on."
+    },
+    {
+     "text": "Complete 3 Heavy Attacks on Thrax Centurions or Legates.",
+     "where": "The Greenway (Zariman, Mobile Defense) or Tuvul Commons (Zariman, Void Cascade), where Thrax show up most."
+    },
+    {
+     "text": "Close 12 Ruptures in Void Flood.",
+     "where": "Everview Arc (Zariman, Void Flood). Put Vitoplast into each Rupture yourself, or it doesn't count."
+    },
+    {
+     "text": "Complete a Solo mission with an Incarnon Weapon equipped in every slot.",
+     "where": "Put Incarnon weapons in all three slots (Genesis ones count, an Exalted weapon doesn't) and finish any mission solo."
+    }
+   ]
+  },
+  "Ruvox": {
+   "from": "sanctum",
+   "slot": "melee",
+   "challenges": [
+    {
+     "text": "Kill 100 enemies with the Ruvox.",
+     "where": "Any mission; low-level crowds such as Hydron (Sedna, Defense) are quickest."
+    },
+    {
+     "text": "Kill 8 Eximus with this weapon's Incarnon Transmutation.",
+     "where": "Every third wave of a Defense mission is full of Eximus, so Hydron (Sedna, Defense) works; Höllvania missions and Netracells have plenty too."
+    },
+    {
+     "text": "Inflict 3 Heavy Attacks on Scathing and Mocking Whispers in Albrecht's Laboratories.",
+     "where": "Any Albrecht's Laboratories mission on Deimos, such as Persto (Survival): touch a floating Grimoire to summon a Whisper."
+    },
+    {
+     "text": "Open 20 Conduits in Disruption on Armatus, Deimos.",
+     "where": "Armatus (Deimos, Disruption)."
+    },
+    {
+     "text": "Complete a Solo mission with an Incarnon Weapon equipped in every slot.",
+     "where": "Put Incarnon weapons in all three slots (Genesis ones count, an Exalted weapon doesn't) and finish any mission solo."
+    }
+   ]
+  },
+  "Thalys": {
+   "from": "isleweaver",
+   "slot": "melee",
+   "challenges": [
+    {
+     "text": "Kill 100 enemies with the Thalys.",
+     "where": "Any mission; low-level crowds such as Hydron (Sedna, Defense) are quickest."
+    },
+    {
+     "text": "Kill 8 Eximus enemies with this weapon's Incarnon Transmutation.",
+     "where": "Every third wave of a Defense mission is full of Eximus, so Hydron (Sedna, Defense) works; Höllvania missions and Netracells have plenty too."
+    },
+    {
+     "text": "Perform 20 Ground Finisher attacks.",
+     "where": "Knock enemies down first (heavy slam attacks do it), then use the finisher on them, on Hydron (Sedna, Defense)."
+    },
+    {
+     "text": "Activate Incarnon Form 3 times in a mission.",
+     "where": "In one long mission, such as Hydron (Sedna, Defense) or a 20-minute Survival: the form lasts 3 minutes (90 seconds for Innodem, Ruvox and Obex) and can't be started again while it's on."
+    },
+    {
+     "text": "Complete a Solo mission with an Incarnon Weapon equipped in every slot.",
+     "where": "Put Incarnon weapons in all three slots (Genesis ones count, an Exalted weapon doesn't) and finish any mission solo."
+    }
+   ]
+  }
+ }
+}

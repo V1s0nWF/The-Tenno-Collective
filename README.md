@@ -4,9 +4,9 @@
 
 **A free companion app for Warframe on Windows that always knows what you should do next.**
 
-[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.2_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.3_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)
 
-**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.2, 16 MB). This link always gives you the newest version.
+**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/warframe-coach-updates/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.3, 16 MB). This link always gives you the newest version.
 
 The Tenno Collective sits in your tray and keeps one question answered: *what's the best thing to do right now?* It works
 out your next step from the live world state, your daily and weekly resets, your goals and what your game log says
@@ -54,9 +54,15 @@ A small see-through overlay that never takes your clicks: your next step, reset 
 Warframe writes its log about 10 seconds late, so the reward and star chart panels trail the game by that much.
 
 ### Builds
-- **Your current loadout**, read from the game's log: Warframe, weapons, companion, mods and arcanes. Track it in one click.
+- **My builds:** your own library of every build you save, import or start, grouped by Warframe or weapon. Rename
+  them, save a copy to keep variants, and pick up where you left off.
+- **Import from Overframe:** open a build there, press Ctrl+A then Ctrl+C, and paste it into the coach: it reads the
+  item, every mod (aura and exilus too) and the arcanes.
+- **Your current loadout**, read from the game's log: Warframe, weapons, companion, mods and arcanes. Save it as a
+  build in one click.
 - **Find builds** for any Warframe or weapon: builds from credited guides, starter builds the coach makes from the
-  item's own crit and status numbers, and a link to more community builds on Overframe.
+  item's own crit and status numbers, and a link to more community builds on Overframe. Weapons with an Incarnon
+  form show how to get it, whether it's in this week's Steel Path Circuit, and the best place for each evolution.
 - For every piece you're missing: **where to farm it**, its **warframe.market price**, the **Endo** to max it and a
   **cheaper swap** (Primed Flow → Flow, Galvanized Chamber → Split Chamber, Kronen Prime → Kronen).
 
@@ -69,6 +75,12 @@ anything a goal, see how to farm it, find builds for it, or open it in the Marke
 - Copy a whisper or a trade-chat line in one click. The coach never signs in or trades for you.
 - **Price alerts:** set the price you'd pay and press *Alert me*. The coach checks every 5 minutes, even while you
   play. When someone in game sells it at your price, the HUD tells you and **F10** copies their whisper for chat.
+
+### Riven helper
+Type your riven's weapon, rank, cycles and traits as the game shows them. Each trait gets a score out of 100 with the
+range it could roll and its best value, and the riven gets a grade. It shows how rare the stats are (how many cycles
+and how much Kuva they take to roll, with and without a locked trait), what rivens with your stats ask on
+warframe.market, how many listed ones roll them better and for how much, and which stats sell best for that weapon.
 
 ### Void Fissures
 Pick a relic tier to see which relics **drop right now**, which are vaulted, and which hold a Prime from Varzia's
@@ -115,7 +127,7 @@ two scanners is a common false positive for packaged Python apps), or compare it
 Get-FileHash "$env:USERPROFILE\Downloads\WarframeCoach-windows.zip"
 ```
 
-For version 1.2.2 it should show `D6B3AADB2D31CD3B78D59EC40C414E6C69A7575575718D3A4658E16834D8A518`.
+For version 1.2.3 it should show `2F6829DF74C0EE9DCFFEEC752F0F32C5D38495CFEDCF57192BA76ED58D801D43`.
 
 ## What's in this repository
 

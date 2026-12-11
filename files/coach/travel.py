@@ -440,10 +440,11 @@ class Travel:
         store.save("fortress.json", {"seen": seen[-60:]})
 
     # ---------- the run ----------
-    def go(self, planet, node=None, node_id=None, start=False, skip_esc=False, speed=1.0, say=None, steel=None):
+    def go(self, planet, node=None, node_id=None, start=False, skip_esc=False, speed=1.0, say=None, steel=None,
+           tau_done=False):
         """Take the player to a node, or just to a place when there's no node. `steel` True/False sets the Steel Path
         switch first (None leaves it). Returns {"ok": bool, "text": what to tell the player, ...}. `say(text)` shows a
-        prompt on the HUD while the macro waits for the player's click."""
+        prompt on the HUD while the macro waits for the player's click. `tau_done`: the player finished the Tau quest."""
         c = self.chart
         if ALIASES.get(_norm(planet), _norm(planet)) == "TAU":
             return {"ok": False, "text": "The Tau system's star chart opens after the Tau quest; I'll map it once "
@@ -454,6 +455,9 @@ class Travel:
                 return {"ok": False, "text": f"The {_title(node)} was destroyed: there's nothing there to travel to."}
             return {"ok": False, "text": f"I haven't mapped {node or 'that node'} ({planet}) yet: follow the HUD directions."}
         how = route_of(c, pkey)
+        if how == "tau" and tau_done:  # DE's Hotfix 45.0.2: after the quest, Tau opens Tau's own chart
+            return {"ok": False, "text": "After the Tau quest, Esc > Tau opens Tau's star chart, and the Dark Refractory is the "
+                                         "button at its top right. I haven't mapped that button yet: press it yourself."}
         nav = (c.get("menu") or {}).get("navigation")
         if not how or not nav:
             return {"ok": False, "text": f"I don't know where {planet} is on the star chart yet."}

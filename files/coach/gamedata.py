@@ -26,16 +26,34 @@ PART_WORDS = {"Blueprint", "Chassis", "Neuroptics", "Systems", "Barrel", "Receiv
               "Stars", "Head", "Gauntlet", "Disc", "Boot", "Carapace", "Cerebrum", "Harness", "Wings", "Band",
               "Buckle", "Chain", "Motor", "Casing", "Engine", "Capsule", "Weapon Pod", "Heatsink", "Core",
               "Left Gauntlet", "Right Gauntlet"}
-PLACE_RE = re.compile(r"^(?P<planet>[^/]+)/(?P<node>[^(]+?) \((?:<b>)?(?P<type>[^<)]+)(?:</b>)?\)(?:, Rotation (?P<rot>[A-Z]))?$")
+# The node may hold brackets ("The Index: Endurance (High Risk)") and Tau's places can lack the type ("Fornax/Survival")
+PLACE_RE = re.compile(r"^(?P<planet>[^/]+)/(?P<node>.+?)(?: \((?:<b>)?(?P<type>[^<)]+)(?:</b>)?\))?(?:, Rotation (?P<rot>[A-Z]))?$")
 RELIC_RE = re.compile(r"^(Lith|Meso|Neo|Axi|Requiem|Vanguard) \w+ Relic(?: \((\w+)\))?$")
 REFINE = {None: "Intact", "Exceptional": "Exceptional", "Flawless": "Flawless", "Radiant": "Radiant"}
 
-# Vendor sources the drop tables don't list (checked on the wiki, 2026-12-09).
+# Hotfix 45.0.2 renamed the Caustic mods; warframe.market still lists the old names (checked 2026-12-11).
+RENAMED = {"Caustic Induction": "Caustic Trigger", "Caustic Ruinate": "Caustic Ravage", "Caustic Fortuity": "Caustic Scope",
+           "Caustic Span": "Caustic Reach", "Caustic Bloodlust": "Caustic Furor", "Caustic Severity": "Caustic Edge",
+           "Caustic Barillet": "Caustic Ammo Chain"}
+# Vendor sources the drop tables don't list (checked on the wiki, 2026-12-09; Tau gear 2026-12-11).
+VYATHAN = "Vyathan in Manifold 90-BF (Fornax) sells it for standing; Fornax missions drop it too."
 VENDORS = [
     ("Galvanized ", "Arbitration Honors (any Relay): 20 Vitus Essence. Vitus comes from Arbitrations."),
     ("Primed ", "Baro Ki'Teer (every other weekend, Ducats + Credits) or trade for Platinum."),
     ("Archon ", "Chipper in Kahl's Garrison (Drifter's Camp, Earth): Stock from Kahl's weekly missions."),
+    ("Brysko", "The Tau quest gives his blueprint. Parts: Fornax bounties (Neuroptics in Lastbloom Lounge, Systems in "
+               "Manifold 90-BF, Chassis in Elder Rustgarden) or Takkatamma in Lastbloom Lounge, 20,000 Fornax Alliance "
+               "standing each."),
+    ("Vondar", VYATHAN), ("Rain & Shine", VYATHAN), ("Dabormu", VYATHAN),
+    ("Arcane Transposition", "Fornax bounties, or Helamek (Fornax Alliance) for 5,000 standing; Steel Path Fornax "
+                             "bounties drop it too."),
+    ("Melee Scourge", "Fornax bounties and the Fornax Alliance vendor."),
+    ("Secondary Dauntless", "Fornax bounties and the Fornax Alliance vendor."),
+    ("Shotgun Chipflip", "Fornax bounties and the Fornax Alliance vendor."),
 ]
+# A line of context where the drop tables' source names don't explain themselves (checked on the wiki 2026-12-11).
+TIPS = {name.lower(): "The Hokra Brothers drop it: in Tau's Steel Path they hunt you instead of the Acolytes."
+        for name in ("Arcane Barricade", "Arcane Investment", "Arcane Thermodynamic", "Magus Phase", "Secondary Targe")}
 
 
 def _clean(s):
@@ -49,14 +67,18 @@ def parse_place(place):
         return {"kind": "bounty", "label": place.replace("<b>", "").replace("</b>", "")}
     m = PLACE_RE.match(place)
     if m:
-        return {"kind": "mission", "planet": m["planet"], "node": m["node"].strip(), "type": m["type"],
-                "rotation": m["rot"] or "", "label": f'{m["node"].strip()} ({m["planet"]})'}
+        node = re.sub(r"(?<=\d-)([A-Z][a-z])\b", lambda x: x[1].upper(), m["node"].strip())  # "Manifold 90-Bf" -> 90-BF
+        return {"kind": "mission", "planet": m["planet"], "node": node, "type": m["type"] or node,
+                "rotation": m["rot"] or "", "label": f'{node} ({m["planet"]})'}
     m = RELIC_RE.match(place)
     if m:
         return {"kind": "relic", "relic": place.split(" Relic")[0], "refine": REFINE.get(m.group(2), m.group(2)),
                 "label": place}
     if "Bounty" in place or place.startswith(("Earth/Cetus", "Venus/Orb Vallis", "Deimos/Cambion")):
         return {"kind": "bounty", "label": place.replace("<b>", "").replace("</b>", "")}
+    m = re.fullmatch(r"(.+?) \(Level \d+ - \d+\)", place)  # an enemy: "Hokra-Zef (Level 0 - 100)", "Taro Crewship (Level ...)"
+    if m:
+        return {"kind": "enemy", "label": m[1]}
     return {"kind": "other", "label": place.replace("<b>", "").replace("</b>", "")}
 
 
@@ -99,7 +121,8 @@ class GameData:
             store.log_error("game data load failed", e)
 
     def _load(self, force):
-        age = 0 if force else 3 * DAY
+        # a day, not three: DE's new drop tables came a day or two after Tau, and 3-day-old copies hid every Tau drop
+        age = 0 if force else DAY
         raw = {}
         for cat in MASTERABLE + ["Mods", "Arcanes", "Relics", "Resources", "Node"]:
             raw[cat], _ = net.cached_json(WFCD.format(cat), f"wfcd_{cat}.json", age)
@@ -128,6 +151,11 @@ class GameData:
                                  "thumb": WFM_IMG + en["thumb"] if en.get("thumb") else None,
                                  "set": x.get("setRoot", False)}
             market_by_name[name.lower()] = x["slug"]
+        for new, old in RENAMED.items():  # the game's new name finds the market's old listing until the market renames it
+            slug = market_by_name.get(old.lower())
+            if slug and new.lower() not in market_by_name:
+                market_by_name[new.lower()] = slug
+                market[slug]["aka"] = new
 
         def add_item(x, kind, **extra):
             name = _clean(x.get("name"))
@@ -324,6 +352,8 @@ class GameData:
         for prefix, text in VENDORS:
             if low.startswith(prefix.lower()):
                 out.insert(0, {"kind": "vendor", "label": text, "chance": 100})
+        if low in TIPS:
+            out.insert(0, {"kind": "tip", "label": TIPS[low], "chance": None})
         cur = self.curated.get(low)
         if cur:
             note = " (wiki players' pick)" if not cur.get("verified") else ""
@@ -465,8 +495,13 @@ def _is_part(rest):
 
 def _title(low, base=None):
     if base and low.startswith(base.lower()):
-        return base + low[len(base):].title()
-    return " ".join(w if w.isupper() else w.capitalize() for w in low.split())
+        return base + _roman(low[len(base):].title())
+    return _roman(" ".join(w if w.isupper() else w.capitalize() for w in low.split()))
+
+
+def _roman(name):
+    """Title case writes Railjack parts as "Mk Iii": numerals stay capitals ("Lavan Glazio Mk III")."""
+    return re.sub(r"\b(?:Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii)\b", lambda m: m[0].upper(), name)
 
 
 def _pct(v):

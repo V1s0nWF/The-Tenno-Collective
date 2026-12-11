@@ -1,0 +1,715 @@
+{
+ "_about": {
+  "source": "wiki.warframe.com: Riven Mods (Traits, Base Values, Spliced Values)",
+  "formula": "v = b x 10 x (rank + 1) x disposition x L x W; W = 0.9 + 0.2u",
+  "disposition": 1.2
+ },
+ "multipliers": {
+  "2-0": [
+   0.99,
+   null
+  ],
+  "2-1": [
+   1.2375,
+   -0.495
+  ],
+  "3-0": [
+   0.75,
+   null
+  ],
+  "3-1": [
+   0.9375,
+   -0.75
+  ]
+ },
+ "attributes": {
+  "chance_to_gain_extra_combo_count": {
+   "wiki": "Additional Combo Count Chance",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "melee": 0.00653
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "chance_to_gain_combo_count": {
+   "wiki": "Chance to Gain Combo Count",
+   "spliced": false,
+   "shown": "negpercent",
+   "unit": "%",
+   "b": {
+    "melee": -0.01165
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "ammo_maximum": {
+   "wiki": "Ammo Maximum",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.00555,
+    "shotgun": 0.01,
+    "pistol": 0.01,
+    "archgun": 0.0111
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "damage_vs_corpus": {
+   "wiki": "Damage vs. Corpus",
+   "spliced": false,
+   "shown": "multiply",
+   "unit": "%",
+   "b": {
+    "rifle": 0.005,
+    "shotgun": 0.005,
+    "pistol": 0.005,
+    "archgun": 0.005,
+    "melee": 0.005
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "damage_vs_grineer": {
+   "wiki": "Damage vs. Grineer",
+   "spliced": false,
+   "shown": "multiply",
+   "unit": "%",
+   "b": {
+    "rifle": 0.005,
+    "shotgun": 0.005,
+    "pistol": 0.005,
+    "archgun": 0.005,
+    "melee": 0.005
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "damage_vs_infested": {
+   "wiki": "Damage vs. Infested",
+   "spliced": false,
+   "shown": "multiply",
+   "unit": "%",
+   "b": {
+    "rifle": 0.005,
+    "shotgun": 0.005,
+    "pistol": 0.005,
+    "archgun": 0.005,
+    "melee": 0.005
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "cold_damage": {
+   "wiki": "Cold Damage",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.01,
+    "shotgun": 0.01,
+    "pistol": 0.01,
+    "archgun": 0.0133,
+    "melee": 0.01
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "combo_duration": {
+   "wiki": "Combo Duration",
+   "spliced": false,
+   "shown": "absolute",
+   "unit": "s",
+   "b": {
+    "melee": 0.09
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "critical_chance": {
+   "wiki": "Critical Chance / Critical Chance (x2 for Heavy Attacks)",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.016666,
+    "shotgun": 0.01,
+    "pistol": 0.016666,
+    "archgun": 0.0111,
+    "melee": 0.02
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "critical_chance_on_slide_attack": {
+   "wiki": "Critical Chance for Slide Attack",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "melee": 0.013334
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "critical_damage": {
+   "wiki": "Critical Damage",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.013333,
+    "shotgun": 0.01,
+    "pistol": 0.01,
+    "archgun": 0.0089,
+    "melee": 0.01
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "base_damage_/_melee_damage": {
+   "wiki": "Damage / Melee Damage",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.0183333,
+    "shotgun": 0.0183,
+    "pistol": 0.0244,
+    "archgun": 0.0111,
+    "melee": 0.0183
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "electric_damage": {
+   "wiki": "Electricity Damage",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.01,
+    "shotgun": 0.01,
+    "pistol": 0.01,
+    "archgun": 0.0133,
+    "melee": 0.01
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "heat_damage": {
+   "wiki": "Heat Damage",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.01,
+    "shotgun": 0.01,
+    "pistol": 0.01,
+    "archgun": 0.0133,
+    "melee": 0.01
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "finisher_damage": {
+   "wiki": "Finisher Damage",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "melee": 0.0133
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "fire_rate_/_attack_speed": {
+   "wiki": "Fire Rate (x2 for Bows) / Attack Speed",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.00667,
+    "shotgun": 0.01,
+    "pistol": 0.0083,
+    "archgun": 0.00667,
+    "melee": 0.0061
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "projectile_speed": {
+   "wiki": "Projectile Speed",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.01,
+    "shotgun": 0.01,
+    "pistol": 0.01
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "channeling_damage": {
+   "wiki": "Initial Combo",
+   "spliced": false,
+   "shown": "absolute",
+   "unit": "",
+   "b": {
+    "melee": 0.27224
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "impact_damage": {
+   "wiki": "Impact Damage",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.013333,
+    "shotgun": 0.013333,
+    "pistol": 0.013333,
+    "archgun": 0.01,
+    "melee": 0.0133
+   },
+   "never_curse": false,
+   "physical": true
+  },
+  "magazine_capacity": {
+   "wiki": "Magazine Capacity",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.005555,
+    "shotgun": 0.005555,
+    "pistol": 0.005555,
+    "archgun": 0.0067
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "channeling_efficiency": {
+   "wiki": "Heavy Attack Efficiency",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "melee": 0.00816
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "multishot": {
+   "wiki": "Multishot",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.01,
+    "shotgun": 0.0133,
+    "pistol": 0.0133,
+    "archgun": 0.0067
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "toxin_damage": {
+   "wiki": "Toxin Damage",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.01,
+    "shotgun": 0.01,
+    "pistol": 0.01,
+    "archgun": 0.0133,
+    "melee": 0.01
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "punch_through": {
+   "wiki": "Punch Through",
+   "spliced": false,
+   "shown": "absolute",
+   "unit": "m",
+   "b": {
+    "rifle": 0.03,
+    "shotgun": 0.03,
+    "pistol": 0.03,
+    "archgun": 0.03
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "puncture_damage": {
+   "wiki": "Puncture Damage",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.01333,
+    "shotgun": 0.01333,
+    "pistol": 0.01333,
+    "archgun": 0.01,
+    "melee": 0.0133
+   },
+   "never_curse": false,
+   "physical": true
+  },
+  "reload_speed": {
+   "wiki": "Reload Speed",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.005555,
+    "shotgun": 0.005555,
+    "pistol": 0.005555,
+    "archgun": 0.0111
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "range": {
+   "wiki": "Range",
+   "spliced": false,
+   "shown": "absolute",
+   "unit": "m",
+   "b": {
+    "melee": 0.02158
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "slash_damage": {
+   "wiki": "Slash Damage",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.013333,
+    "shotgun": 0.013333,
+    "pistol": 0.013333,
+    "archgun": 0.01,
+    "melee": 0.0133
+   },
+   "never_curse": false,
+   "physical": true
+  },
+  "status_chance": {
+   "wiki": "Status Chance",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.01,
+    "shotgun": 0.01,
+    "pistol": 0.01,
+    "archgun": 0.0067,
+    "melee": 0.01
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "status_duration": {
+   "wiki": "Status Duration",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.01111,
+    "shotgun": 0.01111,
+    "pistol": 0.01111,
+    "archgun": 0.01111,
+    "melee": 0.01111
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "recoil": {
+   "wiki": "Weapon Recoil",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": -0.01,
+    "shotgun": -0.01,
+    "pistol": -0.01,
+    "archgun": -0.01
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "zoom": {
+   "wiki": "Zoom",
+   "spliced": false,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.006666,
+    "shotgun": 0.004666,
+    "pistol": 0.0089,
+    "archgun": 0.006666
+   },
+   "never_curse": false,
+   "physical": false
+  },
+  "ammo_efficiency": {
+   "wiki": "Ammo Efficiency",
+   "spliced": true,
+   "shown": "negpercent",
+   "unit": "%",
+   "b": {
+    "rifle": -0.005,
+    "shotgun": -0.005,
+    "pistol": -0.005,
+    "archgun": -0.005
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "blast": {
+   "wiki": "Blast Damage",
+   "spliced": true,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.01,
+    "shotgun": 0.01,
+    "pistol": 0.01,
+    "archgun": 0.01,
+    "melee": 0.01
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "corrosive": {
+   "wiki": "Corrosive Damage",
+   "spliced": true,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.01,
+    "shotgun": 0.01,
+    "pistol": 0.01,
+    "archgun": 0.01,
+    "melee": 0.01
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "damage_to_orokin": {
+   "wiki": "Damage vs. Orokin",
+   "spliced": true,
+   "shown": "multiply",
+   "unit": "%",
+   "b": {
+    "rifle": 0.005,
+    "shotgun": 0.005,
+    "pistol": 0.005,
+    "archgun": 0.005,
+    "melee": 0.005
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "damage_to_scaldra": {
+   "wiki": "Damage vs. Scaldra",
+   "spliced": true,
+   "shown": "multiply",
+   "unit": "%",
+   "b": {
+    "rifle": 0.005,
+    "shotgun": 0.005,
+    "pistol": 0.005,
+    "archgun": 0.005,
+    "melee": 0.005
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "damage_to_techrot": {
+   "wiki": "Damage vs. Techrot",
+   "spliced": true,
+   "shown": "multiply",
+   "unit": "%",
+   "b": {
+    "rifle": 0.005,
+    "shotgun": 0.005,
+    "pistol": 0.005,
+    "archgun": 0.005,
+    "melee": 0.005
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "gas": {
+   "wiki": "Gas Damage",
+   "spliced": true,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.01,
+    "shotgun": 0.01,
+    "pistol": 0.01,
+    "archgun": 0.01,
+    "melee": 0.01
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "heavy_attack_wind_up_speed": {
+   "wiki": "Heavy Attack Wind Up Speed",
+   "spliced": true,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "melee": 0.0133
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "magnetic": {
+   "wiki": "Magnetic Damage",
+   "spliced": true,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.01,
+    "shotgun": 0.01,
+    "pistol": 0.01,
+    "archgun": 0.01,
+    "melee": 0.01
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "melee_damage_on_heavy_attack": {
+   "wiki": "Melee Damage On Heavy Attack",
+   "spliced": true,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "melee": 0.0133
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "parry_angle": {
+   "wiki": "Parry Angle",
+   "spliced": true,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "melee": 0.009
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "radiation": {
+   "wiki": "Radiation Damage",
+   "spliced": true,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.01,
+    "shotgun": 0.01,
+    "pistol": 0.01,
+    "archgun": 0.01,
+    "melee": 0.01
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "magazine_reloaded_s_when_holstered": {
+   "wiki": "Reload While Holstered",
+   "spliced": true,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.01,
+    "shotgun": 0.01,
+    "pistol": 0.01
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "slam_attack_damage": {
+   "wiki": "Slam Attack Damage",
+   "spliced": true,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "melee": 0.0133
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "status_damage": {
+   "wiki": "Status Damage",
+   "spliced": true,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.01,
+    "shotgun": 0.01,
+    "pistol": 0.01,
+    "archgun": 0.01,
+    "melee": 0.01
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "viral": {
+   "wiki": "Viral Damage",
+   "spliced": true,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.01,
+    "shotgun": 0.01,
+    "pistol": 0.01,
+    "archgun": 0.01,
+    "melee": 0.01
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "weak_point_damage": {
+   "wiki": "Weakpoint Damage",
+   "spliced": true,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.025,
+    "shotgun": 0.025,
+    "pistol": 0.025,
+    "archgun": 0.025
+   },
+   "never_curse": true,
+   "physical": false
+  },
+  "weak_point_critical_chance": {
+   "wiki": "Weakpoint Critical Chance",
+   "spliced": true,
+   "shown": "percent",
+   "unit": "%",
+   "b": {
+    "rifle": 0.0275,
+    "shotgun": 0.0275,
+    "pistol": 0.0275,
+    "archgun": 0.0275
+   },
+   "never_curse": true,
+   "physical": false
+  }
+ }
+}

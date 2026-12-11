@@ -75,7 +75,7 @@ def summarize(ws):
     nw = ws.get("nightwave") or {}
     if nw.get("activeChallenges"):
         out["nightwave"] = {"season": nw.get("season"), "expiry": nw.get("expiry"),
-                            "challenges": [{"id": c.get("id"), "title": c.get("title"), "desc": c.get("desc"),
+                            "challenges": [{"id": c.get("id"), **_act(c.get("title"), c.get("desc")),
                                             "standing": c.get("reputation"), "daily": c.get("isDaily"),
                                             "elite": c.get("isElite"), "expiry": c.get("expiry")}
                                            for c in nw["activeChallenges"]]}
@@ -92,13 +92,15 @@ def summarize(ws):
                        ("cambionCycle", "Cambion Drift"), ("zarimanCycle", "Zariman"), ("duviriCycle", "Duviri")):
         c = ws.get(key) or {}
         if c.get("expiry"):
-            cycles[label] = {"state": c.get("state"), "expiry": c.get("expiry")}
+            cycles[label] = {"state": (c.get("state") or "").capitalize() or None, "expiry": c.get("expiry")}  # "fass" -> "Fass"
     out["cycles"] = cycles
     dc = ws.get("duviriCycle") or {}
     out["circuit"] = {c.get("category"): [_pretty(x) for x in c.get("choices") or []] for c in dc.get("choices") or []}
     out["events"] = [{"name": e.get("description"), "tooltip": e.get("tooltip"), "node": e.get("node"), "expiry": e.get("expiry"),
                       "progress": e.get("health") if e.get("health") is not None else e.get("currentScore"),
-                      "rewards": sorted({i for r in e.get("rewards") or [] for i in r.get("items") or []})}
+                      "rewards": sorted({i for r in e.get("rewards") or [] for i in r.get("items") or []}),
+                      # where an event's own node is a code ("Birog"), the Relay it sits beside says where to look
+                      "victim": e.get("victimNode"), "drops": sorted(set(e.get("archwingDrops") or []))}
                      for e in ws.get("events") or [] if not e.get("expired")]
     arch = []
     for x in ws.get("archimedeas") or []:
@@ -129,6 +131,14 @@ def summarize(ws):
 def _node(name):
     """New nodes come through as code names until the data catches up after an update ("TauNode124")."""
     return "Tau System" if re.fullmatch(r"TauNode\d+", name or "") else name
+
+
+def _act(title, desc):
+    """A Nightwave act DE hasn't written yet comes titled from its code ("Season Weekly Hard High Ground") with a
+    "[PH] ..." description: keep the act's own name and drop the placeholder."""
+    if (desc or "").startswith("[PH]"):
+        return {"title": re.sub(r"^Season (?:Daily|Weekly)(?: Hard)? (?=\S)", "", title or "") or title, "desc": None}
+    return {"title": title, "desc": desc}
 
 
 def _pretty(code):

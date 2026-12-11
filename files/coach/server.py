@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import market, store
+from . import builds, market, store
 
 
 def engine_mr(app):
@@ -72,7 +72,8 @@ def make_handler(app, port):
                     return self._events()
                 if url.path == "/api/search":
                     kinds = set(filter(None, q.get("kinds", "").split(","))) or None
-                    return self._send(200, app.game.search(q.get("q", ""), kinds=kinds) if app.game.ready else [])
+                    return self._send(200, app.game.search(q.get("q", ""), kinds=kinds) + builds.unlisted(
+                        app.game, app.db["builds"], q.get("q", ""), kinds) if app.game.ready else [])
                 if url.path == "/api/info":
                     return self._send(200, app.game.info(q.get("name", "")) if app.game.ready else {"error": "Game data is still loading."})
                 if url.path == "/api/tierlist":
@@ -108,13 +109,18 @@ def make_handler(app, port):
                     return self._send(200, rep)
                 if url.path == "/api/market/search":
                     term = q.get("q", "").lower().strip()
-                    hits = [m for m in app.game.market.values() if term and term in m["name"].lower()]
+                    hits = [m for m in app.game.market.values()
+                            if term and (term in m["name"].lower() or term in (m.get("aka") or "").lower())]
                     hits.sort(key=lambda m: (not m["name"].lower().startswith(term), len(m["name"])))
                     return self._send(200, hits[:15])
                 if url.path == "/api/achievements":
                     return self._send(200, app.achievement_list(None, engine_mr(app)))
                 if url.path == "/api/relic":
                     return self._send(200, app.relic_report(q.get("name")))
+                if url.path == "/api/riven/weapons":
+                    return self._send(200, app.riven_weapons())
+                if url.path == "/api/riven/attributes":
+                    return self._send(200, app.riven_attributes())
                 if url.path == "/api/relics":
                     term = q.get("q", "").lower()
                     names = [r for r in app.game.relics if term in r.lower()] if app.game.ready else []
@@ -174,6 +180,10 @@ def make_handler(app, port):
                     return self._send(200, app.apply(body))
                 if url.path == "/api/settings":
                     return self._send(200, app.set_settings(body))
+                if url.path == "/api/riven/report":
+                    return self._send(200, app.riven_report(body))
+                if url.path == "/api/build/import":
+                    return self._send(200, app.import_build(body))
                 if url.path == "/api/refresh":
                     what = body.get("what")
                     if what == "world":

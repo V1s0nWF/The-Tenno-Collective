@@ -415,4 +415,8 @@ body.hud #hud { display: block; }
 .mchip { padding: 4px 8px; border-radius: 7px; font-size: .76rem; border: 1px solid var(--line); background: color-mix(in srgb, var(--fg) 4%, transparent); color: var(--fg2); }
 .mchip.have { border-color: color-mix(in srgb, var(--good) 45%, transparent); color: var(--good); }
 .mchip.arc { border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); }
+.mchip.new { border-style: dashed; color: var(--warn); }
+textarea { display: block; width: 100%; margin-top: 12px; font: inherit; font-size: .85rem; color: var(--fg); resize: vertical; min-height: 96px; background: color-mix(in srgb, var(--bg) 60%, transparent); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; outline: none; }
+textarea:focus, input.bname:focus { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+input.bname { flex: 1; min-width: 200px; font: 700 1.2rem/1.2 var(--head); }
 .card:has(.suggest) { z-index: 30; }  /* a search's suggestions must open over the next card, not under it */

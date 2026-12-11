@@ -67,6 +67,7 @@ const S = {
   achData: null, achFilter: 'missing', achCat: 'All', achSort: 'easy', achQ: '', achOpen: new Set(),
   fbName: null, fbData: null, tierData: null, tierCat: 'warframes', tierFor: 'All', tierSel: null, tierInfo: null,
   buildOpen: null, buildData: null, prices: {}, planq: '', modq: '', relicTiers: {}, relicQ: '', showVaulted: false,
+  btab: 'mine', bq: '', bname: null, imp: null, impText: '', impName: null, impItem: null,
 };
 
 const VIEWS = [
@@ -94,7 +95,8 @@ const FOCUS = {
   chill: ['Chill', 'Short, low-effort tasks only'], achievements: ['Achievements', 'Your easiest missing Steam achievements'],
 };
 const AVOID = [['icebind', 'The Icebind'], ['descendia', 'The Descendia'], ['deep_archimedea', 'Deep Archimedea'], ['temporal_archimedea', 'Temporal Archimedea'],
-  ['netracells', 'Netracells'], ['clan_initiative', 'Clan initiative'], ['clem', 'Clem'], ['kahl', "Kahl's Garrison"], ['focus', 'Focus cap'], ['standing', 'Syndicate standing']];
+  ['netracells', 'Netracells'], ['clan_initiative', 'Clan initiative'], ['clem', 'Clem'], ['kahl', "Kahl's Garrison"], ['focus', 'Focus cap'], ['standing', 'Syndicate standing'],
+  ['fornax_bounties', 'Fornax bounties'], ['cleaving_glaive', 'Perita standing'], ['catulast_aya', "Catulast's Aya"], ['arbitration', 'Arbitrations']];
 
 // ---------------- time ----------------
 const secsTo = iso => iso ? (Date.parse(iso) - Date.now()) / 1000 : NaN;
@@ -472,6 +474,113 @@ function alertBox(d, watching) {
   return `<div class="alertbox"><b>${icon('bell')} Price alert</b><div class="tiny dim" style="margin:4px 0 8px">${cheapest ? `Cheapest seller in game now: ${cheapest}p. ` : ''}Set the price you'd pay. When someone in game sells it for that or less, the HUD tells you and ${esc(key('copy'))} copies their whisper for chat.</div>
     <div class="row wrap"><span class="row small">Alert me at <input id="wbelow" type="number" min="1" value="${cheapest ? Math.max(1, Math.floor(cheapest * 0.85)) : ''}" style="width:90px"> p or less</span><button class="small primary" data-act="watch-add" data-slug="${esc(d.slug)}">${icon('bell')} Alert me</button></div></div>`;
 }
+// ----- Riven helper (Market tab) -----
+const RIV_COL = { kitgun: 'pistol', zaw: 'melee' };
+const aan = s => /^[aeiou]/i.test(s) ? 'an' : 'a';
+const rivName = slug => (S.rivAttrs || []).find(a => a.slug === slug)?.name || slug;
+const rivAttr = slug => (S.rivAttrs || []).find(a => a.slug === slug) || {};
+function rivValue(slug, v) {  // as the riven shows it: +182.6%, -49.6%, x1.46, 2.7m
+  const a = rivAttr(slug), n = +v;
+  if (a.shown === 'multiply') return `x${n.toFixed(2)}`;
+  if (a.shown === 'absolute') return `${n > 0 ? '+' : ''}${n}${a.unit || ''}`;
+  return `${n > 0 ? '+' : ''}${n}%`;
+}
+const rivQ = q => q == null ? '–' : `${Math.round(q * 100)}`;
+const rivCls = q => q == null ? '' : q >= .75 ? 'good' : q >= .5 ? 'info' : q >= .25 ? 'warn' : 'bad';
+function rivenForm() {
+  const w = S.rivW, col = w ? (RIV_COL[w.type] || w.type) : null;
+  const attrs = (S.rivAttrs || []).filter(a => !col || a.columns.includes(col));
+  const opts = (sel, ok) => `<option value="">Pick a stat</option>${attrs.filter(ok).map(a => `<option value="${esc(a.slug)}" ${a.slug === sel ? 'selected' : ''}>${esc(a.name)}${a.spliced ? ' (spliced)' : ''}</option>`).join('')}`;
+  const row = (k, positive) => `<div class="row" style="gap:8px;margin-top:8px"><span class="tag ${positive ? 'good' : 'warn'}" style="min-width:28px;text-align:center">${positive ? '+' : '−'}</span>
+    <select data-act="riv-s${k}" style="flex:1">${opts(S['riv-s' + k], a => positive ? !a.negativeOnly : !a.positiveOnly)}</select>
+    <input type="number" step="0.01" placeholder="${positive ? 'e.g. 182.6' : 'e.g. -49.6'}" value="${esc(S['rivv' + k] || '')}" data-input="rivv${k}" style="width:120px" aria-label="Value"></div>`;
+  return `<div class="card reveal" style="--i:1"><h2>${icon('star')} Riven helper</h2>
+    <p class="small muted" style="margin-top:4px">Type your riven's weapon, rank and traits as the game shows them. The coach grades each roll with the wiki's formula and prices it from what warframe.market has listed.</p>
+    <div class="row wrap" style="gap:10px;margin-top:12px;align-items:flex-end">
+      <div class="bigsearch" style="flex:1;min-width:220px">${w?.thumb ? `<img class="thumb" src="${esc(w.thumb)}" alt="" style="position:absolute;left:8px;top:7px;width:26px;height:26px">` : icon('search')}<input id="rivq" type="search" autocomplete="off" placeholder="Weapon, e.g. Torid" value="${esc(S.rivq || '')}" data-input="rivq"><div id="rivsug"></div></div>
+      <label class="small">Mod rank <select data-act="riv-rank">${[8, 7, 6, 5, 4, 3, 2, 1, 0].map(r => `<option value="${r}" ${String(S['riv-rank'] ?? 8) === String(r) ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
+      <label class="small" title="The number by the circular arrow at the bottom right of the riven">Cycles <input type="number" min="0" step="1" placeholder="0" value="${esc(S.rivrolls ?? '')}" data-input="rivrolls" style="width:80px"></label></div>
+    ${w ? `<div class="tiny dim" style="margin-top:6px">${esc(w.name)}: ${aan(w.type)} ${esc(w.type)} riven. Faction damage is typed as shown (x1.46); recoil and zoom keep their sign.</div>` : ''}
+    <div style="margin-top:6px">${row(0, true)}${row(1, true)}${row(2, true)}${row('n', false)}</div>
+    <div class="row wrap" style="margin-top:12px"><button class="primary" data-act="riv-grade" ${w && !S.rivBusy ? '' : 'disabled'}>${S.rivBusy ? '<span class="spinner"></span> Checking…' : `${icon('check')} Grade and price it`}</button>
+      <button class="ghost small" data-act="riv-reset">${icon('x')} Clear</button></div>
+    <div class="tiny dim" style="margin-top:8px">The third positive and the negative are optional. Leave a value empty to skip that trait.</div></div>`;
+}
+function rivenResult(d) {
+  if (!d) return '';
+  if (d.error) return `<div class="card"><p class="bad">${esc(d.error)}</p></div>`;
+  const g = d.grade, m = d.market || {}, wn = esc(d.weapon.name);
+  const traits = g.traits.map(t => `<div class="src" style="align-items:center"><span class="tag ${t.positive ? 'good' : 'warn'}">${t.positive ? '+' : '−'}</span>
+      <div style="flex:1"><div><b>${esc(rivName(t.slug))}</b> ${esc(rivValue(t.slug, t.value))}${t.spliced ? ' <span class="tag">spliced</span>' : ''}${t.impossible ? ' <span class="tag bad">can’t be</span>' : ''}</div>
+        <div class="bar" style="margin:6px 0 4px"><i style="--p:${Math.round((t.quality || 0) * 100)}%"></i></div>
+        <div class="tiny dim">Could roll ${esc(rivValue(t.slug, t.range[0]))} to ${esc(rivValue(t.slug, t.range[1]))}${t.positive ? '' : ' (smaller is better)'} · best: ${esc(rivValue(t.slug, t.best))}</div></div>
+      <span class="pct"><span class="tag ${rivCls(t.quality)}">${rivQ(t.quality)}/100</span></span></div>`).join('');
+  const nameList = xs => xs.map(s => esc(rivName(s))).join(', ');
+  const num = x => Number(x).toLocaleString('en-US');
+  const mil = x => x >= 1e6 ? `${(x / 1e6).toFixed(1)} million` : num(Math.round(x / 100) * 100);
+  const o = d.odds, k = d.kuva, curse = g.traits.find(t => !t.positive);
+  const rare = o ? `<div class="src"><span class="tag accent">how rare</span><div>
+      <div>About <b>1 in ${num(o.positives)}</b> cycles rolls these ${g.traits.length - (curse ? 1 : 0)} positives: roughly ${mil(o.kuva)} Kuva. With ${curse ? `a ${esc(rivName(curse.slug))} curse` : 'no curse'} as well, 1 in ${num(o.exact)}.</div>
+      <div class="tiny dim">Lock one of them while cycling and it's 1 in ${num(o.locked)}, at double the cost: about ${mil(o.kuva_locked)} Kuva. Counted from the ${o.pool} traits ${aan(d.weapon.name)} ${wn} riven can roll, as if each were equally likely: DE hasn't published the real odds.</div></div></div>` : '';
+  const spent = k ? `<div class="src"><span class="tag">Kuva</span><div><div>Cycled ${num(k.rolls)} time${k.rolls === 1 ? '' : 's'}: about ${num(k.spent)} Kuva in it so far.</div>
+      <div class="tiny dim">The next cycle costs ${num(k.next)} Kuva, or ${num(k.next_locked)} with a trait locked.</div></div></div>` : '';
+  const prices = p => p.listings ? `${p.listings}${p.listings >= 100 ? '+' : ''} listed from <b class="plat">${p.low}</b>, middle ${p.median}p` : 'none listed right now';
+  let market = '';
+  if (m.error) market = `<p class="small bad">${esc(m.error)}</p>`;
+  else if (m.same) {
+    const b = m.best || {};
+    const whisper = r => `/w ${r.seller} Hi! I want to buy your ${d.weapon.name} ${r.name ? r.name.replace(/^./, c => c.toUpperCase()) : ''} riven for ${r.price} platinum. (warframe.market)`;
+    market = `<h3 style="margin-top:4px">${icon('coin')} On warframe.market</h3>
+      <div class="src"><span class="tag accent">your stats</span><div><div>${prices(m.same)}${m.same.online ? `, ${m.same.online} seller${m.same.online > 1 ? 's' : ''} online` : ''}.</div>
+        ${m.rank_among != null ? `<div class="tiny dim">Your roll is better than ${Math.round(m.rank_among * 100)}% of ${m.graded < m.same.listings ? `the ${m.graded} whose numbers fit this riven (the other ${m.same.listings - m.graded} have typos, or numbers from before Hotfix 44.1.3 evened out riven stats)` : 'them'}.${m.better.listings ? ` ${m.better.listings} better roll${m.better.listings > 1 ? 's' : ''} ask from ${m.better.low}p (middle ${m.better.median}p).` : ' None listed rolls these stats better.'}</div>` : ''}</div></div>
+      ${b.pos?.length ? `<div class="src"><span class="tag warn">sells best</span><div><div>${b.yours ? '<b>You have it:</b> ' : ''}${nameList(b.pos)}${b.curse ? `, usually with a ${esc(rivName(b.curse))} curse` : ''}.</div>
+        <div class="tiny dim">How often each stat is on the ${b.sample} priciest fixed-price ${wn} rivens: ${b.share.map(s => `${esc(rivName(s.slug))} ${Math.round(s.share * 100)}%`).join(' · ')}.</div>
+        ${b.yours ? '' : `<div class="tiny dim">That roll: ${prices(b)}.</div>`}</div></div>` : ''}
+      <div class="src"><span class="tag">any ${wn}</span><div><div>${prices(m.weapon)}.</div><div class="tiny dim">The cheapest end: weak rolls and leftovers.</div></div></div>
+      ${m.same.cheapest?.length ? `<h4 style="margin-top:12px">Cheapest with your stats</h4>${m.same.cheapest.map(r => `<div class="src"><span class="tag ${rivCls(r.quality)}">${rivQ(r.quality)}/100</span>
+        <div><div><b class="plat">${r.price}</b> · ${esc((r.name || '').replace(/^./, c => c.toUpperCase()))} · rank ${r.rank} · ${r.rolls ?? '?'} rolls</div><div class="tiny dim">${esc(r.seller || '')} · ${esc(r.status || '')}</div></div>
+        ${r.seller ? `<button class="small" data-act="copy" data-what="Whisper" data-text="${esc(whisper(r))}">${icon('copy')} Whisper</button>` : ''}</div>`).join('')}` : ''}
+      <div class="row wrap" style="margin-top:10px"><a class="btn small" href="${esc(m.url)}" target="_blank" rel="noopener">${icon('ext')} See them on warframe.market</a></div>
+      <p class="tiny dim" style="margin-top:8px">These are asking prices; trades often settle lower. Quality on listings comes from the same formula, using each seller's numbers.</p>`;
+  }
+  return `<div class="card reveal" style="--i:2"><div class="row top">${d.weapon.thumb ? `<img class="thumb big" src="${esc(d.weapon.thumb)}" alt="">` : ''}<div style="flex:1">
+      <h2>${wn} riven: <span class="${rivCls(g.quality)}">${esc(g.label || '?')}</span> ${g.quality != null ? `<span class="dim">${rivQ(g.quality)}/100</span>` : ''}</h2>
+      ${g.better_than != null ? `<div class="small muted" style="margin-top:4px">Better than ${(g.better_than * 100).toFixed(g.better_than > .99 ? 1 : 0)}% of the rolls these stats can have (rank ${g.rank}).</div>` : ''}</div></div>
+    ${g.errors?.length ? `<div class="nodechip warnchip" style="display:block;margin-top:10px">${g.errors.map(esc).join('<br>')}</div>` : ''}
+    <div style="margin-top:10px">${traits}${rare}${spent}</div>
+    <hr class="sep">${market}</div>`;
+}
+const rivenView = () => rivenForm() + rivenResult(S.rivData);
+async function loadRivenLists() {
+  if (S.rivLoading || (S.rivWeapons && S.rivAttrs)) return;
+  S.rivLoading = true;
+  try {
+    const [w, a] = await Promise.all([api.get('/api/riven/weapons'), api.get('/api/riven/attributes')]);
+    S.rivWeapons = Array.isArray(w) ? w : []; S.rivAttrs = a;
+    if (w?.error) toast(w.error, 'error');
+  } catch (e) { toast(e.message, 'error'); }
+  S.rivLoading = false; S.last = ''; render();
+}
+const rivenSuggest = q => {
+  if (q.length < 2 || !S.rivWeapons) return suggestBox('#rivsug', [], () => { });
+  const low = q.toLowerCase();
+  const hits = S.rivWeapons.filter(w => w.name.toLowerCase().includes(low))
+    .sort((a, b) => (b.name.toLowerCase().startsWith(low) - a.name.toLowerCase().startsWith(low)) || a.name.length - b.name.length).slice(0, 12);
+  suggestBox('#rivsug', hits.map(w => ({ ...w, kind: w.type })), w => { S.rivW = w; S.rivq = w.name; S.rivData = null; S.last = ''; render(); });
+};
+async function gradeRiven() {
+  const traits = [];
+  for (const k of [0, 1, 2, 'n']) {
+    const slug = S['riv-s' + k], v = S['rivv' + k];
+    if (slug && v !== undefined && v !== '' && !isNaN(+v)) traits.push({ slug, value: +v, positive: k !== 'n' });
+  }
+  if (traits.filter(t => t.positive).length < 2) return toast('A riven has at least 2 positive traits: pick their stats and type their numbers.', 'error');
+  S.rivBusy = true; S.last = ''; render();
+  const rolls = S.rivrolls === undefined || S.rivrolls === '' ? null : +S.rivrolls;
+  try { S.rivData = await api.post('/api/riven/report', { weapon: S.rivW.slug, rank: +(S['riv-rank'] ?? 8), traits, rolls }); }
+  catch (e) { S.rivData = { error: e.message }; }
+  S.rivBusy = false; S.last = ''; render();
+}
 VIEW_RENDER.market = () => {
   const st = S.st, d = S.marketData;
   let panel = '';
@@ -507,11 +616,14 @@ VIEW_RENDER.market = () => {
   const watch = (st.player.watch || []).length ? `<div class="card reveal" style="--i:5"><h3>${icon('bell')} Price alerts</h3><div class="tiny dim">Checked every 5 minutes, even while you play.</div>
     ${deal ? `<div class="nodechip" style="display:block;margin-top:10px">${icon('bell')} <b>${esc(deal.name)}</b>: ${deal.price}p from ${esc(deal.seller)}<div class="row wrap" style="margin-top:8px"><button class="small primary" data-act="copy" data-what="Whisper" data-text="${esc(deal.whisper)}">${icon('copy')} Copy whisper</button><span class="tiny dim">or press ${esc(key('copy'))} in game</span></div></div>` : ''}
     ${st.player.watch.map(w => `<div class="src"><span class="tag ${w.below && w.last != null && w.last <= w.below ? 'good' : ''}">${w.last != null ? w.last + 'p' : '…'}</span><button class="linkbtn" data-act="market-open" data-slug="${esc(w.slug)}">${esc(w.name)}</button><span class="row"><span class="tiny dim">${w.below ? `alert at ${w.below}p` : ''}${w.above ? `over ${w.above}p` : ''}</span><button class="icon ghost small" data-act="watch-remove" data-slug="${esc(w.slug)}" title="Stop this alert">${icon('x')}</button></span></div>`).join('')}</div>` : '';
-  return `<div class="pagehead"><div><h1>Market</h1><p>Live warframe.market prices. Buying and selling happens in game: the coach copies the whisper, you paste it in chat. No account or password needed.</p></div></div>
-  <div class="bigsearch" style="margin-bottom:var(--gap)">${icon('search')}<input id="mq" type="search" autocomplete="off" placeholder="Search a tradable item (prime parts, mods, arcanes, relics…)" value="${esc(S.mq || '')}" data-input="mq"><div id="msug"></div></div>
-  <div class="cols"><div class="stack">${panel}</div><div class="stack">${relic}${watch}</div></div>`;
+  const rivensOn = S.mtab === 'rivens';
+  const tabs = `<div class="seg"><button class="${rivensOn ? '' : 'on'}" data-act="mtab" data-value="items">Items</button><button class="${rivensOn ? 'on' : ''}" data-act="mtab" data-value="rivens">${icon('star')} Rivens</button></div>`;
+  return `<div class="pagehead"><div><h1>Market</h1><p>Live warframe.market prices. Buying and selling happens in game: the coach copies the whisper, you paste it in chat. No account or password needed.</p></div>${tabs}</div>
+  ${rivensOn ? '' : `<div class="bigsearch" style="margin-bottom:var(--gap)">${icon('search')}<input id="mq" type="search" autocomplete="off" placeholder="Search a tradable item (prime parts, mods, arcanes, relics…)" value="${esc(S.mq || '')}" data-input="mq"><div id="msug"></div></div>`}
+  <div class="cols"><div class="stack">${rivensOn ? rivenView() : panel}</div><div class="stack">${relic}${watch}</div></div>`;
 };
 AFTER.market = () => {
+  if (S.mtab === 'rivens') return loadRivenLists();
   if (S.market && !S.marketData && S.marketLoading !== `${S.market}|${S.rank}`) loadMarket();
   if (!S.market) $('#mq')?.focus();
 };
@@ -617,7 +729,7 @@ VIEW_RENDER.world = () => {
   if (w.sortie) tiles.push(tile('Sortie', 'event', ul(w.sortie.missions.map(m => `<b>${esc(m.type)}</b> · ${esc(m.node)} <span class="dim">· ${esc(m.modifier)}</span>`)), 1, `<span class="tag">${until(w.sortie.expiry)}</span>`));
   if (w.archonHunt) tiles.push(tile('Archon Hunt', 'target', ul(w.archonHunt.missions.map(m => `${esc(m.type)} · ${esc(m.node)}`)), 2, `<span class="tag">${until(w.archonHunt.expiry)}</span>`));
   if (w.teshin) tiles.push(tile("Teshin's weekly item", 'coin', `<p class="small"><b>${esc(w.teshin.item)}</b> for ${w.teshin.cost} Steel Essence</p>`, 3, `<span class="tag">${until(w.teshin.expiry)}</span>`));
-  if (w.circuit && (w.circuit.normal || w.circuit.hard)) tiles.push(tile('The Circuit this week', 'refresh', ul([w.circuit.normal && `Warframes: ${w.circuit.normal.map(esc).join(', ')}`, w.circuit.hard && `Steel Path Incarnons: ${w.circuit.hard.map(esc).join(', ')}`].filter(Boolean)), 4));
+  if (w.circuit && (w.circuit.normal || w.circuit.hard)) tiles.push(tile('The Circuit this week', 'refresh', ul([w.circuit.normal && `Warframes: ${w.circuit.normal.map(esc).join(', ')}`, w.circuit.hard && `Steel Path Incarnons: ${w.circuit.hard.map(esc).join(', ')}`, w.circuit.next && `Next week: ${w.circuit.next.map(esc).join(', ')}`].filter(Boolean)), 4));
   if (w.nightwave) tiles.push(tile(`Nightwave (season ${esc(w.nightwave.season)})`, 'bell', ul(w.nightwave.challenges.map(c => `${c.elite ? '<span class="tag warn">elite</span> ' : c.daily ? '<span class="tag">daily</span> ' : '<span class="tag info">weekly</span> '}<b>${esc(c.title)}</b>${c.desc && !c.desc.startsWith('[PH]') ? ` <span class="dim">· ${esc(c.desc)}</span>` : ''}`)), 5));
   if (w.varzia) tiles.push(tile('Prime Resurgence (Varzia)', 'relic', `<p class="small muted">${w.varzia.items.slice(0, 18).map(esc).join(', ')}</p>`, 6, `<span class="tag">${until(w.varzia.expiry)}</span>`));
   if (w.events?.length) tiles.push(tile('Events', 'event', ul(w.events.map(e => `<b>${esc(e.name)}</b> ${e.rewards.length ? `<span class="dim">· ${e.rewards.map(esc).join(', ')}</span>` : ''} · ${until(e.expiry)}`)), 7));
@@ -691,7 +803,7 @@ VIEW_RENDER.tiers = () => {
   ${S.tierCat === 'mods' ? `<div class="seg" style="margin-bottom:var(--gap)">${MOD_FOR.map(f => `<button class="${f === S.tierFor ? 'on' : ''}" data-act="tier-for" data-value="${f}">${f}</button>`).join('')}</div>` : ''}
   <div class="cols"><div class="stack">${groups.map(([t, rs], i) => `<div class="card tierrow reveal" style="--i:${i}"><div class="tierletter t${t}">${t}</div><div><div class="tiny dim" style="margin-bottom:8px">${TIER_HINT[t]} · ${rs.length}</div><div class="row wrap">${rs.map(chip).join('')}</div></div></div>`).join('')}</div>
   <div class="stack">${sel ? tierDetail(sel) : `<div class="card reveal" style="--i:1"><h3>${icon('tiers')} Pick one</h3><p class="small muted">Click any entry to see why it's there, how to farm it, a cheaper option and where to buy it. Entries marked "yours" are in your current loadout.</p></div>`}
-    <div class="card flat reveal sources" style="--i:2"><h4 class="label">Sources</h4>${S.tierCat === 'mods' ? '<div class="tiny dim" style="margin-top:4px">Mods most builds use, picked by the coach and checked against the wiki. Effects come from the game data.</div>' : ''}${Object.entries(d.about.sources).filter(([k]) => S.tierCat === 'mods' ? false : (S.tierCat === 'warframes') === ['Timesaver', 'Pocket Tactics'].includes(k)).map(([k, v]) => {
+    <div class="card flat reveal sources" style="--i:2"><h4 class="label">Sources</h4>${S.tierCat === 'mods' ? '<div class="tiny dim" style="margin-top:4px">Mods most builds use, picked by the coach and checked against the wiki. Effects come from the game data.</div>' : ''}${Object.entries(d.about.sources).filter(([k]) => rows.some(r => k in (r.votes || {}))).map(([k, v]) => {
       const [, url, note] = v.match(/^(https?:\/\/\S+)\s*\(?(.*?)\)?$/) || [];
       return url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${icon('ext')} <span>${esc(k)}${note ? ` <span class="dim">· ${esc(note)}</span>` : ''}</span></a>`
         : `<div class="tiny dim" style="margin-top:4px">${esc(k)}: ${esc(v)}</div>`;
@@ -713,7 +825,7 @@ function tierDetail(r) {
     <div class="row wrap" style="margin-top:14px">
       ${r.known ? `<button class="${isGoal ? '' : 'primary'}" data-act="${isGoal ? 'noop' : 'goal-item'}" data-name="${esc(r.name)}">${icon('goal')} ${isGoal ? 'Goal added' : 'Make it a goal'}</button>` : ''}
       ${r.known ? `<button data-act="find" data-name="${esc(r.name)}">${icon('target')} How to farm it</button>` : ''}
-      ${r.known && BUILDABLE.includes(r.kind) ? `<button data-act="fb-find" data-name="${esc(r.name)}">${icon('build')} Find builds</button>` : ''}
+      ${(r.known || r.builds) && BUILDABLE.includes(r.kind) ? `<button data-act="fb-find" data-name="${esc(r.name)}">${icon('build')} Find builds</button>` : ''}
       ${r.slug ? `<button data-act="market-open" data-slug="${esc(r.slug)}">${icon('coin')} Buy ${esc(r.buyName || r.name)}</button>` : ''}</div>
     ${r.alt ? `<div class="nodechip" style="margin-top:12px">${icon('coin')} Cheaper option: <button class="linkbtn" data-act="tier-sel-any" data-name="${esc(r.alt)}">${esc(r.alt)}</button></div>` : ''}
     <hr class="sep"><h3>Where to get it</h3>${where}</div>`;
@@ -730,42 +842,107 @@ AFTER.tiers = () => {
 };
 
 // ----- Builds -----
+// Three parts: My builds (every saved build, grouped by item), Find a build (guides, starter builds, an empty one) and
+// Import (an Overframe page pasted with Ctrl+A, Ctrl+C). A build saves as you change it; Save also renames it.
+const SOURCE_LABEL = { import: ['Overframe', 'accent'], guide: ['Guide', ''], starter: ['Starter', ''], loadout: ['Your loadout', 'good'], mine: ['Yours', ''] };
+const buildSource = b => SOURCE_LABEL[b.source] ? b.source : b.url && /overframe\.gg/.test(b.url) ? 'import'
+  : / \(my loadout\)$/.test(b.name) ? 'loadout' : b.from === 'a coach starter build' ? 'starter' : b.from ? 'guide' : 'mine';
+const shortDate = s => s ? new Date(s).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
 VIEW_RENDER.builds = () => {
   const st = S.st, lo = st.loadout, builds = st.player.builds || [];
   const open = builds.find(b => b.id === S.buildOpen);
-  const loCard = lo?.items?.length ? `<div class="card reveal" style="--i:2"><h3>${icon('user')} Your current loadout</h3><div class="tiny dim">What you took into your last mission, read from the game's log.</div>
+  const tab = open ? null : S.fbName ? 'new' : S.btab || 'mine';
+  const tabs = `<div class="seg">${[['mine', 'My builds', 'build', builds.length], ['new', 'Find a build', 'search'], ['import', 'Import', 'copy']]
+    .map(([k, l, ic, n]) => `<button class="${tab === k ? 'on' : ''}" data-act="btab" data-value="${k}">${icon(ic)} ${l}${n ? ` <span class="tag">${n}</span>` : ''}</button>`).join('')}</div>`;
+  const loCard = lo?.items?.length ? `<div class="card reveal" style="--i:2"><h3>${icon('user')} Your current loadout</h3><div class="tiny dim">What you took into your last mission, read from the game's log. Save any of it as a build.</div>
       ${lo.items.map(it => `<div class="loitem row top">${it.image ? `<img class="thumb" src="${esc(it.image)}" alt="" loading="lazy">` : ''}<div style="flex:1"><div><b>${esc(it.name)}</b> <span class="tag">${esc(kindLabel(it.kind))}</span></div>
         <div class="tiny dim" style="margin-top:4px">${it.mods.length ? it.mods.map(esc).join(' · ') : 'No mods seen'}${it.arcanes.length ? ` · <b>${it.arcanes.map(esc).join(' · ')}</b>` : ''}</div></div>
-        ${(t => t ? `<button class="small" data-act="build-open" data-id="${t.id}" title="Open the build">${icon('check')} Tracked</button>`
-          : `<button class="small" data-act="build-track" data-name="${esc(it.name)}">${icon('build')} Track</button>`)(builds.find(b => b.name === `${it.name} (my loadout)` && `${b.mods}|${b.arcanes}` === `${it.mods}|${it.arcanes}`))}</div>`).join('')}</div>`
-    : `<div class="card reveal" style="--i:2"><h3>${icon('user')} Your current loadout</h3><p class="small muted">Play one mission and the coach reads your Warframe, weapons, companion, mods and arcanes from the game's log.</p></div>`;
-  const plan = `<div class="card reveal" style="--i:3"><h3>${icon('build')} Plan a build</h3><p class="small muted">Pick any Warframe or weapon: the coach shows builds for it from guides plus its own starter builds, or start an empty one and add mods yourself.</p>
-    <div class="bigsearch" style="margin-top:10px">${icon('search')}<input id="planq" type="search" autocomplete="off" placeholder="e.g. Saryn Prime, Torid, Kronen Prime" value="${esc(S.planq || '')}" data-input="planq"><div id="plansug"></div></div></div>`;
-  const list = builds.length ? `<div class="card reveal" style="--i:4"><h3>Your builds</h3>${builds.map(b => `<button class="buildrow ${b.id === S.buildOpen ? 'on' : ''}" data-act="build-open" data-id="${b.id}"><span>${esc(b.name)}</span><span class="tiny dim">${plural(b.mods.length, 'mod')}${b.arcanes.length ? ` · ${plural(b.arcanes.length, 'arcane')}` : ''}</span></button>`).join('')}</div>` : '';
-  return `<div class="pagehead"><div><h1>Builds</h1><p>Track a build you use or one you want: what it needs, where to farm each piece, warframe.market prices and cheaper swaps.</p></div></div>
-  <div class="cols"><div class="stack">${open ? buildCard(open) : S.fbName ? finderCard() : loCard + plan}</div><div class="stack">${list}${open || S.fbName ? loCard + plan : ''}</div></div>`;
+        ${(t => t ? `<button class="small" data-act="build-open" data-id="${t.id}" title="Open the saved build">${icon('check')} Saved</button>`
+          : `<button class="small" data-act="build-track" data-name="${esc(it.name)}">${icon('build')} Save as a build</button>`)(builds.find(b => b.name === `${it.name} (my loadout)` && `${b.mods}|${b.arcanes}` === `${it.mods}|${it.arcanes}`))}</div>`).join('')}</div>`
+    : `<div class="card reveal" style="--i:2"><h3>${icon('user')} Your current loadout</h3><p class="small muted">Play one mission and the coach reads your Warframe, weapons, companion, mods and arcanes from the game's log, ready to save as builds.</p></div>`;
+  const main = open ? buildCard(open) : tab === 'new' ? (S.fbName ? finderCard() : findCard()) : tab === 'import' ? importCard() : libraryCard(builds);
+  return `<div class="pagehead"><div><h1>Builds</h1><p>Your own library of builds: save the ones you use or want, see what each needs, where to farm every piece and what it costs.</p></div>${tabs}</div>
+  <div class="cols"><div class="stack">${main}</div><div class="stack">${loCard}</div></div>`;
 };
+AFTER.builds = () => {  // a build left open survives the coach restarting (the page reloads)
+  if (S.buildOpen && S.buildData?.build?.id !== S.buildOpen && S.buildLoading !== S.buildOpen
+    && (S.st.player.builds || []).some(b => b.id === S.buildOpen)) loadBuild(S.buildOpen);
+};
+function libraryCard(builds) {
+  const q = (S.bq || '').trim().toLowerCase(), when = b => b.edited || b.added || '';
+  const goals = new Set((S.st.player.goals || []).map(g => g.build).filter(Boolean));
+  const groups = {};
+  for (const b of builds.filter(b => !q || b.name.toLowerCase().includes(q) || b.item.toLowerCase().includes(q)).sort((a, c) => when(c).localeCompare(when(a))))
+    (groups[b.item] ||= []).push(b);
+  const row = b => {
+    const [label, cls] = SOURCE_LABEL[buildSource(b)];
+    return `<button class="buildrow" data-act="build-open" data-id="${b.id}"><span><b>${esc(b.name)}</b>
+      <span class="tiny dim" style="display:block;margin-top:2px">${plural(b.mods.length, 'mod')}${b.arcanes.length ? ` · ${plural(b.arcanes.length, 'arcane')}` : ''}${b.forma ? ` · ${b.forma} Forma` : ''}${when(b) ? ` · ${b.edited ? 'changed' : 'saved'} ${esc(shortDate(when(b)))}` : ''}</span></span>
+      <span class="row" style="gap:6px;flex-shrink:0">${goals.has(b.id) ? `<span class="tag good">goal</span>` : ''}<span class="tag ${cls}">${label}</span></span></button>`;
+  };
+  const body = !builds.length
+    ? `<p class="small muted" style="margin-top:8px">No builds yet. Find one for any Warframe or weapon, import one from Overframe, or save what you used in your last mission.</p>
+      <div class="row wrap" style="margin-top:12px"><button class="primary" data-act="btab" data-value="new">${icon('search')} Find a build</button><button data-act="btab" data-value="import">${icon('copy')} Import from Overframe</button></div>`
+    : `${builds.length > 5 ? `<div class="bigsearch" style="margin-top:12px">${icon('search')}<input id="bq" type="search" autocomplete="off" placeholder="Filter by build or item name" value="${esc(S.bq || '')}" data-input="bq"></div>` : ''}
+      ${Object.entries(groups).map(([item, bs]) => `<h4 class="label" style="margin-top:16px">${esc(item)} · ${plural(bs.length, 'build')}</h4>${bs.map(row).join('')}`).join('') || '<p class="small muted" style="margin-top:10px">No build matches that.</p>'}`;
+  return `<div class="card reveal" style="--i:1"><h2>My builds</h2><div class="tiny dim" style="margin-top:4px">Every build you save, import or start stays here, and changes save as you make them. Open one to see what it needs.</div>${body}</div>`;
+}
+const findCard = () => `<div class="card reveal" style="--i:1"><h2>Find a build</h2><p class="small muted">Pick any Warframe or weapon: the coach shows builds for it from guides, its own starter builds and a link to Overframe's. Save the one you like, or start an empty build and add mods yourself.</p>
+    <div class="bigsearch" style="margin-top:10px">${icon('search')}<input id="planq" type="search" autocomplete="off" placeholder="e.g. Saryn Prime, Torid, Kronen Prime" value="${esc(S.planq || '')}" data-input="planq"><div id="plansug"></div></div></div>`;
+function importCard() {
+  const d = S.imp;
+  const chips = (xs, cls) => xs.map(n => `<span class="mchip ${cls} ${d.unknown.includes(n) ? 'new' : ''}" ${d.unknown.includes(n) ? 'title="Not in the game data yet: new items take a few days to appear"' : ''}>${esc(n)}</span>`).join('');
+  const preview = !d ? '' : d.error ? `<p class="bad small" style="margin-top:10px">${esc(d.error)}</p>`
+    : `<hr class="sep"><div class="row wrap" style="gap:10px;align-items:flex-end">
+        <label class="small" style="flex:2;min-width:200px">Build name<input type="text" maxlength="60" value="${esc(S.impName ?? d.name)}" data-input="impName" style="width:100%;margin-top:4px"></label>
+        <label class="small" style="flex:1;min-width:160px">For<input type="text" maxlength="80" value="${esc(S.impItem ?? d.item ?? '')}" data-input="impItem" placeholder="Warframe or weapon" style="width:100%;margin-top:4px"></label></div>
+      <div class="tiny dim" style="margin-top:6px">${d.by ? `By ${esc(d.by)} on Overframe` : esc(d.from)}${d.url ? ` · <a href="${esc(d.url)}" target="_blank" rel="noopener">${icon('ext')} open it</a>` : ''} · ${plural(d.mods.length, 'mod')}, ${plural(d.arcanes.length, 'arcane')}</div>
+      ${d.mods.length || d.arcanes.length ? `<div class="rchips">${chips(d.mods, '')}${chips(d.arcanes, 'arc')}</div>` : ''}
+      ${d.linkOnly ? `<div class="nodechip warnchip" style="display:block;margin-top:10px">A link alone doesn't carry the mods: Overframe doesn't let apps read its pages. Open the link, press Ctrl+A then Ctrl+C on the page and paste that here, or save it as a link for now.</div>` : ''}
+      ${d.unknown.length ? `<div class="tiny warn" style="margin-top:6px">${d.unknown.length === 1 ? '1 name isn\'t' : `${d.unknown.length} names aren't`} in the game data yet (new items take a few days to appear), so ${d.unknown.length === 1 ? 'it is' : 'they are'} kept as written.</div>` : ''}
+      <div class="row wrap" style="margin-top:12px"><button class="primary" data-act="imp-save">${icon('check')} Save to My builds</button><button class="ghost small" data-act="imp-clear">${icon('x')} Clear</button></div>`;
+  return `<div class="card reveal" style="--i:1"><h2>Import a build</h2>
+    <ol class="steps small"><li>On Overframe, open the build you want.</li><li>Press <b>Ctrl+A</b>, then <b>Ctrl+C</b>: that copies the whole page.</li><li>Click in the box below and press <b>Ctrl+V</b>. Paste the page's link too if you want a button back to it.</li></ol>
+    <textarea id="imptext" rows="5" placeholder="Paste the Overframe page here. A list of mod names, one per line, works too." data-input="impText">${esc(S.impText || '')}</textarea>
+    ${S.impBusy ? '<div class="tiny dim" style="margin-top:6px"><span class="spinner"></span> Reading…</div>' : ''}${preview}</div>`;
+}
+let importTimer;  // (debounce is defined further down: a const used up here would stop the whole page loading)
+function importRead(text) { clearTimeout(importTimer); importTimer = setTimeout(() => readImport(text), 350); }
+async function readImport(text) {
+  if (!text.trim()) { S.imp = null; S.last = ''; return render(); }
+  S.impBusy = true; S.last = ''; render();
+  try { S.imp = await api.post('/api/build/import', { text }); } catch (e) { S.imp = { error: e.message }; }
+  S.impName = null; S.impItem = null; S.impBusy = false; S.last = ''; render();
+}
+const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+function incarnonBlock(inc) {  // how to get a weapon's Incarnon form, and where each evolution is quickest
+  if (!inc) return '';
+  return `<div class="incarnon" style="margin-top:14px"><h4>${icon('spark')} Incarnon: ${esc(inc.name)}</h4>
+    <p class="small muted" style="margin-top:4px">${esc(inc.get)}</p>${inc.week ? `<div class="nodechip" style="margin-top:8px">${icon('clock')} ${esc(inc.week)}</div>` : ''}
+    <ol class="steps small">${inc.steps.map((s, i) => `<li><b>Evolution ${ROMAN[i]}:</b> ${esc(s.text)}<div class="tiny dim">${esc(s.where)}</div></li>`).join('')}</ol></div>`;
+}
 function finderCard() {
   const d = S.fbData, name = S.fbName, mine = fittedNames();
   const card = (b, i, guide) => `<div class="fbuild"><div class="row between top"><div><b>${esc(b.name)}</b> <span class="tiny dim">${guide ? `by ${esc(b.by)} · ${esc(b.source)} · ${esc(b.date)}` : esc(b.by)}</span></div>
-      <button class="small primary" data-act="fb-track" data-i="${i}" data-guide="${guide ? 1 : 0}">${icon('build')} Track this build</button></div>
+      <button class="small primary" data-act="fb-track" data-i="${i}" data-guide="${guide ? 1 : 0}">${icon('check')} Save to My builds</button></div>
     <div class="rchips">${b.mods.map(m => `<span class="mchip ${mine.has(m) ? 'have' : ''}" ${mine.has(m) ? 'title="In your loadout"' : ''}>${esc(m)}</span>`).join('')}${(b.arcanes || []).map(a => `<span class="mchip arc">${esc(a)}</span>`).join('')}</div>
     ${b.note ? `<div class="tiny muted" style="margin-top:6px">${esc(b.note)}</div>` : ''}${guide && b.url ? `<a class="tiny" href="${esc(b.url)}" target="_blank" rel="noopener">${icon('ext')} Read the guide</a>` : ''}</div>`;
   const body = !d ? '<div class="skeleton" style="height:140px;margin-top:12px"></div>' : d.error ? `<p class="bad small">${esc(d.error)}</p>`
     : `${d.guide.length ? `<h4 style="margin-top:12px">From guides</h4>${d.guide.map((b, i) => card(b, i, true)).join('')}` : ''}
-      ${d.starter.length ? `<h4 style="margin-top:12px">Starter builds</h4><div class="tiny dim">Made by the coach from ${esc(d.item.name)}'s own numbers, using the usual community setups. Track one, then swap mods to taste.</div>${d.starter.map((b, i) => card(b, i, false)).join('')}` : ''}
+      ${d.starter.length ? `<h4 style="margin-top:12px">Starter builds</h4><div class="tiny dim">Made by the coach from ${esc(d.item.name)}'s own numbers, using the usual community setups. Save one, then swap mods to taste.</div>${d.starter.map((b, i) => card(b, i, false)).join('')}` : ''}
       ${!d.guide.length && !d.starter.length ? '<p class="small muted">No ready-made builds for this one yet.</p>' : ''}
-      <div class="row wrap" style="margin-top:12px"><a class="btn small" href="${esc(d.more)}" target="_blank" rel="noopener">${icon('ext')} More community builds (Overframe)</a><button class="small" data-act="build-new" data-name="${esc(name)}">${icon('build')} Start an empty build</button></div>`;
+      ${incarnonBlock(d.incarnon)}<div class="row wrap" style="margin-top:12px"><a class="btn small" href="${esc(d.more)}" target="_blank" rel="noopener">${icon('ext')} More community builds (Overframe)</a><button class="small" data-act="btab" data-value="import">${icon('copy')} Import one from Overframe</button><button class="small" data-act="build-new" data-name="${esc(name)}">${icon('build')} Start an empty build</button></div>`;
   return `<div class="card reveal" style="--i:1"><div class="row between top"><div><h2>Builds for ${esc(name)}</h2>${d?.item?.kind ? `<span class="tag">${esc(kindLabel(d.item.kind))}</span>` : ''}</div><button class="small ghost" data-act="fb-close">${icon('x')} Close</button></div>${body}</div>`;
 }
 function findBuilds(name) {
-  S.fbName = name; S.fbData = null; S.buildOpen = null; S.buildData = null; S.planq = '';
+  S.fbName = name; S.fbData = null; S.buildOpen = null; S.buildData = null; S.planq = ''; S.btab = 'new';
   if (S.view !== 'builds') go('builds'); else { S.last = ''; render(); }
   api.get(`/api/builds_for?name=${encodeURIComponent(name)}`).then(d => { if (S.fbName === name) { S.fbData = d; S.last = ''; render(); } }).catch(e => toast(e.message, 'error'));
 }
 function buildCard(b) {
   const rep = S.buildData?.build?.id === b.id ? S.buildData : null;
   const isGoal = (S.st.player.goals || []).some(g => g.build === b.id);
+  const [label, cls] = SOURCE_LABEL[buildSource(b)];
   const price = slug => slug && S.prices[slug] != null ? `<span class="price plat">${S.prices[slug]}p</span>` : '';
   const row = r => `<div class="need ${r.have ? 'got' : ''}">
       <button class="check ${r.have ? 'on' : ''}" data-act="build-have" data-id="${b.id}" data-part="${esc(r.key || r.name)}" data-value="${r.have ? 0 : 1}" ${r.fitted ? 'disabled title="Equipped in your loadout, so you have it"' : ''} aria-label="I have ${esc(r.name)}"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg></button>
@@ -777,26 +954,33 @@ function buildCard(b) {
         ${!r.have && r.endo ? `<div class="tiny dim">${r.endo.toLocaleString()} Endo to max</div>` : ''}${!r.have && r.copies ? `<div class="tiny dim">${r.copies} copies for max rank</div>` : ''}</div>
       <div class="needside">${price(r.slug)}${r.slug ? `<button class="small" data-act="market-open" data-slug="${esc(r.slug)}" title="Prices, sellers and a price alert in the Market tab">${icon('coin')} Buy</button>` : ''}
         ${r.kind === 'Mod' || r.kind === 'Arcane' ? `<button class="icon ghost small" data-act="build-drop" data-id="${b.id}" data-part="${esc(r.key)}" title="Take it out of this build">${icon('x')}</button>` : ''}</div></div>`;
-  return `<div class="card reveal" style="--i:1"><div class="row between top"><div><h2>${esc(b.name)}</h2>
-      <div class="tiny dim" style="margin-top:4px">${rep ? `${rep.ready} of ${rep.total} ready${rep.endo ? ` · ${rep.endo.toLocaleString()} Endo still to spend` : ''}` : 'Checking what you need…'}</div>
-      ${b.from ? `<div class="tiny dim">From ${esc(b.from)}</div>` : ''}<button class="linkbtn tiny" data-act="fb-find" data-name="${esc(b.item)}">Find other builds for ${esc(b.item)}</button></div>
+  return `<div class="card reveal" style="--i:1">
+    <div class="row between top" style="gap:12px"><button class="linkbtn tiny" data-act="build-close">‹ My builds</button><span class="tag ${cls}">${label}</span></div>
+    <div class="row wrap" style="gap:8px;margin-top:8px"><input class="bname" type="text" maxlength="60" value="${esc(S.bname ?? b.name)}" data-input="bname" aria-label="Build name" title="Rename it, then press Save">
+      <button class="primary" data-act="build-save" data-id="${b.id}">${icon('check')} Save</button>
+      <button data-act="build-copy" data-id="${b.id}" title="Keep this one and change a copy">${icon('copy')} Save a copy</button></div>
+    <div class="tiny dim" style="margin-top:8px"><span class="good">${icon('check')} In My builds</span> · ${esc(b.item)}${b.edited ? ` · changed ${esc(shortDate(b.edited))}` : b.added ? ` · saved ${esc(shortDate(b.added))}` : ''}${b.from ? ` · from ${esc(b.from)}` : ''}${b.url ? ` · <a href="${esc(b.url)}" target="_blank" rel="noopener">${icon('ext')} ${/overframe\.gg/.test(b.url) ? 'open on Overframe' : 'open the source'}</a>` : ''}</div>
+    <div class="row between wrap" style="margin-top:10px;gap:10px"><div class="small">${rep ? `<b>${rep.ready} of ${rep.total}</b> ready${rep.endo ? ` · ${rep.endo.toLocaleString()} Endo still to spend` : ''}` : 'Checking what you need…'}</div>
       <div class="row wrap"><button class="small ${isGoal ? '' : 'primary'}" data-act="${isGoal ? 'noop' : 'build-goal'}" data-id="${b.id}">${icon('goal')} ${isGoal ? 'On your goals' : 'Make it a goal'}</button>
-        <button class="small ghost" data-act="build-close">${icon('x')} Close</button></div></div>
+        <button class="small" data-act="fb-find" data-name="${esc(b.item)}">${icon('search')} Other builds for ${esc(b.item)}</button></div></div>
     ${rep ? `<div class="bar" style="margin:12px 0 4px"><i style="--p:${Math.round(rep.ready / Math.max(rep.total, 1) * 100)}%"></i></div>${rep.rows.map(row).join('')}` : '<div class="skeleton" style="height:140px;margin-top:12px"></div>'}
+    ${rep?.incarnon ? `<hr class="sep">${incarnonBlock(rep.incarnon)}` : ''}
     <hr class="sep"><div class="row wrap">
       <div class="bigsearch" style="flex:1;min-width:220px">${icon('search')}<input id="modq" type="search" autocomplete="off" placeholder="Add a mod or arcane" value="${esc(S.modq || '')}" data-input="modq"><div id="modsug"></div></div>
       <label class="row small">Forma <input type="number" min="0" max="20" value="${b.forma || 0}" data-act="build-forma" data-id="${b.id}" style="width:64px"></label>
       <span class="row small"><button class="switch ${b.reactor ? 'on' : ''}" data-act="build-reactor" data-id="${b.id}" aria-label="Needs an Orokin Reactor or Catalyst"></button> Reactor or Catalyst</span></div>
-    <div class="row between" style="margin-top:12px"><span class="tiny dim">Prices are the cheapest in-game seller on warframe.market (unranked for mods).</span><button class="small ghost" data-act="build-remove" data-id="${b.id}">${icon('trash')} Delete build</button></div></div>`;
+    <div class="row between" style="margin-top:12px"><span class="tiny dim">Changes save as you make them. Prices are the cheapest in-game seller on warframe.market (unranked for mods).</span><button class="small ghost" data-act="build-remove" data-id="${b.id}">${icon('trash')} Delete build</button></div></div>`;
 }
-function openBuild(id) { S.buildOpen = id; S.buildData = null; S.modq = ''; if (S.view !== 'builds') go('builds'); else { S.last = ''; render(); } loadBuild(id); }
+function openBuild(id) { S.buildOpen = id; S.buildData = null; S.modq = ''; S.bname = null; if (S.view !== 'builds') go('builds'); else { S.last = ''; render(); } loadBuild(id); }
 function loadBuild(id) {
+  S.buildLoading = id;
   api.get(`/api/build?id=${encodeURIComponent(id)}`).then(d => {
+    S.buildLoading = null;
     if (S.buildOpen !== id) return;
     S.buildData = d; S.last = ''; render();
     const want = [...new Set(d.rows.flatMap(r => [r.slug, r.alt?.slug]).filter(s => s && !(s in S.prices)))];
     if (want.length) api.get(`/api/prices?slugs=${want.map(encodeURIComponent).join(',')}`).then(p => { Object.assign(S.prices, p); S.last = ''; render(); }).catch(() => { });
-  }).catch(e => toast(e.message, 'error'));
+  }).catch(e => { S.buildLoading = null; toast(e.message, 'error'); });
 }
 function editBuild(id, change) {
   const b = (S.st.player.builds || []).find(x => x.id === id);
@@ -805,10 +989,11 @@ function editBuild(id, change) {
   change(nb);
   return player({ op: 'build_save', build: nb }).then(() => loadBuild(id));
 }
-function newBuild(name) { player({ op: 'build_save', build: { item: name } }).then(r => { if (r?.id) { S.planq = ''; openBuild(r.id); } }); }
+function savedBuild(r, name) { if (r?.id) { toast(`Saved to My builds: ${name}`, 'good'); openBuild(r.id); } }
+function newBuild(name) { player({ op: 'build_save', build: { item: name, name: `${name}: my build`, source: 'mine' } }).then(r => { S.planq = ''; savedBuild(r, `${name}: my build`); }); }
 function trackLoadout(name) {
   const it = (S.st.loadout?.items || []).find(i => i.name === name);
-  if (it) player({ op: 'build_save', build: { item: it.name, name: `${it.name} (my loadout)`, mods: it.mods, arcanes: it.arcanes, have: [it.name, ...it.mods, ...it.arcanes] } }).then(r => r?.id && openBuild(r.id));
+  if (it) player({ op: 'build_save', build: { item: it.name, name: `${it.name} (my loadout)`, mods: it.mods, arcanes: it.arcanes, have: [it.name, ...it.mods, ...it.arcanes], source: 'loadout' } }).then(r => savedBuild(r, `${it.name} (my loadout)`));
 }
 // ----- Settings -----
 function sw(key, on, label, desc, sub) {
@@ -949,6 +1134,12 @@ function openPalette() {
     { label: 'Where do I go? (directions on the HUD)', k: key('route'), run: () => ACT.route(), ic: 'route' },
     { label: 'Refresh world state', run: () => api.post('/api/refresh', { what: 'world' }), ic: 'refresh' },
     { label: 'Take the quick tour', run: () => startTour(), ic: 'play' },
+    ...[...(S.st.player.builds || [])].sort((a, c) => (c.edited || c.added || '').localeCompare(a.edited || a.added || ''))  // newest first
+      .map(b => ({ label: `Build: ${b.name}`, kind: b.item, run: () => openBuild(b.id), ic: 'build' })),
+    { label: 'Find a build for any Warframe or weapon', run: () => go('builds', { btab: 'new', buildOpen: null, fbName: null }), ic: 'search' },
+    { label: 'Import a build from Overframe', run: () => go('builds', { btab: 'import', buildOpen: null, fbName: null }), ic: 'copy' },
+    { label: 'Riven helper: grade and price a riven', run: () => go('market', { mtab: 'rivens' }), ic: 'star' },
+    { label: 'Relic helper: price a relic\'s rewards', run: () => go('market', { mtab: 'items' }), ic: 'coin' },
     ...THEMES.map(t => ({ label: `Theme: ${t[1]}`, run: () => setSetting({ theme: t[0] }), ic: 'spark' })),
     ...Object.entries(FOCUS).map(([k, v]) => ({ label: `Focus: ${v[0]}`, run: () => setSetting({ focus: k }), ic: 'target' })),
   ];
@@ -964,7 +1155,8 @@ function openPalette() {
     if (q.length >= 2) timer = setTimeout(async () => {
       const hits = await api.get(`/api/search?q=${encodeURIComponent(q)}`).catch(() => []);
       if (input.value.trim().toLowerCase() !== q) return;
-      items = [...items, ...hits.slice(0, 10).map(h => ({ label: h.name, kind: h.kind, ic: 'target', run: () => openFind(h.name) }))];
+      items = [...items, ...hits.slice(0, 10).flatMap((h, i) => [{ label: h.name, kind: h.kind, ic: 'target', run: () => openFind(h.name) },
+        ...(i < 2 && BUILDABLE.includes(h.kind) ? [{ label: `Builds for ${h.name}`, kind: 'Builds', ic: 'build', run: () => findBuilds(h.name) }] : [])])];
       draw();
     }, 160);
   };
@@ -1099,7 +1291,7 @@ const findSuggest = debounce(async q => {
 const marketSuggest = debounce(async q => {
   if (q.length < 2) return suggestBox('#msug', [], () => { });
   const hits = await api.get(`/api/market/search?q=${encodeURIComponent(q)}`).catch(() => []);
-  if (S.view === 'market' && $('#mq')?.value === q) suggestBox('#msug', hits.map(h => ({ ...h, kind: h.ducats ? `${h.ducats}d` : '' })), h => openMarket(h.slug, h.name));
+  if (S.view === 'market' && $('#mq')?.value === q) suggestBox('#msug', hits.map(h => ({ ...h, name: h.aka ? `${h.name} (now ${h.aka})` : h.name, kind: h.ducats ? `${h.ducats}d` : '' })), h => openMarket(h.slug, h.name));
 }, 160);
 const planSuggest = debounce(async q => {
   if (q.length < 2) return suggestBox('#plansug', [], () => { });
@@ -1128,10 +1320,13 @@ document.addEventListener('input', e => {
   else if (k === 'relicq') relicSuggest(e.target.value.trim());
   else if (k === 'planq') planSuggest(e.target.value.trim());
   else if (k === 'modq') modSuggest(e.target.value.trim());
-  else if (k === 'gq' || k === 'achQ' || k === 'relicQ') { S.last = ''; render(); }
+  else if (k === 'rivq') rivenSuggest(e.target.value.trim());
+  else if (k === 'gq' || k === 'achQ' || k === 'relicQ' || k === 'bq') { S.last = ''; render(); }
+  else if (k === 'impText') importRead(e.target.value);
 });
 document.addEventListener('keydown', e => {
   if (e.target.id === 'findq' && e.key === 'Enter' && e.target.value.trim()) { $('#findsug').innerHTML = ''; openFind(e.target.value.trim()); }
+  if (e.target.dataset.input === 'bname' && e.key === 'Enter' && S.buildOpen) ACT['build-save']({ dataset: { id: S.buildOpen } });
 });
 
 // ---------------- actions ----------------
@@ -1164,6 +1359,9 @@ const ACT = {
   'market-open': (el, e) => { e.preventDefault(); openMarket(el.dataset.slug); },
   rank: el => { S.rank = el.dataset.value === '' ? null : +el.dataset.value; S.marketData = null; S.last = ''; render(); },
   copy: el => copy(el.dataset.text, el.dataset.what),
+  mtab: el => { S.mtab = el.dataset.value; S.last = ''; render(); },
+  'riv-grade': () => gradeRiven(),
+  'riv-reset': () => { for (const k of [0, 1, 2, 'n']) { delete S['riv-s' + k]; delete S['rivv' + k]; } delete S.rivrolls; S.rivData = null; S.last = ''; render(); },
   'watch-add': el => player({ op: 'watch_add', slug: el.dataset.slug, below: $('#wbelow')?.value || null, rank: S.rank }).then(r => r && toast('Alert set. The coach checks now and every 5 minutes; in game the HUD tells you.', 'good')),
   'watch-remove': el => player({ op: 'watch_remove', slug: el.dataset.slug }),
   'relic-use': el => player({ op: 'relic', value: el.dataset.name }).then(() => toast('The HUD will show these prices on the reward screen.', 'good')),
@@ -1189,19 +1387,41 @@ const ACT = {
   'fb-find': el => findBuilds(el.dataset.name),
   'fb-close': () => { S.fbName = null; S.fbData = null; S.last = ''; render(); },
   'fb-track': el => {
-    const d = S.fbData, b = (+el.dataset.guide ? d?.guide : d?.starter)?.[+el.dataset.i];
+    const d = S.fbData, guide = !!+el.dataset.guide, b = (guide ? d?.guide : d?.starter)?.[+el.dataset.i];
     if (!b) return;
-    player({ op: 'build_save', build: { item: d.item.name, name: `${d.item.name}: ${b.name}`, mods: b.mods, arcanes: b.arcanes || [],
-      from: +el.dataset.guide ? `${b.by} (${b.source}, ${b.date})` : 'a coach starter build' } }).then(r => { if (r?.id) { S.fbName = null; S.fbData = null; openBuild(r.id); } });
+    const name = `${d.item.name}: ${b.name}`;
+    player({ op: 'build_save', build: { item: d.item.name, name, mods: b.mods, arcanes: b.arcanes || [], url: guide ? b.url : null, source: guide ? 'guide' : 'starter',
+      from: guide ? `${b.by} (${b.source}, ${b.date})` : 'a coach starter build' } }).then(r => { if (r?.id) { S.fbName = null; S.fbData = null; savedBuild(r, name); } });
   },
+  btab: el => { S.btab = el.dataset.value; S.buildOpen = null; S.buildData = null; S.fbName = null; S.fbData = null; S.bname = null; S.last = ''; render(); },
+  'build-save': el => {
+    const name = (S.bname ?? '').trim().slice(0, 60);
+    editBuild(el.dataset.id, b => { if (name) b.name = name; })?.then(() => { S.bname = null; toast('Saved to My builds.', 'good'); });
+  },
+  'build-copy': el => {
+    const b = (S.st.player.builds || []).find(x => x.id === el.dataset.id);
+    if (!b) return;
+    const typed = (S.bname ?? '').trim(), { id, added, edited, ...rest } = b;
+    const name = typed && typed !== b.name ? typed.slice(0, 60) : `${b.name.slice(0, 53)} (copy)`;  // a new name typed first names the copy
+    player({ op: 'build_save', build: { ...rest, name } }).then(r => savedBuild(r, name));
+  },
+  'imp-save': () => {
+    const d = S.imp;
+    if (!d || d.error) return;
+    const item = (S.impItem ?? d.item ?? '').trim(), name = ((S.impName ?? d.name ?? '').trim() || `${item} (imported)`).slice(0, 60);
+    if (!item) return toast('Type which Warframe or weapon this build is for.', 'error');
+    player({ op: 'build_save', build: { item, name, mods: d.mods, arcanes: d.arcanes, from: d.from, url: d.url, source: 'import', reactor: true } })
+      .then(r => { if (r?.id) { S.imp = null; S.impText = ''; S.impName = null; S.impItem = null; savedBuild(r, name); } });
+  },
+  'imp-clear': () => { S.imp = null; S.impText = ''; S.impName = null; S.impItem = null; S.last = ''; render(); },
   'build-new': el => { S.fbName = null; S.fbData = null; newBuild(el.dataset.name); },
   'build-open': el => openBuild(el.dataset.id),
-  'build-close': () => { S.buildOpen = null; S.buildData = null; S.last = ''; render(); },
+  'build-close': () => { S.buildOpen = null; S.buildData = null; S.bname = null; S.btab = 'mine'; S.last = ''; render(); },
   'build-have': el => player({ op: 'build_have', id: el.dataset.id, part: el.dataset.part, value: !!+el.dataset.value }).then(() => loadBuild(el.dataset.id)),
   'build-goal': el => player({ op: 'goal_add', build: el.dataset.id }).then(r => r && toast('Added to your goals: it shows on the Coach page and the HUD.', 'good')),
   'build-drop': el => editBuild(el.dataset.id, b => { b.mods = b.mods.filter(m => m !== el.dataset.part); b.arcanes = b.arcanes.filter(a => a !== el.dataset.part); }),
   'build-reactor': el => editBuild(el.dataset.id, b => { b.reactor = !b.reactor; }),
-  'build-remove': el => { if (confirm('Delete this build? Its goal goes too.')) player({ op: 'build_remove', id: el.dataset.id }).then(() => { S.buildOpen = null; S.buildData = null; S.last = ''; render(); }); },
+  'build-remove': el => { if (confirm('Delete this build? Its goal goes too.')) player({ op: 'build_remove', id: el.dataset.id }).then(() => { S.buildOpen = null; S.buildData = null; S.btab = 'mine'; S.last = ''; render(); toast('Build deleted.'); }); },
   refresh: el => api.post('/api/refresh', { what: el.dataset.what }).then(() => toast(el.dataset.what === 'game' ? 'Downloading fresh game data…' : 'Refreshing…')),
   'toggle-hud': () => api.post('/api/window', { action: 'hud' }).catch(() => toast('The HUD needs the coach window (Edge).', 'error')),
   'win-hide': () => api.post('/api/window', { action: 'hide' }),
@@ -1261,6 +1481,7 @@ document.addEventListener('change', e => {
   else if (act === 'hudop') setSetting({ hud: { opacity: +el.value } });
   else if (act === 'accent') setSetting({ accent: el.value });
   else if (act === 'build-forma') editBuild(el.dataset.id, b => { b.forma = Math.max(0, Math.min(20, +el.value || 0)); });
+  else if (act?.startsWith('riv-')) S[act] = el.value;  // the riven helper's stat and rank pickers
 });
 document.addEventListener('keydown', e => {
   if (S.tour != null) {  // the tour: arrows step through it, Esc ends it
@@ -1343,6 +1564,9 @@ if (HUD) document.body.classList.add('hud');
 else {
   const h = location.hash.slice(1);
   if (VIEWS.some(v => v.id === h)) { S.view = h; S.fromHash = true; }  // a page named in the address wins over "Open on"
+  // back where you were in Builds after the window closes (a coach restart closes it) or the page reloads
+  try { Object.assign(S, JSON.parse(localStorage.getItem('wfc-ui')) || {}); } catch { }
+  addEventListener('pagehide', () => { try { localStorage.setItem('wfc-ui', JSON.stringify({ buildOpen: S.buildOpen, btab: S.btab })); } catch { } });
   document.querySelectorAll('[data-icon]').forEach(el => { el.outerHTML = icon(el.dataset.icon); });
   motes();
 }

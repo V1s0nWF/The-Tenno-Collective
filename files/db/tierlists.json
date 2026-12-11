@@ -1,17 +1,19 @@
 {
  "_about": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-11",
   "sources": {
    "Timesaver": "https://timesaver.gg/blog/warframe-tier-list (Update 44.1, 2026-11-02)",
    "Pocket Tactics": "https://www.pockettactics.com/warframe/tier-list (updated 2026-09-19)",
    "RankedMeta": "https://rankedmeta.com/warframe/weapon-tier-list (community votes, Update 43.5, 2026-12-06)",
    "PropelRC": "https://www.propelrc.com/ultimate-warframe-weapon-tier-list/ (2026)",
    "GameSpec": "https://gamespec.co.uk/warframe-weapon-tier-list/ (Update 43.5, 2026-10-04)",
-   "AxeeTech": "https://axeetech.com/warframe-weapons-tier-list/ (Update 44.1, 2026-12-08)"
+   "AxeeTech": "https://axeetech.com/warframe-weapons-tier-list/ (Update 44.1, 2026-12-08)",
+   "Overframe votes": "https://overframe.gg/tier-list/ (player votes, read 2026-12-11)",
+   "ImmortalBoost": "https://immortalboost.com/blog/warframe/weapon-guide/ (Update 44.1, 2026-12-07)"
   },
   "method": {
-   "warframes": "Timesaver.gg's tiers (Update 44.1); Pocket Tactics shown beside them. Brysko (Update 45: Tau) isn't rated by these lists yet.",
-   "weapons": "Four lists averaged. S needs an S average from at least three of them.",
+   "warframes": "Timesaver.gg's tiers (Update 44.1); Pocket Tactics shown beside them. Brysko (Update 45: Tau) isn't on those lists yet, so his tier is Overframe's player votes.",
+   "weapons": "Four lists averaged. S needs an S average from at least three of them. Update 44 weapons those four haven't rated use ImmortalBoost's list and Overframe's player votes. No list rates the Update 45 weapons yet (Vondar, Rain & Shine, Dabormu, Rauta Prime, Vitrica Prime).",
    "mods": "The coach's list of mods most builds use, checked against the wiki."
   }
  },
@@ -97,6 +99,16 @@
     "why": "Stinkbrain spreads Viral and sleep; Brightbonnet hands out Energy."
    },
    {
+    "name": "Brysko",
+    "tier": "S",
+    "votes": {
+     "Overframe votes": "S"
+    },
+    "new": true,
+    "why": "Takedown links a pack so damage to one enemy reaches the rest, Blood Gambit heals him through his abilities, and Corecracker's kills spawn overspheres that fire Tau beams.",
+    "note": "His main blueprint comes from the Tau quest; his part blueprints from Fornax Alliance bounties, or from Takkatamma in Lastbloom Lounge (Fornax) for standing."
+   },
+   {
     "name": "Protea",
     "tier": "A",
     "votes": {
@@ -161,7 +173,8 @@
     "votes": {
      "Timesaver": "A",
      "Pocket Tactics": "A"
-    }
+    },
+    "note": "Kullervo Prime (Update 45) has the same abilities with 725 armor and 250 energy."
    },
    {
     "name": "Xaku",
@@ -691,6 +704,22 @@
     }
    },
    {
+    "name": "Nunchasa",
+    "tier": "A",
+    "votes": {
+     "Overframe votes": "A",
+     "ImmortalBoost": "A"
+    }
+   },
+   {
+    "name": "Steflos Prime",
+    "tier": "A",
+    "votes": {
+     "Overframe votes": "A",
+     "ImmortalBoost": "A"
+    }
+   },
+   {
     "name": "Kuva Zarr",
     "tier": "A",
     "votes": {
@@ -1066,6 +1095,14 @@
     }
    },
    {
+    "name": "Aksondol",
+    "tier": "B",
+    "votes": {
+     "Overframe votes": "B",
+     "ImmortalBoost": "B"
+    }
+   },
+   {
     "name": "Ocucor",
     "tier": "C",
     "votes": {
@@ -1200,6 +1237,14 @@
     "tier": "A",
     "votes": {
      "PropelRC": "S"
+    }
+   },
+   {
+    "name": "Corufell Prime",
+    "tier": "A",
+    "votes": {
+     "Overframe votes": "S",
+     "ImmortalBoost": "S"
     }
    },
    {

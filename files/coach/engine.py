@@ -3,19 +3,25 @@ import datetime as dt
 import json
 from pathlib import Path
 
-from . import world as W
+from . import builds, world as W
 
 DB = Path(__file__).resolve().parent.parent / "db"
 
 
 def load_db():
     return {name: json.loads((DB / f"{name}.json").read_text("utf-8"))
-            for name in ("quests", "activities", "guides", "essentials", "tierlists", "builds")}
+            for name in ("quests", "activities", "guides", "essentials", "tierlists", "builds", "incarnons", "rivens")}
 
 
 FOCUS_LABELS = {"balanced": "Balanced", "progress": "Story and unlocks", "power": "Get stronger", "mastery": "Mastery Rank",
                 "plat": "Make Platinum", "endgame": "Endgame", "chill": "Chill (low effort)", "achievements": "Achievement hunter"}
 KIND_BASE = {"quest": 60, "task": 50, "goal": 75, "unlock": 55, "essential": 35, "event": 58, "info": 40}
+# Recurring events DE's data doesn't describe (no tooltip); checked on the wiki 2026-12-11.
+EVENT_TIPS = {
+    "Razorback Armada": "Everyone needs a Razorback Cipher to get in: the blueprint comes by inbox and takes 4 Cryptographic "
+                        "ALU (Archwing missions), Polymer Bundles and Gallium. Win 3 times for 200,000 credits and an "
+                        "Orokin Catalyst.",
+}
 # Activities that matter most, before focus bonuses (rough value per minute from the research).
 TASK_VALUE = {"archon_hunt": 30, "sortie": 22, "incursions": 20, "circuit_sp": 24, "circuit": 18, "deep_archimedea": 20,
               "temporal_archimedea": 18, "netracells": 16, "nightwave": 14, "maroo": 15, "baro": 26, "teshin": 12,
@@ -135,27 +141,29 @@ def tasks(pv, player, world, db, settings, now):
         if act["id"] == "baro" and not (world.get("baro") or {}).get("active"):
             b = world.get("baro") or {}
             if b.get("activation"):
-                out.append(_task(act, "B" + str(b["activation"]), _parse(b["activation"]), done, ok, missing, world,
-                                 upcoming=True))
+                t = _task(act, "B" + str(b["activation"]), _parse(b["activation"]), done, ok, missing, world, db,
+                          upcoming=True)
+                t["name"] = "Baro Ki'Teer arrives"  # the activity's own name says he's here
+                out.append(t)
             continue
         if act["id"] == "varzia" and not world.get("varzia"):
             continue
         key, resets = period_key(act, world, now)
-        out.append(_task(act, key, resets, done, ok, missing, world))
+        out.append(_task(act, key, resets, done, ok, missing, world, db))
     return out
 
 
-def _task(act, key, resets, done, ok, missing, world, upcoming=False):
+def _task(act, key, resets, done, ok, missing, world, db=None, upcoming=False):
     t = {k: act.get(k) for k in ("id", "name", "period", "minutes", "where", "reward", "why", "focus", "travel")}
     t.update(key=key, resets=W.iso(resets) if resets else None, done=act["id"] in (done.get(key) or []),
              locked=not ok, missing=missing, upcoming=upcoming)
-    detail = world_detail(act.get("world") or act["id"], world, act["id"])
+    detail = world_detail(act.get("world") or act["id"], world, act["id"], db)
     if detail:
         t["detail"] = detail
     return t
 
 
-def world_detail(key, world, act_id=None):
+def world_detail(key, world, act_id=None, db=None):
     if key == "sortie" and world.get("sortie"):
         s = world["sortie"]
         return [f'{m["type"]} on {m["node"]}: {m["modifier"]}' for m in s["missions"]]
@@ -168,10 +176,13 @@ def world_detail(key, world, act_id=None):
     if key == "circuit" and world.get("circuit"):
         c = world["circuit"]
         lines = []
-        if c.get("normal"):
+        if c.get("normal") and act_id != "circuit_sp":  # each Circuit card shows only its own rewards
             lines.append("Warframes this week: " + ", ".join(c["normal"]))
-        if c.get("hard"):
-            lines.append("Steel Path Incarnons: " + ", ".join(c["hard"]))
+        if c.get("hard") and act_id != "circuit":
+            lines.append("Incarnon adapters this week: " + ", ".join(c["hard"]))
+            later = builds.circuit_next((db or {}).get("incarnons", {}).get("circuit"), c["hard"])
+            if later:
+                lines.append("Next week: " + ", ".join(later))
         return lines
     if key == "baro" and world.get("baro"):
         b = world["baro"]
@@ -180,7 +191,8 @@ def world_detail(key, world, act_id=None):
             return [f'At {b.get("location")}'] + ([f'Primed mods: {", ".join(top)}'] if top else [])
         return [f'Arrives at {b.get("location")}']
     if key == "nightwave" and world.get("nightwave"):
-        return [f'{c.get("title")}: {c.get("desc")}' + (f' ({c["standing"]:,})' if isinstance(c.get("standing"), int) else "")
+        return [f'{c.get("title")}' + (f': {c["desc"]}' if c.get("desc") else "")
+                + (f' ({c["standing"]:,})' if isinstance(c.get("standing"), int) else "")
                 for c in world["nightwave"]["challenges"]][:8]
     if key == "varzia" and world.get("varzia"):
         return ["Prime Resurgence: " + ", ".join(world["varzia"]["items"][:8])]
@@ -356,8 +368,11 @@ def next_steps(pv, task_list, player, world, db, settings, gamedata, now, achiev
     # 5. Time-limited world events.
     for ev in world.get("events") or []:
         if ev.get("rewards"):
+            tip = EVENT_TIPS.get(ev["name"]) or (f"Its pieces drop in Archwing missions: {', '.join(ev['drops'])}."
+                                                 if ev.get("drops") else None)
+            where = f"Its node sits next to {ev['victim']}." if ev.get("victim") else ev.get("node")
             add({"id": f"event:{ev['name']}", "kind": "event", "title": f"Event: {ev['name']}",
-                 "why": f"Limited-time rewards: {', '.join(ev['rewards'][:3])}.", "steps": [x for x in (ev.get("tooltip"), ev.get("node")) if x],
+                 "why": f"Limited-time rewards: {', '.join(ev['rewards'][:3])}.", "steps": [x for x in (ev.get("tooltip"), tip, where) if x],
                  "expires": ev.get("expiry"), "minutes": 20, "focus": ["all"], "value": 8})
     for inv in world.get("invasions") or []:
         rewards = " / ".join(dict.fromkeys(x for x in (inv["attacker"]["reward"], inv["defender"]["reward"]) if x))

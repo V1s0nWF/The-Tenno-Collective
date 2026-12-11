@@ -1,7 +1,8 @@
 {
  "_about": {
-  "checked": "2026-12-09",
-  "note": "Builds from DE's official Community Build Guides on warframe.com, credited to the creators they feature. Only builds whose full mod list is written as text are here. Overframe blocks automated reading and most 2026 guide sites show builds as pictures, so the coach links to them instead."
+  "checked": "2026-12-11",
+  "note": "Builds credited to their creators: DE's official Community Build Guides, and Overframe's most-voted builds for the Update 45 (Tau) gear, read in a browser on 2026-12-11. Where no build had a full mod list and enough votes, The Tenno Collective wrote its own from the wiki's numbers, DE's patch notes and the mods Overframe's builders use most. Mod names follow Hotfix 45.0.2 (Caustic Ravage is now Caustic Ruinate, Caustic Scope is Caustic Fortuity). \"kind\" lets the coach find gear the item data doesn't list yet.",
+  "not_in_item_data_yet": ["Caustic Ruinate"]
  },
  "builds": [
   {
@@ -31,6 +32,62 @@
    "mods": ["Piercing Navigator", "Empowered Quiver", "Umbral Intensify", "Transient Fortitude", "Augur Secrets", "Primed Continuity", "Primed Sure Footed", "Rolling Guard", "Swift Momentum"],
    "arcanes": ["Arcane Energize", "Arcane Resistance", "Arcane Fury"],
    "note": "Helminth: Wisp's Breach Surge in place of Artemis Bow. Steer a Glaive Prime throw with Navigator for huge damage."
+  },
+  {
+   "item": "Brysko", "kind": "Warframe", "name": "General use and Corecracker", "by": "ninjase",
+   "source": "Overframe, most-voted Brysko build", "url": "https://overframe.gg/build/1097210/brysko/brysko-general-use-and-corecracker-dps/", "date": "2026-12-11",
+   "mods": ["Corrosive Projection", "Mobilize", "Transient Fortitude", "Archon Intensify", "Blind Rage", "Hunter Adrenaline", "Primed Flow", "Archon Vitality", "Stretch", "Primed Continuity"],
+   "arcanes": ["Arcane Persistence", "Arcane Hot Shot"],
+   "note": "284% Strength passes both thresholds Overframe's builders found: about 200% for Takedown to share all the damage, about 267% for Blood Gambit's top multishot. Arcane Persistence needs over 700 armor and Brysko has 600, so add an Azure Archon Shard's armor. Corecracker takes pistol mods; this build gives it Primed Heated Charge, Pistol Pestilence, Frostbite, Caustic Fortuity, Pistol Elementalist, Primed Target Cracker, Anemic Agility, Galvanized Diffusion and Primed Steady Hands."
+  },
+  {
+   "item": "Brysko", "kind": "Warframe", "name": "Takedown range build", "by": "TheMarsMan04",
+   "source": "Overframe, second most-voted Brysko build", "url": "https://overframe.gg/build/1097022/brysko/brysko-deadmans-hand-corecracker-265-range-gas-magnetic/", "date": "2026-12-11",
+   "mods": ["Brief Respite", "Primed Sure Footed", "Blind Rage", "Archon Stretch", "Primed Continuity", "Umbral Intensify", "Augur Reach", "Overextended", "Primed Flow", "Transient Fortitude"],
+   "arcanes": ["Molt Augmented", "Arcane Impetus"],
+   "note": "265% Range, so Takedown catches a whole doorway and Deadman's Hand reaches further; Molt Augmented and Arcane Impetus build Strength up during the mission. Cast Takedown first so damage on one enemy spreads to the group, Blood Gambit once there are targets, then take the first kill with Corecracker for an oversphere."
+  },
+  {
+   "item": "Kullervo Prime", "kind": "Warframe", "name": "Volatile Blades melee", "by": "ninjase",
+   "source": "Overframe, most-voted Kullervo Prime build", "url": "https://overframe.gg/build/1097055/kullervo-prime/volatile-blades-kullervo-prime-melee-platform/", "date": "2026-12-11",
+   "mods": ["Corrosive Projection", "Mobilize", "Volatile Recompense", "Augur Message", "Stretch", "Equilibrium", "Blind Rage", "Primed Flow", "Primed Continuity", "Umbral Intensify"],
+   "arcanes": ["Arcane Persistence", "Arcane Steadfast"],
+   "note": "Kullervo Prime has 725 armor, so Arcane Persistence works without an armor shard, and Volatile Recompense's daggers keep his Overguard topped up. Tap Wrathful Advance to jump to an enemy: its melee crit bonus grows with Strength (about +490% here). Collective Curse shares your hits across a group (all of it from 200% Strength)."
+  },
+  {
+   "item": "Vondar", "kind": "Primary", "name": "Corrosive and Heat", "by": "Ntrophy",
+   "source": "Overframe, most-voted Vondar build", "url": "https://overframe.gg/build/1097435/vondar/vondar-crux-corro-heat-v1/", "date": "2026-12-11",
+   "mods": ["Incendiary Coat", "Blaze", "Galvanized Savvy", "Galvanized Hell", "Caustic Ruinate", "Primed Ravage", "Critical Deceleration", "Shotgun Barrage", "Vigilante Supplies"],
+   "arcanes": ["Primary Crux"],
+   "note": "Primary-fire hits build charges; a charged alt fire launches homing missiles. Critical Deceleration takes its 27% crit chance to 81%. It burns through ammo, hence Vigilante Supplies and Primary Crux (ammo efficiency on weak-point hits). Caustic Ruinate (Caustic Ravage before Hotfix 45.0.2) adds Corrosive and crit damage in one slot; it drops from Sump enemies."
+  },
+  {
+   "item": "Rain & Shine", "kind": "Melee", "name": "Finisher crit build", "by": "The Tenno Collective",
+   "source": "Own build from the wiki's numbers, DE's patch notes and Overframe's most-used mods", "date": "2026-12-11",
+   "mods": ["Blood Rush", "Weeping Wounds", "Condition Overload", "Galvanized Steel", "Organ Shatter", "Berserker Fury", "Primed Reach", "Primed Pressure Point"],
+   "arcanes": ["Melee Crescendo"],
+   "note": "27% crit chance and 26% status, so Blood Rush and Weeping Wounds both grow with combo. With 3 or more enemies near, its Sunshower passive gives neutral combos a 20% chance to open enemies to finishers and gives finishers +150% damage; Melee Crescendo adds 6 starting combo for the rest of the mission on each finisher kill. Primed Reach because the fists only reach 1.25 m."
+  },
+  {
+   "item": "Dabormu", "kind": "Melee", "name": "Corrosive status build", "by": "The Tenno Collective",
+   "source": "Own build from the wiki's numbers, DE's patch notes and Overframe's most-used mods", "date": "2026-12-11",
+   "mods": ["Condition Overload", "Weeping Wounds", "Blood Rush", "Galvanized Steel", "Galvanized Elementalist", "Primed Pressure Point", "Voltaic Strike", "Primed Fever Strike"],
+   "arcanes": ["Melee Afflictions"],
+   "note": "75% of its damage is Slash, so most procs are bleeds; Voltaic Strike and Primed Fever Strike make Corrosive, and the slide-attack orb adds heavy Tau status, all feeding Condition Overload. The orb also knocks enemies down, which should trigger Melee Afflictions' extra status stacks. Its 18% crit chance is low, so Galvanized Steel and Blood Rush carry the crits."
+  },
+  {
+   "item": "Rauta Prime", "kind": "Primary", "name": "Viral and Slash status", "by": "The Tenno Collective",
+   "source": "Own build from the wiki's numbers, DE's patch notes and Overframe's most-used mods", "date": "2026-12-11",
+   "mods": ["Galvanized Savvy", "Galvanized Hell", "Toxic Barrage", "Frigid Blast", "Primed Point Blank", "Vigilante Armaments", "Shotgun Barrage", "Magnetic Strafe"],
+   "arcanes": ["Shotgun Vendetta"],
+   "note": "10 pellets at 30% status each, and 60% of the damage is Slash: Toxic Barrage and Frigid Blast make Viral, so most shots proc Viral and bleeds, and Magnetic Strafe adds a third status for Galvanized Savvy. Damage falls off past 10 m, so fight close, where Shotgun Vendetta adds multishot after kills. Each pellet that hits adds melee combo, and in Kullervo's hands his combo lasts 7 s longer."
+  },
+  {
+   "item": "Vitrica Prime", "kind": "Melee", "name": "Hybrid crit and status", "by": "The Tenno Collective",
+   "source": "Own build from the wiki's numbers, DE's patch notes and Overframe's most-used mods", "date": "2026-12-11",
+   "mods": ["Blood Rush", "Condition Overload", "Galvanized Steel", "Galvanized Elementalist", "Primed Pressure Point", "Amalgam Organ Shatter", "Berserker Fury", "Voltaic Strike"],
+   "arcanes": ["Melee Influence"],
+   "note": "23% crit chance, x3 crit damage and 43% status. Voltaic Strike is its only element, so it stays Electricity, which Melee Influence needs to spread status to nearby enemies; Berserker Fury speeds up its slow 0.83 swings. Attack from an aim glide to turn enemies to glass for 7 s, then slam to shatter them (999 base damage in 6 m)."
   }
  ]
 }

@@ -7,11 +7,11 @@
    "requires": {},
    "steps": [
     {"text": "Finish what the Tau quest needs: The Hex, The Old Peace, Rising Tide (with Cephalon Cy built and the Reliquary Drive installed, which a bought Railjack lacks) and the three Prologue to Tau missions (Lua, Vessel, Eris Mortem). Progress > Quests shows which ones you still need.", "quests": ["the_hex", "old_peace", "rising_tide", "prologue_tau_lua", "prologue_tau_vessel", "prologue_tau_eris"]},
-    {"text": "Play the Tau quest from your Codex (about 2 hours). It gives you Brysko's blueprint and opens the Tau System. Tau's star chart opens from the Dark Refractory in the Sanctum Anatomica.", "quests": ["tau"]},
+    {"text": "Play the Tau quest from your Codex (about 2 hours). It gives you Brysko's blueprint and opens the Tau System. After it, Esc > Tau opens Tau's star chart (its top-right button switches to the Dark Refractory).", "quests": ["tau"]},
     {"text": "Fornax: run bounties in its three hubs for Fornax Alliance standing and Brysko's parts: Neuroptics from Lastbloom Lounge, Systems from Manifold 90-BF, Chassis from Elder Rustgarden (about 13% from the higher-level bounties).", "items": ["Brysko"]},
     {"text": "Or buy Brysko with standing from Takkatamma in Lastbloom Lounge: each part costs 20,000 Fornax Alliance standing (rank 2, Feature), the main blueprint 50,000 (rank 4, Celebrity).", "items": ["Brysko"]},
-    {"text": "His weapons come from Fornax missions and bounties too: the Vondar shotgun, Rain & Shine fists and Dabormu tonfas.", "items": ["Vondar", "Rain & Shine", "Dabormu"]},
-    {"text": "Perita: the World-Seeder Oasis hub and the Cleaving Glaive syndicate. Trade its standing at Catulast for Prime Legends relics. Its nodes open one by one: Olivine first, Ooid after you've visited the World-Seeder Oasis, then Coral, Silica and Basalt, and Garnet last. Catulast also trades Distilled Lashali (a Perita resource) for Aya: three bundles a week, of 5, 10 and 15 Aya."},
+    {"text": "His weapons, the Vondar shotgun, Rain & Shine fists and Dabormu tonfas, come from Fornax mission rewards, and Vyathan in Manifold 90-BF sells them for standing. The Builds tab has builds for all three and for Brysko.", "items": ["Vondar", "Rain & Shine", "Dabormu"]},
+    {"text": "Perita: the World-Seeder Oasis hub and the Cleaving Glaive syndicate. Trade its standing at Catulast for Prime Legends relics. Its nodes open one by one: Olivine first, then Ooid, Coral, Silica and Basalt, and Garnet last. Catulast also trades Distilled Lashali (a Perita resource) for Aya: three bundles a week, of 5, 10 and 15 Aya."},
     {"text": "Prime Legends: Ash, Ember, Frost, Loki, Mag, Mesa, Nova, Nyx, Rhino and Volt Prime are permanent now. Their relics drop on Perita missions; whole sets cost Regal Aya at Varzia.", "items": ["Ash Prime", "Ember Prime", "Frost Prime", "Loki Prime", "Mag Prime", "Mesa Prime", "Nova Prime", "Nyx Prime", "Rhino Prime", "Volt Prime"]},
     {"text": "Fornax Alliance rank 5 (Blockbuster) lets you travel to Natahgasa, who trades Kuva and other evergreen items for Tau resources."},
     {"text": "The Tau Steel Path needs the Steel Path unlocked in the Origin System (not finished). Instead of Acolytes, the Hokra Brothers hunt you, and they arrive faster; they drop five new Arcanes (Arcane Barricade, Arcane Investment, Arcane Thermodynamic, Magus Phase, Secondary Targe). Steel Path Incursions show up in Tau too (top right of Tau's star chart), and Fornax's Steel Path bounties pay more standing.", "guide": "steel_path_unlock"},
@@ -156,7 +156,7 @@
    "summary": "Kuva rerolls Riven mods. The weekly trades add up to well over 100,000 a week before you farm anything.",
    "requires": {"quests": ["war_within"]},
    "steps": [
-    {"text": "Weekly trades first: Palladino 35,000 (10 Riven Slivers), Archimedean Yonta 35,000 (5 Voidplume Pinions), Teshin 10,000 per 15 Steel Essence (up to 25 a week).", "activity": "kuva_trades"},
+    {"text": "Weekly trades first: Palladino 35,000 (10 Riven Slivers), Archimedean Yonta 35,000 (5 Voidplume Pinions), Teshin 10,000 per 15 Steel Essence (up to 25 a week). Then Nightcap, Flare, Acrithis, Melica and Zorba (up to 42,000 each) and Hunhow (51,000): Today lists what each wants.", "activity": "kuva_trades"},
     {"text": "Best active farm: an Arbitration on a Kuva Fortress node, or Kuva Survival on Taveuni with a Frost or Gara guarding the harvesters (500 per converted capsule since Tau, 1,000 with a Resource Booster).", "node": "Taveuni|Kuva Fortress"},
     {"text": "Kuva Disruption on Tamu: 350 Kuva per C rotation plus Demolisher drops.", "node": "Tamu|Kuva Fortress"},
     {"text": "Kuva Siphon/Flood nodes (Kuva icon on the planet the Fortress orbits): 1,100-1,400 / 2,000-2,800 each since Tau.", "where": "Navigation, planet with the Kuva Fortress"},
@@ -346,12 +346,13 @@
    "requires": {"quests": ["duviri_paradox"], "flags": ["steel_path"]},
    "steps": [
     {"text": "Each week the Steel Path Circuit offers 5 Genesis adapters; you get 2 (tiers 5 and 10). The World tab shows this week's choices.", "activity": "circuit_sp"},
-    {"text": "Install the adapter on the base weapon and level the evolutions by headshot kills in its Incarnon form."},
-    {"text": "Short on time? Cavalero (Zariman) sells adapters plus their resources for Platinum."}
+    {"text": "Cavalero in the Chrysalith (Zariman) installs it on any version of that weapon (Prime, Wraith, Vandal...) for 20 Pathos Clamps and two Duviri resources. Each later evolution has its own challenge: a solo mission, kills in Incarnon form, then one special to that weapon. Find builds on the weapon shows its exact challenges and where to do them."},
+    {"text": "Short on time? Cavalero sells each of this week's adapters once for 120 Platinum, with the resources to install it."},
+    {"text": "Some weapons are born Incarnon and need no adapter: Laetum, Phenmor, Felarx, Praedos and Innodem (Cavalero, Holdfasts standing), Onos and Ruvox (Armatus or Loid, Sanctum Anatomica) and Thalys (Isleweaver, Duviri)."}
    ],
-   "tips": ["The rotation repeats roughly every 8 weeks; don't panic if you miss one.", "Torid, Boar, Lato, Braton and Dual Toxocyst Incarnons are popular picks."],
+   "tips": ["The rotation repeats every 9 weeks, and Find builds on a weapon says when its adapter is back; don't panic if you miss one.", "Torid, Boar, Lato, Braton and Dual Toxocyst Incarnons are popular picks."],
    "sources": [
-    {"title": "The Circuit", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/The_Circuit"},
+    {"title": "Incarnon", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/Incarnon"}, {"title": "The Circuit", "by": "WARFRAME Wiki", "url": "https://wiki.warframe.com/w/The_Circuit"},
     {"title": "Most Steel Path Guides Are WRONG", "by": "iFlynn", "url": "https://www.youtube.com/watch?v=0y8vp942G1Y"}
    ]
   },

@@ -8,7 +8,7 @@ import threading
 import time
 import uuid
 
-from . import VERSION, WHATS_NEW, builds, engine, gamedata, market, store
+from . import VERSION, WHATS_NEW, builds, engine, gamedata, market, rivens, store
 from .achievements import Achievements
 from .eelog import LogWatcher
 from .gamedata import GameData
@@ -36,7 +36,7 @@ DEFAULT_SETTINGS = {
 }
 DEFAULT_PLAYER = {"mr": None, "quests": {}, "flags": {}, "standing": {}, "owned": {}, "goals": [], "done": {}, "ach": {},
                   "guide_progress": {}, "dismissed": {}, "watch": [], "relic": None, "onboarded": False,
-                  "seen_version": None, "next_id": None, "builds": [], "log_quests": {}}
+                  "seen_version": None, "next_id": None, "builds": [], "log_quests": {}, "last_loadout": None}
 SETTING_TYPES = {"theme": str, "accent": (str, type(None)), "motion": str, "density": str, "scale": (int, float),
                  "glass": bool, "particles": bool, "images": bool, "focus": str, "session_minutes": int, "session_unlimited": bool, "next_count": int, "start_view": str, "avoid": list,
                  "spoilers": bool, "hud": dict, "hotkeys": dict, "platform": str, "crossplay": bool, "read_log": bool,
@@ -44,6 +44,7 @@ SETTING_TYPES = {"theme": str, "accent": (str, type(None)), "motion": str, "dens
 
 
 BUILD_ID_FIELDS = ("item", "name", "mods", "arcanes", "from")
+BUILD_SOURCES = ("mine", "loadout", "guide", "starter", "import")  # where a saved build came from (My builds shows it)
 
 
 def _same_build(a, b):
@@ -322,7 +323,17 @@ class App:
             from .travel import Travel
             self.travel = Travel(self)
         return self.travel.go(target.get("planet"), target.get("node"), target.get("id"), start=start, skip_esc=skip_esc,
-                              say=lambda text: self.toast(text, "info"), steel=target.get("steel"))
+                              say=lambda text: self.toast(text, "info"), steel=target.get("steel"),
+                              tau_done=self._quest_done("tau"))
+
+    def _quest_done(self, qid):
+        """Done by the player's tick, the game log or Steam: the same view the coach's cards use."""
+        with self.lock:
+            player = copy.deepcopy(self.player)
+        log = self.log.snapshot()
+        log["quests"] = {**(player.get("log_quests") or {}), **(log.get("quests") or {})}
+        steam = {"mr": self.achievements.detected_mr(), "quests": self.achievements.detected_quests()}
+        return bool(engine.player_view(player, log, self.db, steam)["quests"].get(qid))
 
     # ---------- log events ----------
     def _remember_quests(self):
@@ -338,9 +349,22 @@ class App:
             if seen != before:
                 store.save("player.json", self.player)
 
+    def _remember_loadout(self):
+        """Each game start writes a new EE.log, and quests and hubs list no gear: keep the last mission's list so Builds
+        still shows what you use, and build reports still count what you have fitted."""
+        lo = self.log.snapshot().get("loadout")
+        if not lo:
+            return
+        with self.lock:
+            if self.player.get("last_loadout") != lo:
+                self.player["last_loadout"] = lo
+                store.save("player.json", self.player)
+
     def on_log(self, kind, data):
         if kind in ("quest", "loaded", "questend"):
             self._remember_quests()
+        if kind == "loadout":
+            self._remember_loadout()
         if kind == "questend":  # no need to press "I finished it": say so in the coach and the HUD
             short = (self.log.snapshot().get("quest_done") or "").replace("/Lotus/Types/Keys/", "")
             q = next((q for q in self.db["quests"]["quests"] if q.get("key") == short), None)
@@ -370,7 +394,13 @@ class App:
             settings = copy.deepcopy(self.settings)
         log = self.log.snapshot()
         log["quests"] = {**(player.get("log_quests") or {}), **(log.get("quests") or {})}  # this session's log has the last word
-        loadout = self._loadout(log.pop("loadout", None))
+        running = (log.get("quest_now") or [None])[0]
+        if (log.get("place") or "").startswith("Quest") and running and running != log.get("quest_done"):
+            key = running.replace("/Lotus/Types/Keys/", "")
+            q = next((q for q in self.db["quests"]["quests"] if q.get("key") == key), None)
+            if q:  # the top bar and HUD say which quest, not the level's file name
+                log["place"] = f"Quest: {q['name']}"
+        loadout = self._loadout(log.pop("loadout", None) or player.get("last_loadout"))  # a game restart forgets it
         wd = self.world.data or {}
         steam = {"mr": self.achievements.detected_mr(), "quests": self.achievements.detected_quests()}
         pv = engine.player_view(player, log, self.db, steam)
@@ -385,6 +415,9 @@ class App:
             guides.append({k: g.get(k) for k in ("id", "title", "category", "summary", "minutes", "focus", "goal")}
                           | {"available": ok, "missing": missing,
                              "progress": len((player.get("guide_progress") or {}).get(g["id"], [])), "steps": len(g["steps"])})
+        if (wd.get("circuit") or {}).get("hard"):  # next week's Steel Path adapters, from the wiki's rotation
+            wd = dict(wd, circuit=dict(wd["circuit"], next=builds.circuit_next(self.db["incarnons"]["circuit"],
+                                                                                 wd["circuit"]["hard"])))
         return {
             "version": self.version, "app": VERSION, "now": iso(now),
             "whatsNew": WHATS_NEW if player.get("seen_version") != VERSION else [],
@@ -436,7 +469,7 @@ class App:
             return {"error": "Game data is still loading."}
         g = self.game
         have = set(b.get("have") or [])
-        fitted = set(self._fitted(self._loadout(self.log.snapshot().get("loadout"))))
+        fitted = set(self._fitted(self._loadout(self.log.snapshot().get("loadout") or self.player.get("last_loadout"))))
         rows = []
 
         def add(name, kind):
@@ -470,11 +503,26 @@ class App:
                          "where": ["Void Relic rewards (very common), Nightwave Cred offerings, or the in-game Market."]})
         need = [r for r in rows if not r["have"]]
         return {"build": b, "rows": rows, "ready": len(rows) - len(need), "total": len(rows),
-                "endo": sum(r.get("endo") or 0 for r in need), "next": need[0]["name"] if need else None}
+                "endo": sum(r.get("endo") or 0 for r in need), "next": need[0]["name"] if need else None,
+                "incarnon": self._incarnon(b["item"])}
+
+    def import_build(self, body):
+        """Read a build pasted from Overframe (or a list of mod names) for the player to check and save."""
+        if not self.game.ready:
+            return {"error": "Game data is still loading. Try again in a moment."}
+        return builds.parse_import(self.game, self.db["builds"], str(body.get("text") or ""))
 
     def find_builds(self, name):
         """Builds for any Warframe or weapon: credited guide builds, the coach's starter builds, and a link for more."""
-        return builds.find(self.game, self.db["builds"], name)
+        out = builds.find(self.game, self.db["builds"], name)
+        if "item" in out:
+            out["incarnon"] = self._incarnon(out["item"]["name"])
+        return out
+
+    def _incarnon(self, name):
+        """A weapon's Incarnon: how to get it, this week's Steel Path Circuit, each evolution and where to do it."""
+        hard = ((self.world.data or {}).get("circuit") or {}).get("hard")
+        return builds.incarnon(self.db["incarnons"], name, hard)
 
     def lowest_prices(self, slugs):
         """Cheapest in-game seller for each item (unranked for mods and arcanes)."""
@@ -511,6 +559,10 @@ class App:
                     alt = g.cheaper(r["name"])
                     if alt:
                         r["alt"] = alt
+                elif g.ready:  # new gear the item data doesn't list yet can still open its builds
+                    new = next((x for x in builds.unlisted(g, self.db["builds"], r["name"]) if x["name"] == r["name"]), None)
+                    if new:
+                        r.update(builds=True, kind=new["kind"])
                 out.append(r)
             lists[cat] = out
         return {"about": data["_about"], "lists": lists, "ready": g.ready}
@@ -557,6 +609,38 @@ class App:
         p = market.lowest_price(slug, self.settings, rank)
         self.prices[(slug, rank)] = (time.time(), p)
         return p
+
+    # ---------- rivens ----------
+    def riven_weapons(self):
+        try:
+            return rivens.weapons(self.settings)
+        except Exception as e:  # offline and nothing cached yet
+            return {"error": f"Couldn't load warframe.market's riven weapons: {e}"}
+
+    def riven_attributes(self):
+        return rivens.attributes(self.db["rivens"], self.settings)
+
+    def riven_report(self, body):
+        """Grade a riven (its weapon, rank and traits) and price it from warframe.market."""
+        traits = []
+        for t in (body.get("traits") or [])[:4]:
+            try:
+                traits.append({"slug": str(t["slug"]), "value": float(t["value"]), "positive": bool(t.get("positive", True))})
+            except (KeyError, TypeError, ValueError):
+                return {"error": "Every trait needs a stat and a number."}
+        try:
+            rank = int(body.get("rank", 8))
+        except (TypeError, ValueError):
+            rank = 8
+        try:
+            rolls = max(0, min(9999, int(body["rolls"]))) if body.get("rolls") not in (None, "") else None
+        except (TypeError, ValueError):
+            rolls = None
+        try:
+            return rivens.report(self.db["rivens"], self.settings, str(body.get("weapon") or ""), rank, traits, rolls)
+        except Exception as e:  # warframe.market's weapon list couldn't load, for one
+            store.log_error("riven report failed", e)
+            return {"error": f"Couldn't check that riven: {e}"}
 
     def relic_report(self, name):
         if not name or not self.game.ready or name not in self.game.relics:
@@ -670,7 +754,9 @@ class App:
 
                 rec = {"name": str(b.get("name") or item).strip()[:60], "item": item, "mods": names(b.get("mods"), 12),
                        "arcanes": names(b.get("arcanes"), 4), "forma": max(0, min(int(b.get("forma") or 0), 20)),
-                       "reactor": bool(b.get("reactor")), "from": str(b.get("from") or "").strip()[:160] or None}
+                       "reactor": bool(b.get("reactor")), "from": str(b.get("from") or "").strip()[:160] or None,
+                       "url": b["url"][:500] if isinstance(b.get("url"), str) and b["url"].startswith("https://") else None,
+                       "source": b.get("source") if b.get("source") in BUILD_SOURCES else None}
                 parts = set([item, "Forma", "Orokin Reactor", "Orokin Catalyst"] + rec["mods"] + rec["arcanes"])
                 old = next((x for x in p["builds"] if x["id"] == b.get("id")), None)
                 same = None if b.get("id") else next((x for x in p["builds"] if _same_build(x, rec)), None)
@@ -680,11 +766,12 @@ class App:
                 elif same:
                     old = same
                 else:
-                    if len(p["builds"]) >= 40:
+                    if len(p["builds"]) >= 100:
                         return {"error": "That's a lot of builds: remove one first."}
                     old = dict(rec, id=uuid.uuid4().hex[:8], added=iso(now), have=[])
                     p["builds"].append(old)
                 old["have"] = sorted(set(old["have"]) | {h for h in names(b.get("have"), 40) if h in parts})
+                old["edited"] = iso(now)
                 result["id"] = old["id"]
             elif kind == "build_remove":
                 p["builds"] = [x for x in p["builds"] if x["id"] != op.get("id")]

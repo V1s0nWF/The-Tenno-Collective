@@ -2,6 +2,9 @@
  "_about": "Step-by-step tips for Warframe's Steam achievements, in our own words, from the Steam guide 'Warframe - 100% Achievement Guide (2026 / U42)' (steamcommunity.com/sharedfiles/filedetails/?id=2366605805), the wiki and DE's Mastery guide. Weapon-class, Mastery Rank and simple counter achievements are written by coach/achievements.py from their descriptions; these are the ones that need real advice. Checked 2026-12-09.",
  "warning": "Launch Warframe through Steam. If you unlock the in-game version of an achievement while playing from DE's own launcher, the Steam achievement can be locked for good.",
  "tips": {
+  "ACHIEVEMENT_1": {"cat": "Orbiter", "steps": ["Open Mods in your Orbiter, pick a Warframe or weapon and drag any mod into a slot."]},
+  "ACHIEVEMENT_2": {"cat": "Orbiter", "steps": ["In the Mods screen, fill four slots of one Warframe or weapon with four different mods."]},
+  "ACHIEVEMENT_21": {"cat": "Orbiter", "steps": ["Open the Foundry in your Orbiter and build anything you have the blueprint and resources for, then claim it when it's done."]},
   "ACHIEVEMENT_24": {"cat": "Orbiter", "steps": ["Open the Arsenal, pick your Warframe and go to Appearance.", "Change any color slot and confirm."]},
   "ACHIEVEMENT_39": {"cat": "Orbiter", "steps": ["Open Mods in your Orbiter, pick any mod and rank it up with Endo (that's fusing)."]},
   "ACHIEVEMENT_46": {"cat": "Missions", "steps": ["Pick an endless mission with lots of enemies: Survival or Defense.", "Hydron (Sedna) or Helene (Saturn) defense gets you 100 kills in a few waves."], "node": "Hydron|Sedna"},

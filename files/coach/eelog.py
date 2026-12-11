@@ -35,6 +35,8 @@ CTX_START = "Server::LoadClient: Context objects:"
 CTX_LINE = re.compile(r"Game \[Info\]: (/Lotus/\S+)\s*$")
 LOADOUT_PATHS = ("/Lotus/Powersuits/", "/Lotus/Weapons/", "/Lotus/Upgrades/Mods/", "/Lotus/Upgrades/CosmeticEnhancers/",
                  "/Lotus/Types/Game/", "/Lotus/Types/Sentinels/", "/Lotus/Types/Friendly/Pets/")
+# Tau hubs by their level file's name (the log showed "CasinoHub"; DE's notes: "the Lastbloom Lounge, Fornax's casino")
+TAU_HUBS = {"casinohub": "Lastbloom Lounge (Fornax)"}
 
 
 def place_of(level_path):
@@ -58,7 +60,14 @@ def place_of(level_path):
     if not re.search(r"[a-z]{3}", name) and len(parts) > 1:
         name = parts[-2]  # generated levels have code names (DjAQ.lp): their folder says where you are
     words = re.sub(r"(?<=[a-z])(?=[A-Z0-9])|(?<=[0-9])(?=[A-Z])", " ", name)
-    return f"{'Quest' if re.search(r'(?<!con)quest', p) else 'Mission'} ({words})"  # JadeShadowsPart2Quest/... too
+    if re.search(r"(?<!con)quest", p):  # JadeShadowsPart2Quest/... too
+        # the folder says "QuestStage01TheDoctorIsIn": keep the place, drop the noise (the app names the quest itself)
+        return f"Quest ({re.sub(r'^Quest\s+|\bStage\s*\d+\s*', '', words).strip() or words})"
+    if name.lower() in TAU_HUBS:
+        return TAU_HUBS[name.lower()]
+    if name.lower().endswith("hub"):  # a hub the coach has no name for yet: still not a mission
+        return f"Hub ({re.sub(r'\s*Hub$', '', words) or words})"
+    return f"Mission ({words})"
 
 
 def _secs(line):
