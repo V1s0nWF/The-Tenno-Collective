@@ -32,8 +32,14 @@ PLACE_RE = re.compile(r"^(?P<planet>[^/]+)/(?P<node>.+?)"  # Planet/Node
                       r"(?:, Rotation (?P<rot>[A-Z]))?$")  # , Rotation A
 RELIC_RE = re.compile(r"^(Lith|Meso|Neo|Axi|Requiem|Vanguard) \w+ Relic(?: \((\w+)\))?$")
 REFINE = {None: "Intact", "Exceptional": "Exceptional", "Flawless": "Flawless", "Radiant": "Radiant"}
-# An Intact relic's reward chance gives its tier; the drop tables' own rarity labels don't (25.33% rows say "Uncommon")
+# An Intact relic's reward chance gives its tier; the drop tables' own rarity labels don't (25.33% rows say "Uncommon"),
+# and since 2026-12 neither do WFCD's relic rewards
 RELIC_TIER = {25.33: "Common", 11.0: "Uncommon", 2.0: "Rare"}
+
+
+def _relic_tier(chance, label):
+    """A relic reward's tier from its Intact chance; the label only when the chance isn't one of the three."""
+    return RELIC_TIER.get(round(float(chance or 0), 2), label)
 RELIC_CODE = re.compile(r"(?:Lith|Meso|Neo|Axi) [A-Z]\d+")  # the drop tables also hold junk like "Requiem undefined"
 
 # Hotfix 45.0.2 renamed the Caustic mods; warframe.market still lists the old names (checked 2026-12-11).
@@ -228,7 +234,8 @@ class GameData:
             if not name.endswith(" Intact"):
                 continue
             base = name[:-7]
-            rewards = [{"item": _clean(r["item"]["name"]), "rarity": r.get("rarity"), "chance": r.get("chance"),
+            rewards = [{"item": _clean(r["item"]["name"]), "rarity": _relic_tier(r.get("chance"), r.get("rarity")),
+                        "chance": r.get("chance"),
                         "slug": (r["item"].get("warframeMarket") or {}).get("urlName")}
                        for r in x.get("rewards") or [] if r.get("item")]
             relics[base] = {"name": base, "vaulted": bool(x.get("vaulted")), "rewards": rewards}
@@ -239,7 +246,12 @@ class GameData:
                                             "slug": market_by_name.get((base + " Relic").lower())})
 
         new_relics, dropping = {}, set()  # relics the item data doesn't list yet (it lags DE's updates by days)
+        seen = set()
         for x in slim:
+            row = (x.get("place"), x.get("item"), x.get("chance"))
+            if row in seen:  # DE's tables repeat some rows (171 relic rows in Dec 2026): list each place once
+                continue
+            seen.add(row)
             item = _clean(x.get("item"))
             src = parse_place(x.get("place", ""))
             if item.endswith(" Relic"):
@@ -248,11 +260,17 @@ class GameData:
                 continue  # one line per relic is enough; refinement odds are shown with the relic
             # tiered by Intact chance
             if src["kind"] == "relic" and src["relic"] not in relics and RELIC_CODE.fullmatch(src["relic"]):
-                tier = RELIC_TIER.get(round(float(x.get("chance") or 0), 2), x.get("rarity"))
+                tier = _relic_tier(x.get("chance"), x.get("rarity"))
                 new_relics.setdefault(src["relic"], []).append({"item": item, "rarity": tier, "chance": x.get("chance"),
                                                                "slug": market_by_name.get(item.lower())})
-            src.update(chance=_pct(x.get("chance")), rarity=x.get("rarity"))
+            rarity = _relic_tier(x.get("chance"), x.get("rarity")) if src["kind"] == "relic" else x.get("rarity")
+            src.update(chance=_pct(x.get("chance")), rarity=rarity)
             drops.setdefault(item.lower(), []).append(src)
+        if dropping:  # the drop tables say what drops today: WFCD's flag lags (it called Tau's 39 new relics vaulted)
+            for base, rel in relics.items():
+                rel["vaulted"] = base not in dropping
+                if items.get(base.lower(), {}).get("kind") == "Relic":
+                    items[base.lower()]["vaulted"] = rel["vaulted"]
         for base, rewards in new_relics.items():
             relics[base] = {"name": base, "vaulted": base not in dropping, "rewards": rewards}
             for r in rewards:
@@ -321,6 +339,15 @@ class GameData:
         if hit and planet and not hit.get("planet"):  # e.g. The Index: the node list doesn't name its planet
             hit = dict(hit, planet=planet)
         return hit
+
+    def node_label(self, code):
+        """'TauNode155' -> 'Coral (Perita)', from the item data's node list: the world state still sends Tau's nodes
+        as codes, and the live node table named TauNode155 wrong (Silica; the drop tables' Defense node is Coral)."""
+        rec = self.nodes_by_id.get(code) if self.ready else None
+        if not rec or not rec.get("name") or not rec.get("planet"):
+            return None
+        planet = rec["planet"].title() if rec["planet"].isupper() else rec["planet"]  # "FORNAX"
+        return f"{rec['name']} ({planet})"
 
     def search(self, q, limit=14, kinds=None):
         q = _clean(q).lower()

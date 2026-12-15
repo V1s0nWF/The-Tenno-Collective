@@ -1,6 +1,6 @@
 {
  "_about": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-16",
   "source": "wiki.warframe.com: Incarnon, The Circuit and each Incarnon's own page",
   "circuit": "weeks[i] is offered in the Steel Path Circuit when (whole weeks since epoch) mod len(weeks) == i; weeks start Monday 00:00 UTC."
  },

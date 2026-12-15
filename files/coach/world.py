@@ -79,7 +79,7 @@ def summarize(ws):
                                             "standing": c.get("reputation"), "daily": c.get("isDaily"),
                                             "elite": c.get("isElite"), "expiry": c.get("expiry")}
                                            for c in nw["activeChallenges"]]}
-    out["fissures"] = [{"node": _node(f.get("node")),
+    out["fissures"] = [{"node": _node(f.get("node")), **_code(f.get("node")),
                         # "Convoy_defense" reads "Convoy Defense"
                         "type": ((f.get("missionType") or "").replace("_", " ").title()
                                  if "_" in (f.get("missionType") or "") else f.get("missionType")),
@@ -139,6 +139,11 @@ def summarize(ws):
 def _node(name):
     """New nodes come through as code names until the data catches up after an update ("TauNode124")."""
     return "Tau System" if re.fullmatch(r"TauNode\d+", name or "") else name
+
+
+def _code(name):
+    """A code-named node keeps its code, so the app can name it from the item data's node list once that knows it."""
+    return {"code": name} if re.fullmatch(r"TauNode\d+", name or "") else {}
 
 
 def _act(title, desc):

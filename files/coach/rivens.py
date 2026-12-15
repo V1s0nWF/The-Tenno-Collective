@@ -79,6 +79,9 @@ def grade(data, rtype, rank, traits):
             errors.append(f"{t.get('name') or t['slug']} can't roll on a {rtype} riven.")
             continue
         positive = t.get("positive", True)
+        if positive and a.get("never_bonus"):  # the wiki: Chance to Gain Combo Count only ever rolls as a curse
+            errors.append(f"{t.get('name') or a['wiki']} only rolls as a negative trait: check which side it's on.")
+            continue
         expect = b * 10 * (rank + 1) * data["_about"]["disposition"] * (mult[0] if positive else mult[1])
         sign = 1 if expect > 0 else -1
         v = _to_v(a["shown"], t["value"], sign)
@@ -117,10 +120,11 @@ def odds(data, col, pos, neg, lacks=()):
         return None  # spliced traits come from the Riven Splicer, not from cycling
     lacks = set(lacks) - set(pos) - {neg}  # if the riven has it, the weapon can roll it
     pool = [s for s, a in attrs.items() if not a["spliced"] and col in a["b"] and s not in lacks]
-    sets = math.comb(len(pool), len(pos))
+    bonus = [s for s in pool if not attrs[s].get("never_bonus")]  # some traits only ever roll as curses
+    sets = math.comb(len(bonus), len(pos))
     curses = sum(1 for s in pool if s not in pos and not attrs[s]["never_curse"])
-    locked = math.comb(len(pool) - 1, len(pos) - 1)  # one positive locked: the layout stays, the others re-roll
-    return {"pool": len(pool), "positives": 2 * sets, "exact": 4 * sets * (curses if neg else 1), "locked": locked,
+    locked = math.comb(len(bonus) - 1, len(pos) - 1)  # one positive locked: the layout stays, the others re-roll
+    return {"pool": len(bonus), "positives": 2 * sets, "exact": 4 * sets * (curses if neg else 1), "locked": locked,
             "kuva": 2 * sets * KUVA[-1], "kuva_locked": locked * 2 * KUVA[-1]}
 
 

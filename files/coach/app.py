@@ -488,7 +488,7 @@ class App:
             if q:  # the top bar and HUD say which quest, not the level's file name
                 log["place"] = f"Quest: {q['name']}"
         loadout = self._loadout(log.pop("loadout", None) or player.get("last_loadout"))  # a game restart forgets it
-        wd = self.world.data or {}
+        wd = self._world_data()
         steam = {"mr": self.achievements.detected_mr(), "quests": self.achievements.detected_quests()}
         pv = engine.player_view(player, log, self.db, steam)
         task_list = engine.tasks(pv, player, wd, self.db, settings, now)
@@ -667,12 +667,21 @@ class App:
             lists[cat] = out
         return {"about": data["_about"], "lists": lists, "ready": g.ready}
 
+    def _world_data(self):
+        """The world state, with Tau fissure nodes named ("Coral (Perita)") once the item data knows their codes."""
+        wd = self.world.data or {}
+        if not any(f.get("code") for f in wd.get("fissures") or []):
+            return wd
+        named = [dict(f, node=self.game.node_label(f["code"]) or f["node"]) if f.get("code") else f
+                 for f in wd["fissures"]]
+        return dict(wd, fissures=named)
+
     def fissure_relics(self, tier):
         """Which relics of a fissure tier drop now, which are vaulted or back with Varzia, and what each fissure's node
         drops itself."""
         if not self.game.ready:
             return {"error": "Game data is still loading."}
-        wd = self.world.data or {}
+        wd = self._world_data()
         va = wd.get("varzia") or {}
         out = self.game.relic_overview(tier, va.get("items") or [])
         out["resurgenceUntil"] = va.get("expiry")

@@ -1,6 +1,6 @@
 {
  "_about": {
-  "source": "wiki.warframe.com: Riven Mods (Traits, Base Values, Spliced Values)",
+  "source": "wiki.warframe.com: Riven Mods (Traits, Base Values, Spliced Traits)",
   "formula": "v = b x 10 x (rank + 1) x disposition x L x W; W = 0.9 + 0.2u",
   "disposition": 1.2
  },
@@ -32,7 +32,8 @@
     "melee": 0.00653
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "chance_to_gain_combo_count": {
    "wiki": "Chance to Gain Combo Count",
@@ -43,7 +44,8 @@
     "melee": -0.01165
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": true
   },
   "ammo_maximum": {
    "wiki": "Ammo Maximum",
@@ -57,7 +59,8 @@
     "archgun": 0.0111
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "damage_vs_corpus": {
    "wiki": "Damage vs. Corpus",
@@ -72,7 +75,8 @@
     "melee": 0.005
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "damage_vs_grineer": {
    "wiki": "Damage vs. Grineer",
@@ -87,7 +91,8 @@
     "melee": 0.005
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "damage_vs_infested": {
    "wiki": "Damage vs. Infested",
@@ -102,7 +107,8 @@
     "melee": 0.005
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "cold_damage": {
    "wiki": "Cold Damage",
@@ -117,7 +123,8 @@
     "melee": 0.01
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "combo_duration": {
    "wiki": "Combo Duration",
@@ -128,7 +135,8 @@
     "melee": 0.09
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "critical_chance": {
    "wiki": "Critical Chance / Critical Chance (x2 for Heavy Attacks)",
@@ -143,7 +151,8 @@
     "melee": 0.02
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "critical_chance_on_slide_attack": {
    "wiki": "Critical Chance for Slide Attack",
@@ -154,7 +163,8 @@
     "melee": 0.013334
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "critical_damage": {
    "wiki": "Critical Damage",
@@ -169,7 +179,8 @@
     "melee": 0.01
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "base_damage_/_melee_damage": {
    "wiki": "Damage / Melee Damage",
@@ -184,7 +195,8 @@
     "melee": 0.0183
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "electric_damage": {
    "wiki": "Electricity Damage",
@@ -199,7 +211,8 @@
     "melee": 0.01
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "heat_damage": {
    "wiki": "Heat Damage",
@@ -214,7 +227,8 @@
     "melee": 0.01
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "finisher_damage": {
    "wiki": "Finisher Damage",
@@ -225,7 +239,8 @@
     "melee": 0.0133
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "fire_rate_/_attack_speed": {
    "wiki": "Fire Rate (x2 for Bows) / Attack Speed",
@@ -240,7 +255,8 @@
     "melee": 0.0061
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "projectile_speed": {
    "wiki": "Projectile Speed",
@@ -253,7 +269,8 @@
     "pistol": 0.01
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "channeling_damage": {
    "wiki": "Initial Combo",
@@ -264,7 +281,8 @@
     "melee": 0.27224
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "impact_damage": {
    "wiki": "Impact Damage",
@@ -272,14 +290,15 @@
    "shown": "percent",
    "unit": "%",
    "b": {
-    "rifle": 0.013333,
-    "shotgun": 0.013333,
-    "pistol": 0.013333,
-    "archgun": 0.01,
-    "melee": 0.0133
+    "rifle": 0.02,
+    "shotgun": 0.02,
+    "pistol": 0.02,
+    "archgun": 0.02,
+    "melee": 0.02
    },
    "never_curse": false,
-   "physical": true
+   "physical": true,
+   "never_bonus": false
   },
   "magazine_capacity": {
    "wiki": "Magazine Capacity",
@@ -293,7 +312,8 @@
     "archgun": 0.0067
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "channeling_efficiency": {
    "wiki": "Heavy Attack Efficiency",
@@ -304,7 +324,8 @@
     "melee": 0.00816
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "multishot": {
    "wiki": "Multishot",
@@ -318,7 +339,8 @@
     "archgun": 0.0067
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "toxin_damage": {
    "wiki": "Toxin Damage",
@@ -333,7 +355,8 @@
     "melee": 0.01
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "punch_through": {
    "wiki": "Punch Through",
@@ -347,7 +370,8 @@
     "archgun": 0.03
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "puncture_damage": {
    "wiki": "Puncture Damage",
@@ -355,14 +379,15 @@
    "shown": "percent",
    "unit": "%",
    "b": {
-    "rifle": 0.01333,
-    "shotgun": 0.01333,
-    "pistol": 0.01333,
-    "archgun": 0.01,
-    "melee": 0.0133
+    "rifle": 0.02,
+    "shotgun": 0.02,
+    "pistol": 0.02,
+    "archgun": 0.02,
+    "melee": 0.02
    },
    "never_curse": false,
-   "physical": true
+   "physical": true,
+   "never_bonus": false
   },
   "reload_speed": {
    "wiki": "Reload Speed",
@@ -376,7 +401,8 @@
     "archgun": 0.0111
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "range": {
    "wiki": "Range",
@@ -387,7 +413,8 @@
     "melee": 0.02158
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "slash_damage": {
    "wiki": "Slash Damage",
@@ -395,14 +422,15 @@
    "shown": "percent",
    "unit": "%",
    "b": {
-    "rifle": 0.013333,
-    "shotgun": 0.013333,
-    "pistol": 0.013333,
-    "archgun": 0.01,
-    "melee": 0.0133
+    "rifle": 0.02,
+    "shotgun": 0.02,
+    "pistol": 0.02,
+    "archgun": 0.02,
+    "melee": 0.02
    },
    "never_curse": false,
-   "physical": true
+   "physical": true,
+   "never_bonus": false
   },
   "status_chance": {
    "wiki": "Status Chance",
@@ -417,7 +445,8 @@
     "melee": 0.01
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "status_duration": {
    "wiki": "Status Duration",
@@ -432,7 +461,8 @@
     "melee": 0.01111
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "recoil": {
    "wiki": "Weapon Recoil",
@@ -446,7 +476,8 @@
     "archgun": -0.01
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "zoom": {
    "wiki": "Zoom",
@@ -460,7 +491,8 @@
     "archgun": 0.006666
    },
    "never_curse": false,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "ammo_efficiency": {
    "wiki": "Ammo Efficiency",
@@ -474,7 +506,8 @@
     "archgun": -0.005
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "blast": {
    "wiki": "Blast Damage",
@@ -489,7 +522,8 @@
     "melee": 0.01
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "corrosive": {
    "wiki": "Corrosive Damage",
@@ -504,7 +538,8 @@
     "melee": 0.01
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "damage_to_orokin": {
    "wiki": "Damage vs. Orokin",
@@ -519,7 +554,8 @@
     "melee": 0.005
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "damage_to_scaldra": {
    "wiki": "Damage vs. Scaldra",
@@ -534,7 +570,8 @@
     "melee": 0.005
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "damage_to_techrot": {
    "wiki": "Damage vs. Techrot",
@@ -549,7 +586,8 @@
     "melee": 0.005
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "gas": {
    "wiki": "Gas Damage",
@@ -564,7 +602,8 @@
     "melee": 0.01
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "heavy_attack_wind_up_speed": {
    "wiki": "Heavy Attack Wind Up Speed",
@@ -575,7 +614,8 @@
     "melee": 0.0133
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "magnetic": {
    "wiki": "Magnetic Damage",
@@ -590,10 +630,11 @@
     "melee": 0.01
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "melee_damage_on_heavy_attack": {
-   "wiki": "Melee Damage On Heavy Attack",
+   "wiki": "Melee Damage on Heavy Attack",
    "spliced": true,
    "shown": "percent",
    "unit": "%",
@@ -601,7 +642,8 @@
     "melee": 0.0133
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "parry_angle": {
    "wiki": "Parry Angle",
@@ -612,7 +654,8 @@
     "melee": 0.009
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "radiation": {
    "wiki": "Radiation Damage",
@@ -627,7 +670,8 @@
     "melee": 0.01
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "magazine_reloaded_s_when_holstered": {
    "wiki": "Reload While Holstered",
@@ -640,7 +684,8 @@
     "pistol": 0.01
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "slam_attack_damage": {
    "wiki": "Slam Attack Damage",
@@ -651,7 +696,8 @@
     "melee": 0.0133
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "status_damage": {
    "wiki": "Status Damage",
@@ -666,7 +712,8 @@
     "melee": 0.01
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "viral": {
    "wiki": "Viral Damage",
@@ -681,10 +728,11 @@
     "melee": 0.01
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "weak_point_damage": {
-   "wiki": "Weakpoint Damage",
+   "wiki": "Weak Point Damage",
    "spliced": true,
    "shown": "percent",
    "unit": "%",
@@ -695,10 +743,11 @@
     "archgun": 0.025
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   },
   "weak_point_critical_chance": {
-   "wiki": "Weakpoint Critical Chance",
+   "wiki": "Weak Point Critical Chance",
    "spliced": true,
    "shown": "percent",
    "unit": "%",
@@ -709,7 +758,8 @@
     "archgun": 0.0275
    },
    "never_curse": true,
-   "physical": false
+   "physical": false,
+   "never_bonus": false
   }
  }
 }

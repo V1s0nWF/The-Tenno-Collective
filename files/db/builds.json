@@ -1,16 +1,30 @@
 {
  "_about": {
-  "checked": "2026-12-11",
-  "note": "Builds credited to their creators: DE's official Community Build Guides, and Overframe's most-voted builds for the Update 45 (Tau) gear, read in a browser on 2026-12-11. Where no build had a full mod list and enough votes, The Tenno Collective wrote its own from the wiki's numbers, DE's patch notes and the mods Overframe's builders use most. Mod names follow Hotfix 45.0.2 (Caustic Ravage is now Caustic Ruinate, Caustic Scope is Caustic Fortuity). \"kind\" lets the coach find gear the item data doesn't list yet.",
-  "not_in_item_data_yet": ["Caustic Ruinate"]
+  "checked": "2026-12-16",
+  "note": "Builds credited to their creators: Overframe's most-voted builds (read in a browser, refreshed 2026-12-16) and DE's official Community Build Guides (2022, kept below the current builds). Where no build had a full mod list and enough votes, The Tenno Collective wrote its own from the wiki's numbers, DE's patch notes and the mods Overframe's builders use most (only Rain & Shine's finisher build is still ours). Mod names follow the game since Hotfix 45.0.2; Overframe still shows some old ones (Caustic Reach is Caustic Span, Caustic Scope is Caustic Fortuity, Caustic Ravage is Caustic Ruinate). \"kind\" lets the coach find gear the item data doesn't list yet (since 2026-12-12 it lists all the Tau gear).",
+  "not_in_item_data_yet": []
  },
  "builds": [
+  {
+   "item": "Saryn Prime", "name": "Venomous Spores", "by": "ninjase",
+   "source": "Overframe, most-voted Saryn Prime build", "url": "https://overframe.gg/build/207018/", "date": "2026-12-16",
+   "mods": ["Brief Respite", "Cunning Drift", "Umbral Intensify", "Primed Continuity", "Venom Dose", "Catalyzing Shields", "Equilibrium", "Blind Rage", "Overextended", "Stretch"],
+   "arcanes": ["Arcane Sculptor", "Molt Augmented"],
+   "note": "Updated by its author in December 2026. Spores and Miasma strip armor and clear rooms, Venom Dose and Toxic Lash buff your weapons, and Molt keeps you fast and, with Catalyzing Shields, shield-gating. Casting Molt sets off Arcane Sculptor (175% Efficiency for 12 s), so the build needs no Flow; Molt Augmented adds up to +60% Strength over 250 kills. Struggling on Steel Path? Give Molt or Miasma's slot to a crowd-control Helminth ability such as Resonator."
+  },
   {
    "item": "Saryn Prime", "name": "Spores build", "by": "iFlynn",
    "source": "DE Community Build Guide: Saryn Prime", "url": "https://www.warframe.com/en/amp/saryn-prime-community-build-guide", "date": "2022-11-15",
    "mods": ["Enemy Radar", "Umbral Intensify", "Blind Rage", "Transient Fortitude", "Overextended", "Stretch", "Streamline", "Rolling Guard", "Primed Sure Footed", "Primed Continuity"],
    "arcanes": ["Arcane Energize"],
    "note": "Helminth: Hildryn's Pillage in place of Molt. Spread Spores and keep them ticking; a Condition Overload melee such as Nikana Prime pops them."
+  },
+  {
+   "item": "Ivara Prime", "name": "Well of Death nuke", "by": "ninjase",
+   "source": "Overframe, most-voted current Ivara Prime build", "url": "https://overframe.gg/build/277319/", "date": "2026-12-16",
+   "mods": ["Corrosive Projection", "Cunning Drift", "Stretch", "Concentrated Arrow", "Pool Of Life", "Blind Rage", "Primed Flow", "Overextended", "Augur Reach", "Equilibrium"],
+   "arcanes": ["Arcane Crepuscular", "Arcane Rage"],
+   "note": "A Steel Path endurance build, updated by its author in October 2026 (the two Ivara builds with more votes date from 2020). Helminth Well of Life makes an invulnerable floating target: keep headshotting it with the Artemis Bow, and Concentrated Arrow blows up the room every time without hunting for a new target (280% Range for big blasts). The bow runs Internal Bleeding for Slash procs and Primed Firestorm for blast size. Arcane Crepuscular adds Strength and x3 crit damage while Prowl keeps you invisible."
   },
   {
    "item": "Ivara Prime", "name": "Focus build", "by": "Grind Hard Squad",
@@ -35,31 +49,38 @@
   },
   {
    "item": "Brysko", "kind": "Warframe", "name": "General use and Corecracker", "by": "ninjase",
-   "source": "Overframe, most-voted Brysko build", "url": "https://overframe.gg/build/1097210/brysko/brysko-general-use-and-corecracker-dps/", "date": "2026-12-11",
-   "mods": ["Corrosive Projection", "Mobilize", "Transient Fortitude", "Archon Intensify", "Blind Rage", "Hunter Adrenaline", "Primed Flow", "Archon Vitality", "Stretch", "Primed Continuity"],
-   "arcanes": ["Arcane Persistence", "Arcane Hot Shot"],
-   "note": "284% Strength passes both thresholds Overframe's builders found: about 200% for Takedown to share all the damage, about 267% for Blood Gambit's top multishot. Arcane Persistence needs over 700 armor and Brysko has 600, so add an Azure Archon Shard's armor. Corecracker takes pistol mods; this build gives it Primed Heated Charge, Pistol Pestilence, Frostbite, Caustic Fortuity, Pistol Elementalist, Primed Target Cracker, Anemic Agility, Galvanized Diffusion and Primed Steady Hands."
+   "source": "Overframe, most-voted Brysko build", "url": "https://overframe.gg/build/1097210/brysko/brysko-general-use-and-corecracker-dps/", "date": "2026-12-16",
+   "mods": ["Corrosive Projection", "Mobilize", "Transient Fortitude", "Archon Intensify", "Blind Rage", "Equilibrium", "Primed Flow", "Archon Vitality", "Archon Stretch", "Primed Continuity"],
+   "arcanes": ["Arcane Persistence", "Arcane Thermodynamic"],
+   "note": "284% Strength passes both thresholds: 200% for Takedown to share all the damage, about 267% for Blood Gambit's top multishot. Arcane Persistence needs over 700 armor and Brysko has 600, so add an Azure Archon Shard's armor. Arcane Thermodynamic gives up to +240% Cold from energy pickups and +240% Heat from health pickups, and Deadman's Hand counts as a weapon, so its cards get the bonus too; Equilibrium turns every pickup into both. Corecracker takes pistol mods; this build gives it Primed Heated Charge, Pistol Pestilence, Frostbite, Caustic Fortuity, Pistol Elementalist, Primed Target Cracker, Kinbound Gunslinger, Galvanized Shot and Steady Hands, with Cascadia Flare."
   },
   {
    "item": "Brysko", "kind": "Warframe", "name": "Takedown range build", "by": "TheMarsMan04",
-   "source": "Overframe, second most-voted Brysko build", "url": "https://overframe.gg/build/1097022/brysko/brysko-deadmans-hand-corecracker-265-range-gas-magnetic/", "date": "2026-12-11",
+   "source": "Overframe, second most-voted Brysko build", "url": "https://overframe.gg/build/1097022/brysko/brysko-deadmans-hand-corecracker-265-range-gas-magnetic/", "date": "2026-12-16",
    "mods": ["Brief Respite", "Primed Sure Footed", "Blind Rage", "Archon Stretch", "Primed Continuity", "Umbral Intensify", "Augur Reach", "Overextended", "Primed Flow", "Transient Fortitude"],
    "arcanes": ["Molt Augmented", "Arcane Impetus"],
    "note": "265% Range, so Takedown catches a whole doorway and Deadman's Hand reaches further; Molt Augmented and Arcane Impetus build Strength up during the mission. Cast Takedown first so damage on one enemy spreads to the group, Blood Gambit once there are targets, then take the first kill with Corecracker for an oversphere."
   },
   {
    "item": "Kullervo Prime", "kind": "Warframe", "name": "Volatile Blades melee", "by": "ninjase",
-   "source": "Overframe, most-voted Kullervo Prime build", "url": "https://overframe.gg/build/1097055/kullervo-prime/volatile-blades-kullervo-prime-melee-platform/", "date": "2026-12-11",
+   "source": "Overframe, most-voted Kullervo Prime build", "url": "https://overframe.gg/build/1097055/kullervo-prime/volatile-blades-kullervo-prime-melee-platform/", "date": "2026-12-16",
    "mods": ["Corrosive Projection", "Mobilize", "Volatile Recompense", "Augur Message", "Stretch", "Equilibrium", "Blind Rage", "Primed Flow", "Primed Continuity", "Umbral Intensify"],
    "arcanes": ["Arcane Persistence", "Arcane Steadfast"],
    "note": "Kullervo Prime has 725 armor, so Arcane Persistence works without an armor shard, and Volatile Recompense's daggers keep his Overguard topped up. Tap Wrathful Advance to jump to an enemy: its melee crit bonus grows with Strength (about +490% here). Collective Curse shares your hits across a group (all of it from 200% Strength)."
   },
   {
    "item": "Vondar", "kind": "Primary", "name": "Corrosive and Heat", "by": "Ntrophy",
-   "source": "Overframe, most-voted Vondar build", "url": "https://overframe.gg/build/1097435/vondar/vondar-crux-corro-heat-v1/", "date": "2026-12-11",
+   "source": "Overframe, most-voted Vondar build", "url": "https://overframe.gg/build/1097435/vondar/vondar-crux-corro-heat-v1/", "date": "2026-12-16",
    "mods": ["Incendiary Coat", "Blaze", "Galvanized Savvy", "Galvanized Hell", "Caustic Ruinate", "Primed Ravage", "Critical Deceleration", "Shotgun Barrage", "Vigilante Supplies"],
    "arcanes": ["Primary Crux"],
    "note": "Primary-fire hits build charges; a charged alt fire launches homing missiles. Critical Deceleration takes its 27% crit chance to 81%. It burns through ammo, hence Vigilante Supplies and Primary Crux (ammo efficiency on weak-point hits). Caustic Ruinate (Caustic Ravage before Hotfix 45.0.2) adds Corrosive and crit damage in one slot; it drops from Sump enemies."
+  },
+  {
+   "item": "Rain & Shine", "kind": "Melee", "name": "Melee Influence", "by": "Ntrophy",
+   "source": "Overframe, most-voted Rain & Shine build", "url": "https://overframe.gg/build/1099557/", "date": "2026-12-16",
+   "mods": ["Seismic Palm", "Discipline's Merit", "Shocking Touch", "Condition Overload", "Primed Fury", "Primed Reach", "Galvanized Elementalist", "Galvanized Steel", "Weeping Wounds", "Blood Rush"],
+   "arcanes": ["Melee Influence"],
+   "note": "Shocking Touch is its only element, so its status is Electricity, which Melee Influence needs to spread status effects to enemies within 20 m. Discipline's Merit opens a Tennokai chance every 4 hits instead of at random. Primed Reach because the fists only reach 1.25 m; 27% crit chance and 26% status, so Blood Rush and Weeping Wounds both grow with combo."
   },
   {
    "item": "Rain & Shine", "kind": "Melee", "name": "Finisher crit build", "by": "The Tenno Collective",
@@ -69,25 +90,25 @@
    "note": "27% crit chance and 26% status, so Blood Rush and Weeping Wounds both grow with combo. With 3 or more enemies near, its Sunshower passive gives neutral combos a 20% chance to open enemies to finishers and gives finishers +150% damage; Melee Crescendo adds 6 starting combo for the rest of the mission on each finisher kill. Primed Reach because the fists only reach 1.25 m."
   },
   {
-   "item": "Dabormu", "kind": "Melee", "name": "Corrosive status build", "by": "The Tenno Collective",
-   "source": "Own build from the wiki's numbers, DE's patch notes and Overframe's most-used mods", "date": "2026-12-11",
-   "mods": ["Condition Overload", "Weeping Wounds", "Blood Rush", "Galvanized Steel", "Galvanized Elementalist", "Primed Pressure Point", "Voltaic Strike", "Primed Fever Strike"],
+   "item": "Dabormu", "kind": "Melee", "name": "Corrosive and Toxin afflictions", "by": "Ntrophy",
+   "source": "Overframe, most-voted Dabormu build", "url": "https://overframe.gg/build/1099377/", "date": "2026-12-16",
+   "mods": ["Sovereign Outcast", "Discipline's Merit", "Primed Fever Strike", "Caustic Span", "Primed Fury", "Condition Overload", "Weeping Wounds", "Blood Rush", "Galvanized Elementalist", "Galvanized Steel"],
    "arcanes": ["Melee Afflictions"],
-   "note": "75% of its damage is Slash, so most procs are bleeds; Voltaic Strike and Primed Fever Strike make Corrosive, and the slide-attack orb adds heavy Tau status, all feeding Condition Overload. The orb also knocks enemies down, which should trigger Melee Afflictions' extra status stacks. Its 18% crit chance is low, so Galvanized Steel and Blood Rush carry the crits."
+   "note": "Light attacks plus Tennokai heavy attacks (Discipline's Merit opens one every 4 hits). The slide-attack wave and several Sovereign Outcast moves, its heavy included, knock enemies down, which gives Melee Afflictions its 6 extra status stacks: slide attacks keep you moving and prime Tau status. Caustic Span (Overframe still calls it Caustic Reach) strips armor with Corrosive and adds 1 m of range, so Primed Fever Strike's Toxin does the rest past shields."
   },
   {
-   "item": "Rauta Prime", "kind": "Primary", "name": "Viral and Slash status", "by": "The Tenno Collective",
-   "source": "Own build from the wiki's numbers, DE's patch notes and Overframe's most-used mods", "date": "2026-12-11",
-   "mods": ["Galvanized Savvy", "Galvanized Hell", "Toxic Barrage", "Frigid Blast", "Primed Point Blank", "Vigilante Armaments", "Shotgun Barrage", "Magnetic Strafe"],
-   "arcanes": ["Shotgun Vendetta"],
-   "note": "10 pellets at 30% status each, and 60% of the damage is Slash: Toxic Barrage and Frigid Blast make Viral, so most shots proc Viral and bleeds, and Magnetic Strafe adds a third status for Galvanized Savvy. Damage falls off past 10 m, so fight close, where Shotgun Vendetta adds multishot after kills. Each pellet that hits adds melee combo, and in Kullervo's hands his combo lasts 7 s longer."
+   "item": "Rauta Prime", "kind": "Primary", "name": "Magnetic, Viral and Electricity", "by": "Ntrophy",
+   "source": "Overframe, most-voted Rauta Prime build", "url": "https://overframe.gg/build/1097456/", "date": "2026-12-16",
+   "mods": ["Primed Charged Shell", "Frigid Blast", "Overkill", "Magnetic Strafe", "Shotgun Barrage", "Shotgun Elementalist", "Galvanized Savvy", "Galvanized Hell", "Galvanized Acceleration"],
+   "arcanes": ["Primary Dexterity"],
+   "note": "Several status types at once for Galvanized Savvy, with Shotgun Barrage for the fire rate its author says Rauta badly needs. 10 pellets with damage falling off past 10 m, so fight close. Each pellet that hits adds melee combo, and Primary Dexterity pays you back for melee kills (+60% damage, stacking 6x, and longer combos): made for a Kullervo who swaps between gun and blade."
   },
   {
-   "item": "Vitrica Prime", "kind": "Melee", "name": "Hybrid crit and status", "by": "The Tenno Collective",
-   "source": "Own build from the wiki's numbers, DE's patch notes and Overframe's most-used mods", "date": "2026-12-11",
-   "mods": ["Blood Rush", "Condition Overload", "Galvanized Steel", "Galvanized Elementalist", "Primed Pressure Point", "Amalgam Organ Shatter", "Berserker Fury", "Voltaic Strike"],
+   "item": "Vitrica Prime", "kind": "Melee", "name": "Melee Influence", "by": "Ntrophy",
+   "source": "Overframe, most-voted Vitrica Prime build", "url": "https://overframe.gg/build/1099547/", "date": "2026-12-16",
+   "mods": ["Tempo Royale", "Discipline's Merit", "Shocking Touch", "Condition Overload", "Primed Fury", "Primed Reach", "Galvanized Elementalist", "Galvanized Steel", "Weeping Wounds", "Blood Rush"],
    "arcanes": ["Melee Influence"],
-   "note": "23% crit chance, x3 crit damage and 43% status. Voltaic Strike is its only element, so it stays Electricity, which Melee Influence needs to spread status to nearby enemies; Berserker Fury speeds up its slow 0.83 swings. Attack from an aim glide to turn enemies to glass for 7 s, then slam to shatter them (999 base damage in 6 m)."
+   "note": "23% crit chance, x3 crit damage and 43% status. Shocking Touch is its only element, so its status is Electricity, which Melee Influence needs to spread status to enemies within 20 m; Primed Fury speeds up its slow swings. Attack from an aim glide to turn enemies to glass for 7 s, then slam to shatter them."
   }
  ]
 }

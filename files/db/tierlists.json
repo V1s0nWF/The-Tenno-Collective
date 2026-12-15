@@ -1,10 +1,10 @@
 {
  "_about": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-16",
   "sources": {
    "Timesaver": "https://timesaver.gg/blog/warframe-tier-list (Update 44.1, 2026-11-02)",
    "Pocket Tactics": "https://www.pockettactics.com/warframe/tier-list (updated 2026-09-19)",
-   "RankedMeta": "https://rankedmeta.com/warframe/weapon-tier-list (community votes, Update 43.5, 2026-12-06)",
+   "RankedMeta": "https://rankedmeta.com/warframe/weapon-tier-list (community votes, 6 voters, ranking last changed 2026-12-12)",
    "PropelRC": "https://www.propelrc.com/ultimate-warframe-weapon-tier-list/ (2026)",
    "GameSpec": "https://gamespec.co.uk/warframe-weapon-tier-list/ (Update 43.5, 2026-10-04)",
    "AxeeTech": "https://axeetech.com/warframe-weapons-tier-list/ (Update 44.1, 2026-12-08)",
@@ -668,6 +668,15 @@
     }
    },
    {
+    "name": "Kuva Zarr",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "A",
+     "PropelRC": "A",
+     "AxeeTech": "A"
+    }
+   },
+   {
     "name": "Trumna",
     "tier": "A",
     "votes": {
@@ -717,15 +726,6 @@
     "votes": {
      "Overframe votes": "A",
      "ImmortalBoost": "A"
-    }
-   },
-   {
-    "name": "Kuva Zarr",
-    "tier": "A",
-    "votes": {
-     "RankedMeta": "B",
-     "PropelRC": "A",
-     "AxeeTech": "A"
     }
    },
    {
@@ -915,7 +915,7 @@
     "name": "Dual Toxocyst",
     "tier": "S",
     "votes": {
-     "RankedMeta": "A",
+     "RankedMeta": "B",
      "PropelRC": "S",
      "GameSpec": "S",
      "AxeeTech": "S+"
@@ -1342,7 +1342,15 @@
     }
    },
    {
-    "name": "Orthos Prime",
+    "name": "Gram Prime",
+    "tier": "A",
+    "votes": {
+     "RankedMeta": "C",
+     "PropelRC": "S"
+    }
+   },
+   {
+    "name": "Galatine Prime",
     "tier": "A",
     "votes": {
      "RankedMeta": "B",
@@ -1350,11 +1358,11 @@
     }
    },
    {
-    "name": "Gram Prime",
-    "tier": "A",
+    "name": "Orthos Prime",
+    "tier": "B",
     "votes": {
      "RankedMeta": "C",
-     "PropelRC": "S"
+     "PropelRC": "A"
     }
    },
    {
@@ -1372,14 +1380,6 @@
      "RankedMeta": "B",
      "PropelRC": "B",
      "AxeeTech": "B"
-    }
-   },
-   {
-    "name": "Galatine Prime",
-    "tier": "B",
-    "votes": {
-     "RankedMeta": "C",
-     "PropelRC": "A"
     }
    },
    {
