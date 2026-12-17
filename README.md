@@ -1,6 +1,6 @@
 <div align="center">
 
-# The Tenno Collective
+# The Tenno Collective (TTC)
 
 **A free Warframe companion for Windows that always knows what you should do next.**
 
@@ -10,26 +10,39 @@
 **[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/The-Tenno-Collective/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.8, 16 MB)<br>
 Free · Windows 10 and 11 · Updates itself · Not a cheat
 
+<img src="screenshots/coach.png" alt="TTC's Coach page: the next step with every relic to farm, the session plan, reset timers and goals" width="100%">
+
 </div>
 
 ---
 
 ## What it does
 
-It sits in your tray and keeps one question answered: *what's the best thing to do right now?*
+TTC sits in your tray and keeps one question answered: *what's the best thing to do right now?*
 
-- 🧭 **Your next step:** one clear thing to do, worked out from the live world state, your resets, your goals and
+- **Your next step:** one clear thing to do, worked out from the live world state, your resets, your goals and
   what your game log says you've done.
-- 🖥️ **In-game HUD:** a see-through overlay that never takes your clicks, with your next step, reset timers,
+- **In-game HUD:** a see-through overlay that never takes your clicks, with your next step, reset timers,
   directions, relic reward prices and star chart node info.
-- 🛠️ **Builds:** credited community builds and starter builds for any Warframe or weapon, your own build library, and
+- **Builds:** credited community builds and starter builds for any Warframe or weapon, your own build library, and
   import from Overframe.
-- 💰 **Market:** live warframe.market prices, one-click whispers, and price alerts that tell you on the HUD when
+- **Market:** live warframe.market prices, one-click whispers, and price alerts that tell you on the HUD when
   someone sells at your price.
-- 🎲 **Rivens:** grade a riven, see how rare its stats are and what similar rivens sell for.
-- 🔮 **Relics:** which relics drop right now, which are vaulted, and where to farm each one.
-- 📅 **And more:** daily and weekly tasks with real reset times, 26 farm guides, tier lists, Baro Ki'Teer alerts and
+- **Rivens:** grade a riven, see how rare its stats are and what similar rivens sell for.
+- **Relics:** which relics drop right now, which are vaulted, and where to farm each one.
+- **And more:** daily and weekly tasks with real reset times, 26 farm guides, tier lists, Baro Ki'Teer alerts and
   all 193 achievements.
+
+<table>
+<tr>
+<td width="50%"><img src="screenshots/builds.png" alt="Builds: the community's top Brysko builds with every mod and arcane"><br><sub><b>Builds:</b> the community's top builds, every mod listed</sub></td>
+<td width="50%"><img src="screenshots/market.png" alt="Market: live warframe.market prices, a price history and price alerts"><br><sub><b>Market:</b> live prices, price history and alerts</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="screenshots/tiers.png" alt="Tier lists: Warframes ranked from current community tier lists"><br><sub><b>Tier lists:</b> ranked from current community lists</sub></td>
+<td width="50%"><img src="screenshots/hud.png" alt="The in-game HUD: next step, today's progress and reset timers"><br><sub><b>HUD:</b> your next step over the game</sub></td>
+</tr>
+</table>
 
 ## Install in 3 steps
 
@@ -55,7 +68,7 @@ Start menu, and **Start with Windows** keeps it waiting in the tray.
 
 Keys can be changed in Settings. New versions arrive inside the app, which asks before installing.
 
-## Is it safe?
+## Is TTC safe?
 
 **It's not a cheat.** It never changes the game or its files, never reads the game's memory or network traffic, never
 looks at your screen and never presses keys or clicks for you. It can't get you anything you couldn't get by playing.
@@ -87,7 +100,7 @@ Found a security problem? Please report it privately: see [SECURITY.md](SECURITY
 
 ## Help and news
 
-- **Questions, bug reports, ideas or a squad:** join [The Tenno Collective on Discord](https://discord.gg/3Y4n2999bb).
+- **Questions, bug reports, ideas or a squad:** join [The Tenno Collective (TTC) on Discord](https://discord.gg/3Y4n2999bb).
 - **What changed in each version:** see [Releases](https://github.com/V1s0nWF/The-Tenno-Collective/releases).
 
 ## Every feature
