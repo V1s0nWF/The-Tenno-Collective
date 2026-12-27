@@ -4,9 +4,9 @@
 
 **A free Warframe companion for Windows that always knows what you should do next.**
 
-[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.8_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/The-Tenno-Collective/raw/main/download/WarframeCoach-windows.zip)
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.9_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/The-Tenno-Collective/raw/main/download/WarframeCoach-windows.zip)
 
-**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/The-Tenno-Collective/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.8, 16 MB)<br>
+**[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/The-Tenno-Collective/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.9, 16 MB)<br>
 Free · Windows 10 and 11 · Updates itself · Not a cheat
 
 <img src="screenshots/coach.png" alt="TTC's Coach page: the next step with every relic to farm, the session plan, reset timers and goals" width="100%">
@@ -91,7 +91,7 @@ positive for packaged Python apps), or compare its fingerprint in PowerShell:
 Get-FileHash "$env:USERPROFILE\Downloads\WarframeCoach-windows.zip"
 ```
 
-For version 1.2.8 it should show `8111BD7861007AD81784B2D1593AED65EC515956F1602C1F7387AFA6D86A25BB`.
+For version 1.2.9 it should show `C83B36996A8744F12942408B9369EC707FD06162DB20C301727FDBC06A14DCAA`.
 
 </details>
 

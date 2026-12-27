@@ -1,7 +1,7 @@
 {
  "files": {
   "assets/coach.ico": "364556bdac2de432bcc580694a7d9044219ed861f03ea12dabe380bda156c2c7",
-  "coach/__init__.py": "e393ee1883a0a40b98df8332211c4fcb2d3466b1e5aedac20d13885327538888",
+  "coach/__init__.py": "8dc1a331952f2123cc352925496f4766cb7945eaf2051f847fd7330a5d93e37c",
   "coach/achievements.py": "6d1f7c0e9e5d6bc072fa0068e67813d294f16cb7cf6262ae065c326a3e9b25d3",
   "coach/app.py": "92738ab22920b217caa11cf47412a04581da2d013f702ffeafb5b7f649c6c2ac",
   "coach/baro.py": "448fb869ac148f1f6e09f42820d003cecf2321e6632c1cea42fae8df22fb3957",
@@ -37,20 +37,17 @@
   "db/tierlists.json": "0bb88eb7c94c254d5f5c29e15189d62f824cd9cb07a43b9b0346979831cafc97",
   "launcher.py": "764bb3229fe6f29eb6c258fcf1c815c3e4f5586ffea952f12f691e7dc26b0ef9",
   "update.json": "cc3a8ed4ef701c7397c3f1aaa17fe93838615d7f08b1f4803c94587c3fc0319f",
-  "web/app.css": "aadf12d08000da1eff1908cc77fc14af065ec9d8b580d485814a42a967d340aa",
-  "web/app.js": "6fef4b81b314c942c0f2e7b1bf84ee39ec1f9b040584b7a12e24f0675b435321",
+  "web/app.css": "d4fa5c2720876d62bdc67da2571b696012bc0b6c59a0cc627ca7bdd7a222b943",
+  "web/app.js": "c882859b1efc39cef67049847f815f12cf3e5c0ab9384dfb105298a85432827b",
   "web/icon-64.png": "6c6d2a56d2c071dfa33e07d44cb9e8d2a1881d246964a2204415f37e885813a7",
   "web/icon.png": "f3729cc966d2265ee816291ebde7d4964c6f81644f434e9018ba737aedc669d7",
-  "web/index.html": "652eeb563edfb4acd55fd4fe6e4efe0c415835b2b0a5b79ac88525fc0fd3c51e",
+  "web/index.html": "6515f80b197d0968b8b528d98ddfb0f19f854bc2ab468f846b575ded0cdacdbe",
   "wf_coach.py": "87474330744c0bfc73ee46b89541d7affdf48c3c456af3b08887c96c5c0bfe48"
  },
  "notes": [
-  "Relics are right again: the item data started calling Tau's new relics vaulted (they drop in missions) and Common rewards Uncommon. DE's own drop tables now decide both, so Kullervo Prime's parts show as farmable.",
-  "Tau fissures show their node, like Coral (Perita), and the Relic helper lists what those nodes drop.",
-  "Riven helper: Impact, Puncture and Slash ranges were too low (the wiki's riven tables changed), so real rivens looked impossible; they grade properly now.",
-  "Builds refreshed from Overframe: ninjase's updated Brysko build, the community favourites for Dabormu, Rauta Prime, Vitrica Prime and Rain & Shine, and current top builds for Saryn Prime and Ivara Prime.",
-  "Tier lists: Galatine Prime moves up to A, Orthos Prime down to B. The Tau guide explains the new Sensate and Caustic mods."
+  "A small tidy-up: the community links are gone from the side bar and from Settings > About and safety.",
+  "Everything else works as it did in 1.2.8."
  ],
- "published": "2026-12-15T20:45:04+00:00",
- "version": "1.2.8"
+ "published": "2026-12-27T09:23:35+00:00",
+ "version": "1.2.9"
 }
