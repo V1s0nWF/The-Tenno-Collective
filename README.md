@@ -5,7 +5,6 @@
 **A free Warframe companion for Windows that always knows what you should do next.**
 
 [![Download for Windows](https://img.shields.io/badge/Download_for_Windows-v1.2.8_%C2%B7_16_MB-2ea44f?style=for-the-badge)](https://github.com/V1s0nWF/The-Tenno-Collective/raw/main/download/WarframeCoach-windows.zip)
-[![Join the Discord](https://img.shields.io/badge/Join_the_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/3Y4n2999bb)
 
 **[Download The Tenno Collective for Windows](https://github.com/V1s0nWF/The-Tenno-Collective/raw/main/download/WarframeCoach-windows.zip)** (version 1.2.8, 16 MB)<br>
 Free · Windows 10 and 11 · Updates itself · Not a cheat
@@ -100,7 +99,6 @@ Found a security problem? Please report it privately: see [SECURITY.md](SECURITY
 
 ## Help and news
 
-- **Questions, bug reports, ideas or a squad:** join [The Tenno Collective (TTC) on Discord](https://discord.gg/3Y4n2999bb).
 - **What changed in each version:** see [Releases](https://github.com/V1s0nWF/The-Tenno-Collective/releases).
 
 ## Every feature
